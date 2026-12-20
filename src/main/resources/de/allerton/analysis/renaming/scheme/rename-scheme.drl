@@ -1,0 +1,160 @@
+// Scheme renaming rules (Drools port of rename.clp).
+//
+// The engine inserts one DefinitionFact per base definition.  The
+// "create-facts" rules ask the renaming object to compare each definition
+// with the variant; that inserts Comparison facts.  The rename rules then
+// pick the best variant counterpart, and checkout-all hands the result to
+// the Mapping.
+//
+// Salience: Jess fired the most recent activation first.  Since the
+// comparisons are inserted definition, references, block in that order,
+// rules that need block evidence (1, 2, 5, 4) won over rule 3.  The
+// salience values below make that precedence explicit.
+
+package de.allerton.analysis.renaming.scheme
+
+import de.allerton.analysis.renaming.Comparison
+import de.allerton.analysis.renaming.DefinitionFact
+
+global de.allerton.analysis.renaming.Renaming renaming
+
+
+// create the facts!  Higher salience than all rename rules, so every
+// comparison exists before any rename decision is made.
+rule "create-facts"
+  salience 100
+when
+  DefinitionFact(hasBlock == false, renamed == false, $def : name)
+then
+  renaming.compareDefinition($def);
+  renaming.compareReferences($def);
+end
+
+rule "create-facts-with-block"
+  salience 100
+when
+  DefinitionFact(hasBlock == true, renamed == false, $def : name)
+then
+  renaming.compareDefinition($def);
+  renaming.compareReferences($def);
+  renaming.compareBlock($def);
+end
+
+
+rule "rename1"
+  salience 50
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "definition", name == $def,
+             $other : similarTo, $s1 : similarity)
+  Comparison(type == "references", name == $def, similarTo == $other,
+             $s2 : similarity >= 25)
+  Comparison(type == "block", name == $def, similarTo == $other,
+             $s3 : similarity >= 50)
+  not Comparison(type == "definition", name == $def,
+                 similarTo != $other, similarity > $s1)
+  not Comparison(type == "references", name == $def,
+                 similarTo != $other, similarity > $s2)
+  not Comparison(type == "block", name == $def,
+                 similarTo != $other, similarity > $s3)
+then
+  System.out.println("Rule: 1 - " + $def);
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity((int)($s1 / 4.0 + $s2 / 2.0 + $s3 / 4.0))
+  }
+end
+
+
+rule "rename2"
+  salience 40
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "references", name == $def,
+             $other : similarTo, $s2 : similarity >= 40)
+  Comparison(type == "block", name == $def, similarTo == $other,
+             $s3 : similarity >= 60)
+  not Comparison(type == "references", name == $def,
+                 similarTo != $other, similarity > $s2)
+  not Comparison(type == "block", name == $def,
+                 similarTo != $other, similarity > $s3)
+then
+  System.out.println("Rule: 2 - " + $def);
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity((int)($s2 / 2.0 + $s3 / 2.0))
+  }
+end
+
+
+rule "rename3"
+  salience 10
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "references", name == $def,
+             $other : similarTo, $s3 : similarity >= 70)
+  not Comparison(type == "references", name == $def,
+                 similarTo != $other, similarity > $s3)
+then
+  System.out.println("Rule: 3 - " + $def);
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity($s3)
+  }
+end
+
+
+rule "rename4"
+  salience 20
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "block", name == $def,
+             $other : similarTo, $s3 : similarity >= 70)
+  not Comparison(type == "block", name == $def,
+                 similarTo != $other, similarity > $s3)
+then
+  System.out.println("Rule: 4 - " + $def);
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity($s3)
+  }
+end
+
+
+rule "rename5"
+  salience 30
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "definition", name == $def,
+             $other : similarTo, $s1 : similarity)
+  Comparison(type == "block", name == $def, similarTo == $other,
+             $s3 : similarity >= 50)
+  not Comparison(type == "definition", name == $def,
+                 similarTo != $other, similarity > $s1)
+  // As in rename.clp, this checks the same counterpart ($other), not the
+  // others as every other rule does.
+  not Comparison(type == "block", name == $def,
+                 similarTo == $other, similarity > $s3)
+then
+  System.out.println("Rule: 5 - " + $def);
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity((int)($s1 / 2.0 + $s3 / 2.0))
+  }
+end
+
+
+rule "checkout-all"
+when
+  $fact : DefinitionFact(renamed == true, $from : name,
+                         $to : renamedTo != null, $sim : similarity)
+then
+  System.out.println("+++ " + $from + " -> " + $to + "  sim: " + $sim + "%");
+  delete($fact);
+  renaming.putInMapping($from, $to);
+end

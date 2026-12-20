@@ -1,0 +1,438 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<!-- $Source$ -->
+<!-- $Revision$ -->
+<!-- $Aliases$ -->
+<!-- $Author$ -->
+<!-- $Date$ -->
+<!-- $State$ -->
+<html>
+<head>
+<title>Konzepte</title>
+</head>
+<body>
+<h1>Konzepte</h1>
+
+<hr>
+
+Visual RCE (VRCE) ist eine graphische Benutzeroberfläche für die
+Anwendung Revision Control Engine (RCE). Eine Beschreibung der
+graphischen Benutzeroberfläche findet sich im Abschnitt <a
+href=usage_de.html>Benutzung</a>. Dieses Dokument beschreibt die
+Konzepte der darunterliegenden Anwendung Revision Control Engine
+(RCE).
+<p>
+
+<hr>
+
+Die Hauptanwendung von RCE liegt in der Verwaltung von
+<em>Revisionsgruppen</em>.
+<p>
+
+Eine Revisionsgruppe ist eine Menge zusammengehörender Dateien, die
+<em>Revisionen</em> genannt werden. Eine neue Revision kann durch ein
+Softwarewerkzeug automatisch oder von Hand durch Bearbeitung einer
+existierenden Revision erzeugt werden. RCE organisiert die Revisionen
+in einem Vorgängergraph, der als <em>Revisionsgraph</em> bezeichnet
+wird. RCE speichert den gesamten Revisionsgraphen in einer getrennten
+Datei - Revisionsarchiv oder <em>RCE-Datei</em> genannt.
+<p>
+
+Die <em>initiale Revision</em> ist die Wurzel des Graphen, und die
+Kanten zeichnen die Entwicklung einer Revision in die nächste
+nach. Die meisten Revisionen werden nicht vollständig in der RCE-Datei
+gespeichert. Stattdessen wird tatsächlich nur die Differenz in bezug
+auf eine Referenzrevision gespeichert. Durch Heranziehen dieser
+Differenzen kann jede einzelne Revision wiederhergestellt
+werden. Somit muß lediglich die Referenzversion vollständig
+gespeichert werden.
+<p>
+
+<!-- Besides managing individual revision groups, -->
+<!-- RCE provides flexible selection functions for composing -->
+<!-- configurations. -->
+
+RCE unterscheidet zwischen <em>Arbeitsdateien</em> und
+<em>Revisionsarchiven</em>. Der Vorgang, bei dem eine neue Revision
+einer Arbeitsdatei in das dazugehörige Revisionsarchiv gestellt wird,
+welches zur Revisionsgruppe gehört, heißt <em>Einbuchen</em>.
+Entsprechend wird das Zurückholen einer einzelnen Arbeitsdatei aus dem
+Archiv als <em>Ausbuchen</em> bezeichnet.
+<p>
+
+RCE bietet auch Möglichkeiten, um Aktualisierungen aus verschiedenen
+Quellen zu verschmelzen. Dies ist nützlich bei verteilter
+Softwareentwicklung und automatischer
+<em>Identifikation</em>. Identifikation bezeichnet das Einprägen
+eindeutiger Kennzeichnungen in Revisionen und Konfigurationen. Diese
+Kennzeichnungen sind verwandt mit Seriennummern. Sie geben
+Softwarespezialisten zweifelsfreie Auskunft darüber, mit welcher
+Konfiguration sie arbeiten.
+<p>
+
+RCE wurde sowohl für produzierende wie auch experimentelle Umgebungen
+entworfen. In produzierenden Umgebungen deckt die Zugriffskontrolle
+Konflikte beim Aktualisieren auf und verhindert somit überlappende
+Änderungen. In experimentellen Umgebungen, wo scharfe Kontrollen
+hinderlich sind, ist es möglich, weniger strenge Regeln anzuwenden.
+<p>
+
+RCE stellt für eine ganze Zahl von Revisionskontrollproblemen Lösungen
+zur Verfügung. Die zentralen Konzepte der Revisionskontrolle hängen
+mit diesen Problemen zusammen. Der Rest dieses Abschnittes befaßt sich
+im einzelenen mit diesen Konzepten/Problemen.
+<p>
+
+<h2>Verwaltung vielfacher Revisionen</h2>
+
+Verwaltung vielfacher Revisionen bedeutet, daß das Speichern und Laden
+verschiedener Revisionen gesammelter Daten auf konsistente und
+verläßliche Weise geschieht. RCE verwendet das Dateikonzept zur
+Datenorganisation. RCE vermag alle Revisionen einer Datei auf
+speicherplatzsparende Weise zu sichern, gleichgültig welchen Typ von
+Daten sie enthält. Veränderungen zerstören nicht mehr länger das
+Original, da frühere Revisionen zugreifbar bleiben. Revisionen können
+über Angabe von Revisionsnummernbereichen, symbolischen Namen,
+Zeitangaben, Autoren oder Zuständen erhalten werden.
+
+<h2>Verwaltung der Änderungshistorie</h2>
+
+Verwaltung der Änderungshistorie bezeichnet die Aufgabe, zu verfolgen,
+wie sich eine Gruppierung von Daten über die Zeit ändert. RCE
+unterhält eine vollständige Historie von Änderungen. RCE protokolliert
+alle Änderungen automatisch. Neben dem Inhalt jeder einzelnen Revision
+speichert RCE auch den Autor, Datum und Zeit des Einbuchens sowie eine
+Protokollmeldung zur Zusammenfassung der durchgeführten
+Änderungen. Dank der Protokollierung ist es einfach herauszufinden,
+was mit einem Modul geschehen ist, ohne hierzu die Quelldateien zu
+vergleichen oder Kollegen hinzuziehen zu müssen.
+
+<h2>Auflösung von Zugriffskonflikten</h2>
+
+Auflösung von Zugriffskonflikten bezeichnet die Aufgabe, verschiedene
+Anwender über Konflikte beim Gebrauch von Daten zu informieren und
+Mittel zur Auflösung solcher Konflikte bereitzustellen. Wünschen zwei
+oder mehr Programmierer, dieselbe Revision zu verändern, so alarmiert
+RCE die Programmierer und verhindert, daß eine Änderung die andere
+korrumpiert. Dies geschieht entweder, indem einer der beiden
+Änderungen der Vorzug gegeben wird, oder durch Aufbrechen des
+Revisionsbaums in Zweige.
+
+<!--* VRCE defaults to start a new branch. -->
+
+<h2>Verwaltung des Revisionsgraphen</h2>
+
+<!--* besser: Verwaltung mittels/über/durch Revisionsgraph? -->
+
+Das Aufbrechen einer Folge aus Revisionen in Zweige führt zu einem
+Revisionsbaum.
+
+<!-- If mergers are also allowed, this tree becomes a graph. -->
+
+RCE kann getrennte Entwicklungslinien für eine Datei in einem einzigen
+Archiv unterhalten. Es speichert die Struktur eines Graphen, der die
+Vorfahrensbeziehung zwischen Revisionen repräsentiert. Dieser ist ein
+azyklischer, gerichteter Graph, der mit der initialen Revision
+beginnt.
+
+<!-- RCE allows merging of different branches to reflect convergent -->
+<!-- development between different authors. -->
+
+<h2>Verwaltung des Revisionsstatus</h2>
+
+Revisionen können mit einer Zeichenkette zur Kennzeichnung ihres
+augenblicklichen Zustandes markiert werden. Die standardmäßig
+vorgegebene Menge an Zuständen enthält <em>released</em>
+(freigegeben), <em>stable</em> (stabil) und <em>experimental</em>
+(experimentell); der Anwender kann jedoch jede beliebige Menge von
+Zeichenketten verwenden. Mit dieser Möglichkeit kann er jede einzelne
+Revision gemäß ihres Standes im Freigabeprozeß kennzeichnen.
+
+<!-- <h2>Automatic Naming</h2> When a user does not wish to name a -->
+<!-- revision explicitly, RCE can give intelligible identifiers to -->
+<!-- them automatically. -->
+
+<h2>Automatische Kennzeichnung von Dateien</h2>
+
+Vielfältige Informationen in einem RCE-Archiv über das Archiv selbst
+sowie die in ihm enthaltenen Revisionen können automatisch in eine
+Datei geschrieben werden, wenn sie aus ihrem Archiv ausgebucht wird.
+Hierzu gehören der Archivname, Revisionsname, Revisionsalias, Datum
+und Zeit der Erstellung sowie der Name des Autors. Diese Informationen
+können für eine spätere Identifikation der Datei verwendet werden. Es
+wird somit leicht zu verfolgen, mit genau welcher Revision welcher
+Datei man gerade arbeitet. Die Informationen können auch verwendet
+werden, um die Informationen zur Verfolgung auch in die übersetzte
+Form archivierten Quellcodes einzubetten.
+
+<h2>Speicherverwaltung</h2>
+
+Der Wunsch, viele Revisionen einer Datei zu unterhalten, zieht
+Konsequenzen bezüglich der Datenspeicherung und -organisation nach
+sich. RCE verwendet Kompressions- und Delta-Techniken, um seine
+Speicheranforderungen zu minimieren. Es benötigt wenig zusätzlichen
+Speicher für die Revisionen (nur für die Unterschiede). Werden
+vorübergehend gespeicherte Zwischenversionen gelöscht, so werden die
+betroffenen Deltas entsprechend reorganisiert. RCE führt Kompression,
+Erstellung der Deltas sowie die Belegung von Dateispeicher automatisch
+durch, so daß sich der Anwender hiermit in keiner Weise
+auseinandersetzen muß.
+
+<h2>Beliebige Datenformate</h2>
+
+Unterschiedliche Arten von Daten bringen unterschiedliche Probleme bei
+der Kompression der Daten mit sich. RCE versteht mit beliebigen
+Datenformaten umzugehen, einschließlich (aber nicht ausschließlich)
+ASCII-Text, Binärkode, CAD/CAM-Entwürfe und
+Textverarbeitungsformate. Im Unterschied zu RCS erzeugt es kompakte
+Deltas für all diese Formate. RCE ist ein Werkzeug für alle Arten von
+Daten.
+
+<h2>Revisionsaliase</h2>
+
+Einer Revision können zusätzliche Namen, <em>Aliase</em> genannt,
+zugeordnet werden. Ein Alias ist ein symbolischer Name, der genau
+einer einzelnen Revision zugeordnet wird. Aliase sind von der gleichen
+Form wie Revisionsnamen (siehe Abschnitt <a
+href=#rev-naming>Revisionsnamen</a>) mit der Ausnahme, daß sie nicht
+mit einem Punkt gefolgt von einer Zahl enden müssen. Ein Alias kann
+anstelle eines Namens zur Identifikation einer Revision verwendet
+werden. Aliase erlauben eine größere Flexibilität in der Namensgebung
+für den Anwender. Da einer Revision mehrfach Aliase zugewiesen sein
+können, lassen sie sich beispielsweise verwenden um zu verfolgen,
+welche Revisionen zu einer bestimmten Konfiguration gehören. Ein
+einzelner Alias kann verwendet werden, um in jedem einzelnen Archiv
+diejenige Revision zu kennzeichnen, die zu einer spezifischen
+Konfiguration gehört, ohne dabei berücksichtigen zu müssen, daß einige
+Dateien dieser Konfiguration ebenfalls mit anderen Aliasen für andere
+Konfigurationen gekennzeichnet sein können. Mit gewöhnlichen
+Revisionsnamen wäre dies nicht möglich.
+
+<h2>Die Revisionsstruktur von RCE</h2>
+
+Konzeptuell ordnet eine RCE-Datei die in ihr gespeicherten Revisionen
+in der Form eines gerichteten, azyklischen Graphen an. Die Knoten
+dieses Graphen repräsentieren die Revisionen der Arbeitsdatei; die
+Kanten repräsentieren die <em>Wurde-geändert-zu</em>-Beziehung
+(Nachkommensbeziehung). Jede einzelne Revision ist mit einem Namen
+versehen, der innerhalb des Archivs eindeutig ist. Es gibt in einer
+RCE-Datei genau einen Knoten ohne Vorgänger (d.h. ohne hereinführende
+Kante). Die durch diesen Knoten repräsentierte Revision heißt
+<em>initiale Revision</em> und ist standardmäßig mit dem Namen
+<em>1.1</em> versehen (der Name kann vom Anwender geändert werden).
+
+<h2>Der Stamm</h2>
+
+Jede einzelne Revision kann beliebig viele Nachkommen haben.
+Normalerweise wird der erste erstellte Nachkomme als primärer
+Nachkomme gekennzeichnet und als <em>nachfolgende Revision</em>
+bezeichnet.  Eine gegebene Revision X heißt <em>vorhergehende
+Revision</em> für alle unmittelbaren Nachkommen von X. Eine Folge von
+Revisionen im Sinne der <em>Nachfolgende-Revision</em>-Beziehung, die
+mit der initialen Revision beginnt, heißt <em>Stamm</em>. Die Namen
+der Revisionen auf dem Stamm heißen standardmäßig (in dieser
+Reihenfolge) <em>1.1</em>, <em>1.2</em>, <em>1.3</em>, und so weiter
+mit beliebig groß werdenden Zahlen hinter dem Punkt.
+
+<h2>Äste</h2>
+
+Weitere Äste können bei jeder beliebigen Revision begonnen werden,
+indem ein Nachkomme hinzugefügt wird, der nicht als nachfolgende
+Revision gekennzeichnet wird. Jeder dieser Äste enthält die
+aufeinanderfolgenden Revisionen einer <em>Variante</em> der Datei. Der
+Name der ersten Revision in einem solchen Ast wird standardmäßig durch
+Anhängen von <em>.1.1</em> an den Namen derjenigen Revision gebildet,
+bei der der Ast abgespalten wurde. Nach Erzeugen einer Revision
+<em>1.3</em> aus einer Revision <em>1.2</em> beispielsweise mag ein
+Anwender eine weitere Änderung an <em>1.2</em> vornehmen wollen, aber
+gleichzeitig weiterhin <em>1.3</em> benötigen und weitere Revisionen
+an diese beiden anschließen wollen. In diesem Falle böte es sich an,
+vom Stamm einen neuen Ast bei der Revision <em>1.2</em>
+abzuspalten. Die erste Revision in diesem neuen Ast erhielte
+standardmäßig die Bezeichnung <em>1.2.1.1</em>. Später könnte man neue
+Revisionen <em>1.4</em>, <em>1.5</em> usf. am Stamm sowie neue
+Revisionen <em>1.2.1.2</em>, <em>1.2.1.3</em> usf. am neuen Ast
+anfügen. Auch das Abspalten von Ästen an Ästen ist möglich. Das
+Abspalten eines Astes an dem Ast aus dem obigen Beispiel etwa bei der
+Revision <em>1.2.1.3</em> ergäbe einen neuen Ast, der mit der Revision
+<em>1.2.1.3.1.1</em> begänne.
+
+<a name=rev-naming> <h2>Revisionsnamen</h2>
+
+Der Anwender kann jedoch einen beliebigen Namen anstelle des
+standardmäßig vorgegebenen Namens für jede Revision wählen, solange
+der Name mit einem Punkt gefolgt von einer natürlichen Zahl
+(nicht-negative Ganzzahl) endet. Revisionsnamen dürfen beliebig lang
+sein und Buchstaben, Ziffern und zumindest die Zeichen
+<tt>!&-_+=[]'~`<>.</tt> des Zeichensatzes ISO-Latin-1 enthalten.
+Leerzeichen, Tabulatoren, Zeilenvorschub, beliebige Steuerzeichen oder
+Zeichen aus der Menge <tt>@$,()|\</tt> werden nicht zugelassen.
+
+<!--* The set of characters actually allowed can be found in the -->
+<!--* global constant <b>RCEStandardCharSet</b>. -->
+
+<p>
+
+Ein Anwender darf auch den Namen für jede Revision eines Astes frei
+wählen. Im obigen Beispiel möge er einen anderen Namen für die erste
+Revision im neuen Ast wählen, beispielsweise <em>meinast.1</em> (statt
+<em>1.2.1.1</em>), um dann standardmäßig mit <em>meinast.2</em>,
+<em>meinast.3</em> (statt <em>1.2.1.2</em>, <em>1.2.1.3</em>)
+usw. fortzufahren. Für eine Revision Y, die Nachkomme einer Revision X
+ist, gibt es zwei Fälle zur Konstruktion des standardmäßig
+vorgegebenen Namens von Y:
+
+<ul>
+
+<li><b>Mit Y beginnt ein neuer Ast:</b> RCE erzeugt den
+standardmäßigen Namen stets durch Anhängen von <em>.x.1</em> an den
+Namen von X, wobei <em>x</em> stets um eins größer ist als die größte
+bereits in Gebrauch befindliche Namenserweiterung; beispielsweise wäre
+<em>basis.4.2.1</em> der nächste Name für einen Ast, der vom Ast
+<em>basis.4</em> abgespalten würde, wenn <em>basis.4.1.1</em> bereits
+vorhanden wäre.
+
+<li><b>Mit Y wird ein bestehender Ast fortgeführt:</b> wenn Y die
+<em>nachfolgende Revision</em> von X ist, vergibt RCE an Y den Namen
+von X, wobei jedoch die Zahl am Ende um eins erhöht wird.
+
+<!--* Was passiert im folgenden Fall: 1.1 - MyRev.5 - MyRev.4 -->
+<!--* Oder 1.1 -- 1.0 -->
+
+</ul>
+
+Die Namen von neuen Revisionen können auf diese Weise jederzeit
+automatisch erzeugt werden - sogar, wenn der vorhergehenden Revision
+ein Name explizit zugewiesen wurde.
+
+Auf Äste von Ästen läßt sich diese Regel gleichermaßen anwenden. Hätte
+der Anwender den Namen <em>meinast.1</em> statt <em>1.2.1.3</em>
+gewählt, so hieße der an <em>meinast.3</em> abgespaltene Ast
+<em>meinast.3.1.1</em>. Der Anwender kann dem neuen Ast auch einfach
+einen Namen geben, zum Beispiel <em>meinastast.1</em>.
+<p>
+
+<!-- It is possible to merge two variants back into one. This is why -->
+<!-- the revision graph is not simply a tree: revisions that are -->
+<!-- merging points of two branches have two predecessors. One of -->
+<!-- these predecessors is a normal predecessor (i.e., is connected to -->
+<!-- the merging point revision by a <em>was changed to</em> edge.) -->
+<!-- It is also the one from which the name of the merging point -->
+<!-- revision is derived. The other predecessor is a merging -->
+<!-- predecessor and is connected by a special kind of edge, called a -->
+<!-- <em>was merged into</em> edge. -->
+<!-- <p> -->
+
+<!-- If, in the example above, one would merge -->
+<!-- <em>mybranchbranch.1</em> with <em> 1.4</em> and mark the latter -->
+<!-- as the normal predecessor, the branch <em> mybranchbranch</em> -->
+<!-- would end and the trunk be extended by the merging point -->
+<!-- revision. This merging point revision would be <em>1.5</em> if -->
+<!-- that did not already exist, or <em>1.5.1.1.</em> -->
+<!-- otherwise. Again, other names could be chosen.  An arbitrary -->
+<!-- number of branches can originate at a single revision, but only -->
+<!-- two branches can be merged in a single revision. -->
+<!-- <p> -->
+
+RCE verfügt über einen reichhaltigen Bestand an Möglichkeiten, um die
+Beziehungen zwischen Revisionen zu verwalten.  Durch seine Regeln
+erzeugt RCE vernünftige Vorgaben zur Benennung von Revisionen; dabei
+gewährt es dem Benutzer zugleich große Freiheitsgrade, wenn es um die
+Flexibilität bei der Wahl anderer Namen geht. Die folgenden Regeln
+sind für das Anlegen eines RCE-Revisionsgraphen maßgebend:
+
+<ul>
+
+<li>Die erste Revision, die in eine RCE-Datei eingebucht wird, heißt
+<em>initiale Revision</em>; die standardmäßige Vorgabe für ihren Name
+lautet <em>1.1</em>.
+
+<li>Alle weiteren Revisionen sind Nachfolger irgendwelcher anderer
+Revisionen.
+
+<li>Nachfolger anderer Revisionen setzen entweder einen Ast fort, oder
+sie spalten einen neuen Ast ab.
+
+<li>Revisionsnamen setzen sich aus einem <em>Basisnamen</em>, gefolgt
+von einem Punkt ("."), und einer <em>Namenserweiterung</em>
+zusammen. Der Basisname ist derjenige Bestandteil des Namens, der vor
+dem letzten Punkt im Namen steht. Die Namenserweiterung ist eine
+natürliche Zahl, die im Namen dem letzten Punkt folgt.
+
+<li>Es ist nicht möglich, den gleichen Basisnamen in mehr als einem
+Ast innerhalb einer RCE-Datei zu verwenden; somit erhält jeder Ast
+zwangsläufig einen oder mehrere eindeutige Basisnamen.
+
+<li>Die erste Verwendung eines Basisnamen kann mit einer beliebigen
+natürlichen Zahl als Namenserweiterung erfolgen. Sobald ein Basisname
+in einer RCE-Datei auftritt, müssen alle nachfolgenden Verwendungen
+dieses Basisnamens mit einer Namenserweiterung erfolgen, die größer
+als jede andere Zahl ist, die zuvor in Verbindung mit demselben
+Basisnamen verwendet worden ist. Somit erhalten neue Revisionen
+zwangsläufig stets größere Zahlen als Namenserweiterung.
+
+<li>Alle Revisionsnamen müssen eindeutig innerhalb der Menge aller
+Revisionsnamen und Aliase in einer einzelnen RCE-Datei sein. (Dies
+gilt gleichermaßen für Aliase.)
+
+<li>Bei Bedarf kann jeder Revision ein von der standardmäßigen Vorgabe
+abweichender Name gegeben werden, solange die drei vorausgehenden
+Regeln nicht verletzt werden.
+
+<li>Wird ein Ast mit der <a href=#head_revision>Kopfrevision</a>
+<em>Name.x</em> fortgesetzt, wobei <em>x</em> eine nicht-negative
+dezimale Ganzzahl bezeichne, so wird eine neue Revision mit dem Namen
+<em>Name.y</em> mit <em>y=x+1</em> als standardmäßige Vorgabe erzeugt.
+
+<li>Wird ein Ast von einer Revision <em>Name</em> (welche nicht die
+Kopfrevision des Astes sein darf) abgespalten, so wird eine Revision
+<em>name.x.1</em> erzeugt, wobei <em>x</em> die kleinste positive
+Ganzzahl bezeichne, die größer als irgendeine in einem bereits
+existierenden Ast <em>Name.x</em> verwendete Zahl ist.
+<p>
+
+<!-- <li>Successors of two other revisions <em>A.x</em> and -->
+<!-- <em>B.y</em> produce a new revision which either continues the -->
+<!-- branch <em>A</em> (if that is still possible) or splits off a new -->
+<!-- branch from <em>A</em> as described above.  This produces a -->
+<!-- revision with some name <em>C</em> according to the rules given -->
+<!-- above. The edge from <em>B.y</em> to <em>C</em> is a <em> was -->
+<!-- merged into</em> edge. -->
+
+</ul>
+
+<h2>Die Kopfrevision</h2>
+
+<!--* HauptRevision? -->
+
+<a name=#head_revision>
+
+Die jüngste Revision jedes einzelnen Astes wird als <em>Kopf des
+Astes</em> bezeichnet.  Der Kopf des Stammes wird auch <em>Kopf der
+RCE-Datei</em> oder einfach <em>Kopf</em> genannt. Diesem Kopf kommt
+eine spezielle Bedeutung zu, denn er wird verwendet, um die
+Differenzen aller anderen Revisionen daraus zu berechnen.
+Normalerweise wird er auch als <em>standardmäßige Revision</em>
+bezeichnet; man kann aber einen <em>standardmäßigen Ast</em> setzen.
+Auf diesem Wege kann der Kopf eines andereren Astes zur
+standardmäßigen oder aktuellen Revision eines RCE-Archivs werden.
+Der Anwender kann somit stets die aktuelle Revision zu jedem
+beliebigen Ast oder RCE-Archiv erhalten.
+<p>
+
+<hr>
+<p>
+
+<!--@durasoft.widgets.Help:PrevSection=overview_de.html-->
+<!--@durasoft.widgets.Help:NextSection=usage_de.html-->
+<!--@durasoft.widgets.Help:ParentSection=contents_de.html-->
+<a href=overview_de.html><img src=../images/help_prev.gif
+alt="Previous Section" border=0></a>
+
+<a href=usage_de.html><img src=../images/help_next.gif alt="Next
+Section" border=0></a>
+
+<a href=contents_de.html><img src=../images/help_up.gif alt="Parent
+Section" border=0></a>
+
+</body>
+</html>

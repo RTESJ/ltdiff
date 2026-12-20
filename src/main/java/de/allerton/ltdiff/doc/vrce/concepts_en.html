@@ -1,0 +1,393 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<!-- $Source: /home/rce/archive/src/java/de/allerton/widgets/doc/vrce/concepts_en.html.rca $ -->
+<!-- $Revision: 1.13 $ -->
+<!-- $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $ -->
+<!-- $Author: jjh $ -->
+<!-- $Date: Sun Oct  4 00:06:10 2009 $ -->
+<!-- $State: Released $ -->
+<html>
+<head>
+<title>Concepts</title>
+</head>
+<body>
+<h1>Concepts</h1>
+
+<hr>
+
+Visual RCE (VRCE) is a graphic user interface for the Revision Control
+Engine (RCE). For a description of the graphical user interface, see
+<a href=usage_en.html>usage</a>. This page describes the concepts of
+the underlying Revision Control Engine (RCE).
+<p>
+
+<hr>
+
+RCE's primary function is to manage <em>revision groups</em>.
+<p>
+
+A revision group is a set of related files, called <em>revisions</em>,
+that evolved one from the other. A new revision can be created
+automatically by a software tool or by manually editing an existing
+revision. RCE organizes the revisions into an ancestral graph, called
+the <em>revision graph</em>. RCE stores the whole revision graph in a
+separate file - the revision archive or <em>RCE file</em>.
+<p>
+
+The <em>initial revision</em> is the root of the graph, and the edges
+indicate the evolution of one revision into another.  Most revisions
+are not stored in the RCE file completely. Instead, only the
+difference with respect to a reference revision is actually stored.
+Using these differences, each individual revision can be
+reconstructed.  Thus only the reference version need be stored in its
+entirety.
+<p>
+
+<!-- Besides managing individual revision groups, -->
+<!-- RCE provides flexible selection functions for composing -->
+<!-- configurations. -->
+
+
+RCE distinguishes between <em>working files</em> and <em>revision
+archives</em>. The process of putting a new revision of a working file
+into the corresponding revision archive that handles the revision
+group is called <em>check-in</em>.  Similarly, getting back a
+particular working file from the archive is called <em>check-out</em>.
+<p>
+
+RCE also offers facilities for merging updates from different sources.
+This is useful for distributed software development and automatic
+<em>identification</em>.  Identification is the stamping of revisions
+and configurations with unique markers.  These markers are akin to
+serial numbers.  They tell software maintainers unambiguously with
+which configuration they are working.
+<p>
+
+RCE is designed for both production and experimental environments. In
+production environments, access control detects update conflicts and prevents
+overlapping changes. In experimental environments, where strong controls are
+counterproductive, it is possible to use less stringent rules.
+<p>
+
+RCE provides solutions to a number of revision control problems.  The
+central concepts of revision control are associated with these problems.
+The rest of this section will review these concepts/problems one at a time.
+<p>
+
+<h2>Multiple Revision Management</h2>
+
+Multiple revision management means the storage and retrieval of different
+revisions of some collection of data in a consistent and reliable way.  RCE
+uses the file as the object of data organization.  RCE can save all revisions
+of a file in a space-efficient way no matter what type of data it contains.
+Changes no longer destroy the original, because earlier revisions
+remain accessible.  Revisions can be retrieved according to ranges of
+revision numbers, symbolic names, dates, authors, and state.
+
+<h2>Change History Management</h2>
+
+Change history management is the task of keeping track of some group
+of data as it changes over time.  RCE maintains a complete history of
+changes.  RCE logs all changes automatically. Besides the contents of
+each revision, RCE stores the author, the date and time of check-in,
+and a log message summarizing the changes made.  Logging makes it easy
+to find out what happened to a module without having to compare source
+listings or having to track down colleagues.
+
+<h2>Access Conflict Resolution</h2>
+
+Access conflict resolution is the task of informing different users of
+conflicting data usage and providing a means of resolving such
+conflicts.  When two or more programmers wish to modify the same
+revision, RCE alerts the programmers and prevents one modification
+from corrupting the other.  This can either be done by choosing on
+modification over another or splitting the revision tree into
+branches.
+
+<!--* VRCE defaults to start a new branch. -->
+
+<h2>Revision Graph Management</h2>
+
+The splitting of the revision sequence into branches leads to a
+revision tree.
+
+<!-- If mergers are also allowed, this tree becomes a graph. -->
+
+RCE can maintain separate lines of development for a file in
+one archive. It stores a graph structure that represents the ancestral
+relationship among revisions.  This is an acyclic directed graph that
+starts with the initial revision.
+
+<!-- RCE allows merging of different branches to reflect convergent -->
+<!-- development between different authors. -->
+
+<h2>Revision State Management</h2>
+
+Revisions can be marked with a string indicating their current status
+or state.  The default set of states is <em>released</em>,
+<em>stable</em>, and <em>experimental</em>; however, the user may use
+any set of strings.  With this facility, the user can tag each
+revision according to where it is in the release process.
+
+<!-- <h2>Automatic Naming</h2> When a user does not wish to name a -->
+<!-- revision explicitly, RCE can give intelligible identifiers to -->
+<!-- them automatically. -->
+
+<h2>Automatic File Tagging</h2>
+
+Various information in an RCE archive about the archive itself and the
+revisions it contains can be automatically written into a file when it
+is checked out from its archive.  This includes the archive name,
+revision name, revision aliases, creation time, and the author's name.
+This information can be used to identify the file at a later time.
+This makes it simple to keep track of exactly which revision of what
+file one is working with.  It can also be used to embed tracking
+information into compiled form of archived source code.
+
+<h2>Storage Management</h2>
+
+The desire to maintain many revisions of a file has consequences for data
+storage and organization.  RCE uses compression and delta techniques to
+minimize its storage requirements.  RCE needs little extra space for the
+revisions (only for the differences).  If intermediate revisions are deleted,
+the corresponding deltas are reorganized accordingly.  RCE does all
+compression, differencing and file space allocation automatically, so the user
+need not be concerned with it at all.
+
+<h2>Arbitrary Data Format</h2>
+
+Different kinds of data present different problems for data compression.
+RCE can handle arbitrary data formats, including, but not limited to, ASCII
+text, binary code, CAD/CAM designs, and word processor formats. Unlike RCS,
+it produces compact differences for all of these formats.  RCE is a tool for
+all kinds of data.
+
+<h2>Revision Aliases</h2>
+
+A revision can have additional names called <em>aliases</em>.  An
+alias is a symbolic name that maps to exactly one revision.  Aliases
+are formed just like revision names (see section <a
+href=#rev-naming>Revison Naming</a>) except that they need not end
+with a dot followed by a number.  An alias can be used instead of a
+name to identify a revision.  Aliases offer more flexibility in naming
+for the user.  For instance, since a revision can have multiple
+aliases, one can use aliases to keep track of which revisions are
+associated with particular configurations.  One alias can be used to
+tag the revision in each archive that belongs to a specific
+configuration without being concerned that some members of the
+configuration are tagged with other aliases for other configurations
+as well.  This is something that cannot be done with common revision
+names.
+
+<h2>The RCE Revision Structure</h2>
+
+Conceptually, an RCE file arranges the revisions stored in it in the
+form of a directed acyclic graph. The nodes of this graph represent
+the revisions of the working file; the edges represent the
+<em>was-changed-to</em> relation (successor relation). Each of the
+revisions has a name that is unique within the archive. There is
+exactly one node without a predecessor (i.e., without incoming edges)
+in an RCE file. The revision represented by this node is called the
+<em>initial revision</em> and by default, has the name <em>1.1</em>
+(another name can be assigned to it by the user).
+
+<h2>The Trunk</h2>
+
+Each revision can have any number of successors.  Normally the first
+one created is marked as the primary successor, called the <em>next
+revision</em>.  For a given revision X, X is called the <em>previous
+revision</em> for all of its immediate successors.  The sequence of
+revisions induced by the <em>next-revision</em> relationship beginning
+with the initial revision is called the <em>trunk</em>.  By default,
+the names of the revisions on the trunk are (in order) <em>1.1</em>,
+<em>1.2</em>, <em>1.3</em>, and so on with arbitrarily large numbers
+after the dot.
+
+<h2>Branching</h2>
+
+Other branches can be created at any revision by adding a successor
+that is not marked as the next revision.  Each branch contains the
+subsequent revisions of one <em>variant</em> of the file.  By default,
+the name of the first revision in a non-trunk branch is created by
+appending <em>.1.1</em> to the name of the revision off of which it
+was branched. For example, after creating revision <em>1.3</em> from
+<em>1.2</em> a user might need another modification of <em>1.2</em>
+but still need <em>1.3</em> as well, and may want to create further
+revisions from both.  In this case one would split a new branch from
+the trunk at revision <em>1.2</em>.  By Default, the first revision in
+this new branch would be called <em>1.2.1.1</em>. Afterwards, one can
+have new revisions <em>1.4</em>, <em>1.5</em>, etc., on the trunk and
+new revisions <em>1.2.1.2</em>, <em>1.2.1.3</em>, etc., on the new
+branch.  There can be branches off branches, too. Splitting a branch
+off of the previous new branch as mentioned above at, say,
+<em>1.2.1.3</em> would result in a new branch beginning with revision
+<em>1.2.1.3.1.1</em>.
+
+<a name=rev-naming> <h2>Revision Naming</h2>
+
+The user can, however, choose an arbitrary name for any revision
+instead of the default name as long as the name ends with a dot
+followed by a natural number (non-negative integer).  Revision names
+may have arbitrary length and may contain letters, digits, and at
+least any of the characters <tt>!&-_+=[]'~`<>.</tt> from the
+ISO-Latin-1 character set.  In no case will blank space, tabulator
+characters, newline characters, any control character, or characters
+from the set <tt>@$,()|\</tt> be allowed.
+
+<!--* The set of characters actually allowed can be found in the -->
+<!--* global constant <b>RCEStandardCharSet</b>. -->
+
+<p>
+
+A user may choose a name for any branch revision freely as well.  In
+the example above, one might want to choose a different name for the
+first revision on the new branch, say, <em>mybranch.1</em> (instead of
+<em>1.2.1.1</em>,) and then continue, by default, with
+<em>mybranch.2</em>, <em>mybranch.3</em> (instead of <em>1.2.1.2</em>,
+<em>1.2.1.3</em>,) and so on. For a revision Y that is a successor to
+a revision X, there are two cases for the construction of the default
+name for Y:
+
+<ul>
+
+<li><b>Y starts a new branch:</b> RCE always creates the default name
+by appending <em>.x.1</em> to the name of X, where <em>x</em> is
+always one larger than the largest branch extension already in use,
+e.g., <em>base.4.2.1</em> would be the next branch name for a branch
+off of <em>base.4</em> if <em>base.4.1.1</em> already exists.
+
+<li><b>Y extends an existing branch:</b> if Y is the <em>next
+revision</em> of X, RCE gives Y the name of X with the number at the
+end incremented by one.
+
+</ul>
+
+In this way, the names of new revisions can always be constructed
+automatically, even when the parent revision has had its name assigned
+explicitly.
+
+Branches off branches are handled by this rule as well.  If the user
+had chosen the name <em>mybranch.1</em> instead of <em>1.2.1.3</em>,
+then the
+
+branch from <em>mybranch.3</em> would be <em>mybranch.3.1.1</em>.  Or
+the user
+
+can just give a name to the new branch, for example,
+<em>mybranchbranch.1</em>.
+<p>
+
+<!-- It is possible to merge two variants back into one. This is why -->
+<!-- the revision graph is not simply a tree: revisions that are -->
+<!-- merging points of two branches have two predecessors. One of -->
+<!-- these predecessors is a normal predecessor (i.e., is connected to -->
+<!-- the merging point revision by a <em>was changed to</em> edge). -->
+<!-- It is also the one from which the name of the merging point -->
+<!-- revision is derived. The other predecessor is a merging -->
+<!-- predecessor and is connected by a special kind of edge, called a -->
+<!-- <em>was merged into</em> edge. -->
+<!-- <p> -->
+
+<!-- If, in the example above, one would merge -->
+<!-- <em>mybranchbranch.1</em> with <em> 1.4</em> and mark the latter -->
+<!-- as the normal predecessor, the branch <em> mybranchbranch</em> -->
+<!-- would end and the trunk be extended by the merging point -->
+<!-- revision. This merging point revision would be <em>1.5</em> if -->
+<!-- that did not already exist, or <em>1.5.1.1.</em> -->
+<!-- otherwise. Again, other names could be chosen.  An arbitrary -->
+<!-- number of branches can originate at a single revision, but only -->
+<!-- two branches can be merged in a single revision. -->
+<!-- <p> -->
+
+RCE has a very rich set of possibilities for managing the relationship
+between revisions.  The rules give sensible defaults for naming
+revisions while at the same time offering the user a great deal of
+flexibility in choosing other names.  The following rules govern the
+creation of an RCE revision graph.
+
+<ul>
+
+<li>The first revision checked into an RCE file is the <em>initial
+revision</em>, named <em>1.1</em> by default.
+
+<li>All other revisions are successors to some other revision.
+
+<li>Successors of another revision either continue a branch, or split
+off a new branch.
+
+<li>Revision names are composed of a <em>base name</em>, followed by a
+dot (`.') and a <em>name extension.</em> The base name is the part of
+the name before the last dot in the name.  The name extension is a
+natural number following the last dot in the name.
+
+<li>It is not possible to use the same base name in more than one
+branch within an RCE file; thus each branch must have one or more
+unique base names.
+
+<li>The first use of a base name may be used with any natural number
+as the name extension.  Once a base name appears in an RCE file all
+succeeding uses of that base name must be used with a name extension
+that is larger than any other number used with the same base name
+before.  Thus new revisions must always have larger name extension
+numbers.
+
+<li>All revision names must be unique within the set of all revision
+names and aliases in a single RCE file (this goes for aliases as
+well).
+
+<li>A name different from the default can be given to any revision on
+demand as long as the previous three constraints are met.
+
+<li>Continuing a branch with <a href=#head_revision>head revision</a>
+<em>name.x</em>, where <em>x</em> is a non-negative decimal integer
+number, produces a new revision with name <em>name.y</em> as default,
+where <em>y=x+1</em>.
+
+<li>Splitting off a new branch from a revision <em>name</em> (which
+may not be the head revision of the branch) produces a revision <em>
+name.x.1</em>, where <em>x</em> is the smallest positive integer that
+is larger than any one used in an already existing branch
+<em>name.x</em>.
+<p>
+
+<!-- <li>Successors of two other revisions <em>A.x</em> and -->
+<!-- <em>B.y</em> produce a new revision which either continues the -->
+<!-- branch <em>A</em> (if that is still possible) or splits off a new -->
+<!-- branch from <em>A</em> as described above.  This produces a -->
+<!-- revision with some name <em>C</em> according to the rules given -->
+<!-- above. The edge from <em>B.y</em> to <em>C</em> is a <em> was -->
+<!-- merged into</em> edge. -->
+
+</ul>
+
+<h2>The Head Revision</h2>
+
+<a name=#head_revision>
+
+The youngest revision of each branch is called the <em>head of the
+branch</em>.  The head of the trunk is also called the <em>head of the
+RCE file</em> or just the <em>head</em>.  This head is special,
+because it is used to compute the differences of all other revisions
+from it.  It is normally also the <em>default revision</em>; however,
+one can set a <em>default branch</em>.  This enables another branch
+head to be the default or current revision of an RCE archive.  In this
+way, the user can always get the current revision for any branch or
+RCE archive.
+<p>
+
+<hr>
+<p>
+
+<!--@durasoft.widgets.Help:PrevSection=overview_en.html-->
+<!--@durasoft.widgets.Help:NextSection=usage_en.html-->
+<!--@durasoft.widgets.Help:ParentSection=contents_en.html-->
+<a href=overview_en.html><img src=../images/help_prev.gif
+alt="Previous Section" border=0></a>
+
+<a href=usage_en.html><img src=../images/help_next.gif alt="Next
+Section" border=0></a>
+
+<a href=contents_en.html><img src=../images/help_up.gif alt="Parent
+Section" border=0></a>
+
+</body>
+</html>

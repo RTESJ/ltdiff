@@ -1,0 +1,159 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<html>
+<head>
+<title>Usage</title>
+</head>
+<body>
+<h1>Usage</h1>
+<p>
+
+The Main Window allows the user to browse through directories, select
+files, and perform a variety of commands.
+<p>
+
+The file box on the left side serves as <em>directory browser</em>;
+the box on the right side allows to select files in the directory that
+is selected in the left box (<em>file selection box</em>).  The
+<b>Browse</b> button allows to select the root of the directory
+browser. The <b>Filter</b> button applies a <em>filter mask</em> on
+the files that are displayed in the file selection box. The mask is
+entered in the text field at the left side of the Filter button.
+<p>
+
+The small LED-like light on the right side of the window shows the
+Archive Directory Match Status. If it is colored green <img
+src=../../images/good.gif>, the directory that is selected in the
+directory browser and displayed in the file selection box can be
+matched. Yellow color <img src=../../images/maybe.gif> indicates, that a
+match basically succeeds, but the corresponding archive directory has
+not yet been created. If no match can be found, the light turns red
+<img src=../../images/bad.gif>.
+<p>
+
+In the file selection box, a file may be tagged with a small icon that
+shows the symbol for an archive <img src=../../images/arch.gif>. This
+icon signalizes that an archive has been found with no corresponding
+work file in the user's directory space. To retrieve a work file from
+the archive, apply a check-out or read operation on this archive.
+<p>
+
+The file names are colored regarding to the status of the work file
+and/or archive:
+
+<ul>
+
+<li><font color=#000000><b>Black</b></font> indicates a file in the
+user's disk space that is not yet under revision control; no
+corresponding archive could be found for this file.
+
+<li><font color=#0000e0><b>Blue</b></font> indicates that an archive
+has been found with no corresponding work file in the user's directory
+space; this is equivalent to the above <img src=../../images/arch.gif>
+symbol.
+
+<li><font color=#a00000><b>Red</b></font> indicates that the user has
+no permissions to modify the work file that is displayed.
+
+<li><font color=#e000e0><b>Magenta</b></font> indicates a file that has
+been checked out for reading only. This file is write-protected and
+may not be modified.
+
+<li><font color=#00a000><b>Green</b></font> indicates a file that has
+been checked out reserving a template. The file may be modified and
+checked in, thereby filling the template.
+
+</ul>
+
+<p>
+
+All commands are available via the menu bar at the top of the main
+window.  In addition, the commands marked with an icon below can also
+be initiated via buttons on the tool bar.
+<p>
+
+<h3><a href=menu_file_en.html><img src=../images/blank.gif border=2
+bordercolor="white"> File</a></h3>
+<br>
+
+<h3><a href=menu_revision_en.html><img src=../images/blank.gif
+border=2 bordercolor="white"> Revision</a></h3>
+<br>
+
+<h3><img src=../images/read_last.gif border=2 bordercolor="gray"> Read
+Latest</h3> Checks out (read-only) the latest revision for each of the
+files that are selected in the main window.
+<br>
+
+<h3><img src=../images/check_last_out.gif border=2 bordercolor="gray">
+Check Latest Out</h3> Checks out a new revision for each of the files
+that are selected in the main window. A template is created for later
+check-in or checkpoint.
+<br>
+
+<h3><a href=../widgets/read_en.html><img src=../images/read.gif
+border=2 bordercolor="gray"> Read</a></h3>
+<br>
+
+<h3><a href=../widgets/check_out_en.html><img
+src=../images/check_out.gif border=2 bordercolor="gray"> Check
+Out</a></h3>
+<br>
+
+<h3><a href=../widgets/checkpoint_en.html><img
+src=../images/checkpoint.gif border=2 bordercolor="gray">
+Checkpoint</a></h3>
+<br>
+
+<h3><a href=../widgets/check_in_en.html><img
+src=../images/check_in.gif border=2 bordercolor="gray"> Check
+In</a></h3>
+<br>
+
+<h3><img src=../images/blank.gif border=2 bordercolor="white"> Undo
+</h3> Undo deletes a template and thereby unlocks a revision that had
+been locked by a preceding check-out. After that, it also checks out
+(read-only) the latest revision. Undo applies on all files that were
+selected in the main window.
+<br>
+
+<h3><img src=../images/clean.gif border=2 bordercolor="gray"> Clean
+</h3>
+Clean removes working files that were checked out and never modified.
+For each file given, clean compares the working file and a revision in
+the corresponding RCE archive file. If it finds no difference, it
+removes the working file, and, if the revision was locked by the
+caller, unlocks the revision.
+<br>
+
+<h3><a href=../widgets/freeze_en.html><img src=../images/freeze.gif
+border=2 bordercolor="gray"> Freeze</a></h3>
+<br>
+
+<h3><a href=menu_view_en.html><img src=../images/blank.gif border=2
+bordercolor="white"> View</a></h3>
+<br>
+
+<h3><a href=../widgets/revision_browse_en.html><img
+src=../images/graph.gif border=2 bordercolor="gray"> Archive Revision
+Graph</h3>
+<br>
+
+<h3><a href=../widgets/log_en.html><img src=../images/log.gif border=2
+bordercolor="gray"> Archive Log</a></h3>
+<br>
+
+<h3><a href=menu_help_en.html><img src=../images/blank.gif border=2
+bordercolor="white"> Help</a></h3>
+<br>
+
+<p>
+<hr>
+<p>
+
+<!--@durasoft.widgets.Help:PrevSection=concepts_en.html-->
+<!--@durasoft.widgets.Help:ParentSection=contents_en.html-->
+<a href=concepts_en.html><img src=../images/help_prev.gif alt="Previous Section" border=0></a>
+<img src=../images/help_next.gray.gif alt="Next Section" border=0>
+<a href=contents_en.html><img src=../images/help_up.gif alt="Parent Section" border=0></a>
+</body>
+</html>

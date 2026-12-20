@@ -1,0 +1,73 @@
+/************************************************************************
+ *									*
+ * This file is part of the de.allerton.analysis package.		*
+ *									*
+ * Any use without the author's permission is prohibited.		*
+ *									*
+ * Copyright James J. Hunt 1997--2009					*
+ * Neue Straße 33, D-76297 Stutensee, Germany				*
+ *									*
+ ************************************************************************/
+/**
+ * $Source: /home/rce/archive/src/java/de/allerton/analysis/language/Word.java.rca $
+ * $Revision: 1.9 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:04:22 2009 $
+ * $State: Released $
+ */
+package de.allerton.analysis.language;
+
+import java.io.*;
+import java.util.Vector;
+
+import de.allerton.analysis.*;
+import de.allerton.analysis.parser.*;
+import de.allerton.analysis.parser.word.*;
+import de.allerton.analysis.suffix.ChunkList;
+import de.allerton.analysis.suffix.Difference;
+import de.allerton.analysis.renaming.Mapping;
+
+public class Word extends Language
+{
+  public boolean isSummaryNeeded()    { return false; }
+  public boolean isXReferenceNeeded() { return false; }
+
+  public ParserResult parse(File inputFile, VersionSet versionSet)
+    throws IOException
+  {
+    ParserResult result = new ParserResult();
+    try
+      {
+	TokenAST ast =
+	  WordParser.makeAST(new FileInputStream(inputFile), null);
+	result.setTree(ast);
+	return result;
+      }
+    catch (antlr.RecognitionException e)
+      {
+	System.err.println("Parser Exception: " + e);
+	return null;
+      }
+    catch (antlr.TokenStreamException e)
+      {
+	System.err.println("Parser Exception: " + e);
+	return null;
+      }
+  }
+
+  public void saveXReferences(Difference diff, ParserResult base_parse,
+			      ParserResult variant_parse, File file)
+  {
+    // null
+  }
+
+  public Mapping findRenaming(Difference diff, ParserResult base_parse,
+			      ParserResult variant_parse, Vector xRefs)
+  {
+    return null;
+  }
+}
+
+
+

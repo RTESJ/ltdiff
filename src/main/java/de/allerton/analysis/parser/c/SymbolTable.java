@@ -1,0 +1,135 @@
+/************************************************************************
+ *									*
+ * This file is part of James J. Hunt's Doctoral Thesis.		*
+ *									*
+ * Any use without the author's explicit permission is prohibitted.	*
+ *									*
+ * Copyright 1997-2009, James J. Hunt					*
+ * Neue Straße 33, D-76297 Stutensee, Germany    			*
+ *									*
+ ************************************************************************/
+
+/*
+ * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/c/SymbolTable.java.rca $
+ * $Revision: 1.11 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:04:23 2009 $
+ * $State: Released $
+ */
+
+package de.allerton.analysis.parser.c;
+
+import java.util.*;
+
+/**
+ * This class provides a fast reference between symbol values and symbol
+ * keys.
+ */
+
+public class SymbolTable
+{
+  public final static int GLOBAL_VISIBILITY = 0;
+  public final static int MODULE_VISIBILITY = 1;
+  public final static int OBJECT_VISIBILITY = 2;
+  public final static int LOCAL_VISIBILITY = 3;
+  public final static int FILE_VISIBILITY = 4;
+
+  private int _base = 0;
+  private SymbolTable _parent = null;
+
+  protected boolean _read_only = false;
+  protected Vector _symbols = new Vector();
+  protected Hashtable _identifiers = new Hashtable();
+
+  public SymbolTable() {}
+
+  public SymbolTable(SymbolTable parent)
+  {
+    _parent = parent;
+    _base = parent._symbols.size();
+    parent._read_only = true;
+  }
+
+  public synchronized String getSymbolName(int id)
+       throws ArrayIndexOutOfBoundsException
+  {
+    if (id > (_base + _symbols.size()))
+      throw new ArrayIndexOutOfBoundsException("Bad Symbol ID");
+    else if (id > _base)
+      return ((Descriptor)_symbols.elementAt(id - _base))._name;
+    else if (_parent == null)
+      throw new ArrayIndexOutOfBoundsException("Bad Symbol ID");
+    else
+      return _parent.getSymbolName(id);
+  }
+  
+  public synchronized int getSymbolIdentifier(String name)
+  {
+    Integer value = (Integer)_identifiers.get(name);
+
+    if (value != null) return value.intValue();
+    else if (_parent != null) return _parent.getSymbolIdentifier(name);
+    else return -1;
+  }
+
+  public int defineSymbol(String name, int visibility)
+  {
+    return defineSymbol(name, visibility, null);
+  }
+
+  public synchronized
+  int defineSymbol(String name, int visibility, String alias)
+  {
+    int id = getSymbolIdentifier(name);
+
+    if (_read_only)
+      throw new IllegalAccessError("Symbol Table is not Writable");
+    else if (id > -1)
+      return id;
+    else
+      {
+	id = _base + _symbols.size();
+	_symbols.addElement(new Descriptor(name, visibility, alias));
+	_identifiers.put(name, Integer.valueOf(id));
+	return id;
+      }
+  }
+
+  public String toString()
+  {
+    String result = "[Symbol Table";
+    for (int i = 0; i < _symbols.size(); i++)
+      result += "\n\t" + i + "\t" + _symbols.elementAt(i);
+    return result + "]";
+  }
+
+  protected class Descriptor
+  {
+    protected String _name;
+    protected int _visibility;
+    protected String _alias;
+
+    protected Descriptor(String name, int visibility, String alias)
+    {
+      _name = name; _visibility = visibility; _alias = alias;
+    }
+
+    public String getName() { return _name; }
+    public int getVisibility() { return _visibility; }
+    public String getAlias() { return _alias; }
+
+    public String toString()
+    {
+      switch (_visibility)
+	{
+	case GLOBAL_VISIBILITY:	return "Global " + _name;
+	case MODULE_VISIBILITY:	return "Module " + _name;
+	case OBJECT_VISIBILITY:	return "Object " + _name;
+	case LOCAL_VISIBILITY:	return "Local  " + _name;
+	case FILE_VISIBILITY:	return "File   " + _name;
+	default:		return "?????? " + _name;
+	}
+    }
+  }
+}

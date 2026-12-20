@@ -1,0 +1,158 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<!-- $Source$ -->
+<!-- $Revision$ -->
+<!-- $Aliases$ -->
+<!-- $Author$ -->
+<!-- $Date$ -->
+<!-- $State$ -->
+<html>
+<head>
+<title>Archivattribute</title>
+</head>
+<body>
+<h1>Archiveattribute</h1>
+<p>
+
+Der Dialog <em>Archivattribute</em> ermöglicht es, sich die Attribute
+ eines Archivs anzuschauen und gegebenenfalls zu ändern.
+<!--PENDING: future release will also handle multiple archives-->
+<p>
+
+Die einzelnen Attribute werden im folgenden erläutert.
+<dl>
+
+<dt><b>Zugriff</b>
+
+<dd>Lese-, Schreib- und Administrationsrechte können beliebigen
+Benuztern individuell zugewiesen werden. Eine detaillierte semantische
+Spezifikation dieser Rechte sowie des strengen Sperrens findet sich im
+RCE Benutzerhandbuch.
+
+<dt><b>Schlüsselwörter</b>
+
+<dd><em>Auswertungsart</em> spezifiziert wie RCE-Schlüsselwörter beim
+Ausbuchen einer Datei aus einem Archiv expandiert werden. Die
+Expansion kann abgeschaltet werden, auf den jeweiligen Schlüssel
+begrenzt, oder vollständig eingeschaltet werden.
+
+<dd><em>Kommentarpräfix</em> spezifiziert eine Zeichenkette, die zu
+Beginn einer jeden Zeile eingefügt wird, die im Rahmen der
+Schlüsselwortexpansion zu der Datei beim Ausbuchen hinzugefügt
+wird.<br>
+
+<b>Beispiel:</b><br>
+
+Angenommen, eine eingebuchte Datei enthalte die folgenden paar Zeilen
+Quellcodes:
+
+<!--$KeysEnd$ Do not remove this line!-->
+<tt><pre>
+/*
+ * $Source$
+ * $Revision$
+ * $Aliases$
+ * $Author$
+ * $Date$
+ * $State$
+ */
+</pre></tt><br>
+
+Jedesmal, wenn eine Datei ausgebucht wird, fügt RCE automatisch
+Ausbuchungs-Informationen zwischen je zwei Dollar-Zeichen ("$") ein:
+Es <em>expandiert</em> die Schlüssel Source, Revision, Aliases,
+u.s.w. mit entsprechenden Werten, die unmittelbar vor das jeweils
+zweite Dollarzeichen eingefügt werden.<br>
+
+Somit ergeben sich nach Ein- und nachfolgendem Ausbuchen durch
+Expansion der Schlüsselwörter beispielsweise die folgenden Zeilen in
+der resultierenden Datei:
+
+<tt><pre>
+/*
+ * $Source: /export/home/rce/archive/src/java/durasoft/widgets/Help.java.rca $
+ * $Revision: 1.6 $
+ * $Aliases: Release_3.0_Beta_8 $
+ * $Author: reuterj $
+ * $Date: Wed Mar 31 17:18:50 1999 $
+ * $State: Experimental $
+ */
+</pre></tt><br>
+
+Wenn das Schlüsselwort <tt>$Log$</tt> verwendet wird, fügt RCE bei
+jedem Ausbuchen eine neue Zeile in die Datei ein. Damit im obigen
+Beispiel die dann eingefügte Zeile dieselbe Struktur hat wie die
+übrigen, müßte als Kommentarpräfix hier die Zeichenkette <tt>" *
+"</tt> gewählt werden.
+<p>
+
+<dt><b>Optionen</b>
+
+<dd> Diese booleschen Optionen sind nützlich, um das Verhalten von
+VRCE beim Ein-/Ausbuchen an die speziellen Bedürfnisse des jeweiligen
+Benutzers anzupassen. Die Optionen werden in schwarzer oder roter
+Schrift entsprechend den <a href=#do_all>untenstehenden</a>
+Konventionen angezeigt.
+
+<dt><b>Archivbeschreibung</b>
+
+<dd> Dieser Textbereich ermöglicht es dem Benutzer, eine globale
+Beschreinung dessen, was das Archiv enthält, zu speichern. Der Text
+wird in schwarzer oder roter Schrift entsprechend den <a
+href=#do_all>untenstehenden</a> Konventionen angezeigt.
+
+</dl>
+
+Folgende Operationen sind möglich:
+<dl>
+
+<dt><b>Eins</b>
+
+<dd>Übernimmt die angezeigten Einstellungen für das am oberen
+Fensterrand angezeigte Archiv. Falls noch weitere Archive zur
+Bearbeitung ausstehen, wird der Dialog mit dem nächsten Archiv
+fortgesetzt.
+
+<a name=do_all><dt><b>Alle</b>
+
+<dd>Übernimmt die angezeigten Einstellungen für das am oberen
+Fensterrand angezeigte sowie alle noch zur Bearbeitung ausstehenden
+Archive. Diese Funktion ist derzeit noch nicht verfügbar.  <a
+name=color_def> Archivattribute werden in schwarzer oder roter Schrift
+angezeigt. Falls ein gerade angezeigtes Attribut des gerade
+angezeigten Archivs mit dem jeweils gleichen Attribut aller noch zur
+Bearbeitung ausstehender Archive übereinstimmt, so wird es in
+schwarzer Schrift angezeigt; anderenfalls wird es in roter Schrift
+angezeigt. Diese Art der Darstellung ist nützlich, wenn die Operation
+Alle angewendet werden soll: eine in schwarzer Farbe dargestellte
+Option wird auf alle ausstehenden Archive angewendet; eine in roter
+Farbe dargestellte Option bezieht sich nur auf das augenblicklich
+angezeigte Archiv und mag sich daher von den jeweils gleichen Optionen
+der übrigen Archive unterscheiden.
+
+<dt><b>Überspringen</b>
+
+<dd>Geht zum nächsten noch ausstehenden Archiv über, sofern ein
+solches existiert, ohne etwaige Änderungen an den Optionen des
+augenblicklich angezeigten Archivs durchzuführen.
+
+<dt><b>Zurücksetzen</b>
+
+<dd>Sets alle Archivattribute des gerade angezeigten Archivs auf die
+anfänglichen Werte zurück.
+
+<dt><b>Abbrechen</b>
+
+<dd>Beendet den Dialog Archivattribute, ohne irgendeine Änderung auf
+das gerade angezeigte Archiv auszuführen.
+
+<dt><b>Hilfe</b>
+
+<dd>Zeigt diese Seite in dem Dialogfenster Hilfe an.
+
+</dl>
+
+<img src=../images/help_prev.gray.gif alt="Previous Section" border=0>
+<img src=../images/help_next.gray.gif alt="Next Section" border=0>
+<img src=../images/help_up.gray.gif alt="Upper Section" border=0>
+</body>
+</html>

@@ -1,0 +1,1280 @@
+/************************************************************************
+ *									*
+ * This file is part of the RCE widget package,				*
+ * but is properly part of James J. Hunt's Doctoral thesis work.	*
+ *									*
+ * 	Copyright © 1999--2009						*
+ *	James J. Hunt							*
+ *	Neue Straße 33							*
+ *	D-76297 Stutensee, Germany					*
+ *									*
+ * Any use without the authors permission is prohibited.		*
+ *									*
+ ************************************************************************/
+/*
+ * $Source: /home/rce/archive/src/java/de/allerton/widgets/Differencer.java.rca $
+ * $Revision: 1.35 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:05:34 2009 $
+ * $State: Released $
+ */
+
+package de.allerton.ltdiff;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Frame;
+import java.awt.Graphics;
+import java.awt.GraphicsConfiguration;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Shape;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.beans.PropertyVetoException;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.Locale;
+import java.util.MissingResourceException;
+import java.util.ResourceBundle;
+
+import javax.accessibility.AccessibleText;
+import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.Icon;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.JViewport;
+import javax.swing.JToolBar;
+import javax.swing.KeyStroke;
+import javax.swing.UIManager;
+import javax.swing.border.BevelBorder;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.CaretEvent;
+import javax.swing.event.CaretListener;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.Caret;
+import javax.swing.text.DefaultHighlighter;
+import javax.swing.text.Highlighter;
+import javax.swing.text.JTextComponent;
+
+import de.allerton.analysis.DifferencerEngine;
+import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.suffix.Difference;
+import de.allerton.ltdiff.compare.DifferenceMapper;
+import de.allerton.ltdiff.compare.DifferencePanel;
+import de.allerton.ltdiff.compare.LineDifferenceBar;
+import de.allerton.ltdiff.compare.LineRangeBar;
+import de.allerton.ltdiff.util.ForkUpdate;
+
+/**
+ * NOTE: Differencer should implement Externalizable for explicit 
+ * serialization of the bean when versioning and serialization functionality 
+ * is needed.
+ *
+ * @author James J. Hunt
+ */
+public class Differencer extends DifferencePanel
+{
+  private static ResourceBundle _bundle;
+  static
+  {
+    String name = "de.allerton.ltdiff.Resources";
+    Locale locale = Locale.getDefault();
+    try
+      {
+	_bundle = ResourceBundle.getBundle(name, locale);
+      }
+    catch (MissingResourceException mre)
+      {
+	System.err.println(mre);
+	System.err.println("No " + name.replace('.', File.separatorChar) +
+			   ".properties!");
+      }
+  }
+
+  private DifferencerEngine _differencer;
+
+  /** This is the left text area which displays the base version */
+  protected MarkedTextArea _base;
+
+  /** This is the right text area which displays the changed version */
+  protected MarkedTextArea _variant;
+
+  /** This structure shows the correlation between the two text areas. */
+  protected LineDifferenceBar _bar;
+
+  /** This is the font used for text display. */
+  protected FontMetrics _metrics;
+
+  /** The DifferenceMapper is a map between positions in the two files. */
+  protected DifferenceMapper _mapper;
+
+  /** This is the painter for coloring deleted text. */
+  private Painter _delete_painter = new Painter();
+
+  /** This is the painter for coloring inserted text. */
+  private Painter _insert_painter = new Painter();
+
+  /** This is the painter for coloring copied text. */
+  private Painter _copy_painter = new Painter();
+
+  /** This is the painter for coloring text that was copied more than once. */
+  private Painter _multiple_copy_painter = new Painter();
+
+  /** This is the painter for coloring identifiers that where renamed. */
+  private Painter _rename_painter = new Painter();
+
+  /** This is the painter for coloring identifiers that where renamed. */
+  private Painter _rename_insert_painter = new Painter();
+
+  /** This is the painter for coloring unchanged text. */
+  private Painter _up_sequence_painter = new Painter();
+
+  private String _language = null;
+  private File _left;
+  private File _right;
+  private boolean _do_renaming;
+
+  /**
+   *  Constructor
+   */
+  public Differencer()
+  {
+    super();
+    setBorder(BorderFactory.createEtchedBorder());
+    setLayout(new GridBagLayout());
+
+    // create the embedded JTextArea
+    Font font = new Font("Courier", Font.PLAIN, 12);
+    _base = new MarkedTextArea(0, font);
+    _variant = new MarkedTextArea(2, font);
+    _bar = new LineDifferenceBar();
+    new Constrain(this, _bar, 1, 1, 1, 1,
+		  GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+		  0, 1.0, 2, 2, 2, 2);
+    _metrics = getFontMetrics(font);
+
+    _bar.getLeft().addMouseListener(new ClickListener(_bar, _base));
+    _bar.getRight().addMouseListener(new ClickListener(_bar, _variant));
+
+    setForeground(Color.black);
+    setBackground(Color.gray);
+    setInsertColor(Color.cyan);
+    setDeleteColor(Color.red);
+    setCopyColor(Color.green);
+    setMultipleCopyColor(Color.yellow);
+    setRenameColor(Color.magenta);
+    setRenameInsertColor(Color.blue);
+    setUpSequenceColor(Color.white);
+  }
+
+  /**
+   * This in an internal routine for recalculating and then displaying
+   * the difference between two files.  It is only activated when both
+   * files have been loaded and the language has been set.  Calculation
+   * is done in a separate thread.
+   */
+  public void showDifference(String language, File left, File right)
+  {
+    showDifference(language, left, right, false);
+  }
+
+  public synchronized void showDifference(String language,
+                                          File left, File right,
+                                          boolean do_renaming)
+  {
+    _language = language;
+    _left = left;
+    _right = right;
+    _do_renaming = do_renaming;
+    showDifference();
+  }
+
+  public synchronized void showDifference()
+  {
+    try
+      {
+	_base.load(_left);
+	_variant.load(_right);
+	_bar.initialize(_base, _variant);
+	new ComputeLocalDifference(_language, _left, _right, _do_renaming);
+      }
+    catch (FileNotFoundException no_file) { System.err.println(no_file); }
+    catch (Exception io) { io.printStackTrace(System.err); }
+  }
+
+  void display(DifferenceMapper mapper)
+  {
+    if (mapper != null)
+      {
+	_mapper = mapper;
+	_bar.display(_mapper);
+
+	_base.initialize_highlighter(_mapper.getBaseRanges(), _delete_painter);
+	_variant.initialize_highlighter(_mapper.getVariantRanges(),
+					  _insert_painter);
+	repaint();
+      }
+  }
+
+  /**
+   * Set the background color of the component.
+   */
+  public void setBackground(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setForeground(color);
+    else if (!color.equals(getBackground()) ||
+	     !color.equals(_bar.getBackground()))
+      {
+	super.setBackground(color);
+	_bar.setBackground(color);
+	repaint();
+      }
+  }
+
+  /**
+   * Set the foreground color of the component.
+   */
+  public void setForeground(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setForeground(color);
+    else if (!color.equals(getForeground()) ||
+	     !color.equals(_bar.getForeground()) ||
+	     !color.equals(_base.getForeground()) ||
+	     !color.equals(_variant.getForeground()))
+      {
+	super.setForeground(color);
+	_bar.setForeground(color);
+	_base.setForeground(color);
+	_variant.setForeground(color);
+	repaint();
+      }
+  }
+
+  /**
+   * Set the delete color of the component.
+   */
+  public void setDeleteColor(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setDeleteColor(color);
+    else if (!color.equals(getDeleteColor()) ||
+	     !color.equals(_bar.getDeleteColor()) ||
+	     !color.equals(_delete_painter._color))
+      {
+	super.setDeleteColor(color);
+	_bar.setDeleteColor(color);
+	_delete_painter._color = color;
+	repaint();
+      }
+  }
+
+  /**
+   * Set the insert color of the component.
+   */
+  public void setInsertColor(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setInsertColor(color);
+    else if (!color.equals(getInsertColor()) ||
+	     !color.equals(_bar.getInsertColor()) ||
+	     !color.equals(_insert_painter._color))
+      {
+	super.setInsertColor(color);
+	_bar.setInsertColor(color);
+	_insert_painter._color = color;
+	repaint();
+      }
+  }
+
+  /**
+   * Set the copy color of the component.
+   */
+  public void setCopyColor(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setCopyColor(color);
+    else if (!color.equals(getCopyColor()) ||
+	     !color.equals(_bar.getCopyColor()) ||
+	     !color.equals(_copy_painter._color))
+      {
+	super.setCopyColor(color);
+	_bar.setCopyColor(color);
+	_copy_painter._color = color;
+	repaint();
+      }
+  }
+
+  /**
+   * Set the copy color of the component.
+   */
+  public void setMultipleCopyColor(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setMultipleCopyColor(color);
+    else if (!color.equals(getMultipleCopyColor()) ||
+	     !color.equals(_bar.getMultipleCopyColor()) ||
+	     !color.equals(_multiple_copy_painter._color))
+      {
+	super.setMultipleCopyColor(color);
+	_bar.setMultipleCopyColor(color);
+	_multiple_copy_painter._color = color;
+	repaint();
+      }
+  }
+
+  /**
+   * Set the copy color of the component.
+   */
+  public void setRenameColor(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setRenameColor(color);
+    else if (!color.equals(getRenameColor()) ||
+	     !color.equals(_bar.getRenameColor()) ||
+	     !color.equals(_rename_painter._color))
+      {
+	super.setRenameColor(color);
+	_bar.setRenameColor(color);
+	_rename_painter._color = color;
+	repaint();
+      }
+  }
+
+  /**
+   * Set the copy color of the component.
+   */
+  public void setRenameInsertColor(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setRenameInsertColor(color);
+    else if (!color.equals(getRenameInsertColor()) ||
+	     !color.equals(_bar.getRenameInsertColor()) ||
+	     !color.equals(_rename_insert_painter._color))
+      {
+	super.setRenameInsertColor(color);
+	_bar.setRenameInsertColor(color);
+	_rename_insert_painter._color = color;
+	repaint();
+      }
+  }
+
+  /**
+   * Set the up sequence color of the component. This is a bound and 
+   * constrained property.
+   */
+  public void setUpSequenceColor(Color color)
+  {
+    if (color == null);
+    else if (_bar == null) super.setUpSequenceColor(color);
+    else if (!color.equals(getUpSequenceColor()) ||
+	     !color.equals(_base.getBackground()) ||
+	     !color.equals(_variant.getBackground()) ||
+	     !color.equals(_bar.getUpSequenceColor()) ||
+	     !color.equals(_up_sequence_painter._color))
+      {
+	super.setUpSequenceColor(color);
+	_bar.setUpSequenceColor(color);
+	_base.setBackground(color);
+	_variant.setBackground(color);
+	_up_sequence_painter._color = color;
+	repaint();
+      }
+  }
+
+  /**
+   * Set the language for the differencing engine.
+   */
+  public void setLanguage(String language)
+  {
+    String old = getLanguage();
+    try
+      {
+	// Report vetoable property update to registered listeners.
+	fireVetoableChange("language", old, language);
+	_language = language;
+	// Report bound property update to registered listeners.
+	firePropertyChange("language", old, language);
+      }
+    catch (PropertyVetoException e)
+      {
+	/* 
+	 * A listener rejected the property change so don't change the value
+	 * of the property.
+	 */
+      }
+  }
+
+  /*
+   * Access method for the language property
+   */
+  public String getLanguage() { return _language; }
+
+  private File _base_file = null;
+
+  /**
+   * Set the base file name for the differencing engine.
+   */
+  public void setBase(File name)
+  {
+    File old = getBase();
+    try
+      {
+	// Report vetoable property update to registered listeners.
+	fireVetoableChange("base name", old, name);
+	_base_file = name;
+	_base.load(name);
+	// Report bound property update to registered listeners.
+	firePropertyChange("base name", old, name);
+      }
+    catch (FileNotFoundException fnf_e) {}
+    catch (IOException io_e) {}
+    catch (PropertyVetoException e)
+      {
+	/* 
+	 * A listener rejected the property change so don't change the value
+	 * of the property.
+	 */
+      }
+  }
+
+  /*
+   * Access method for the base file name property
+   */
+  public File getBase() { return _base_file; }
+
+  private File _variant_file = null;
+
+  /**
+   * Set the variant file name for the differencing engine.
+   */
+  public void setVariant(File name)
+  {
+    File old = getVariant();
+    try
+      {
+	// Report vetoable property update to registered listeners.
+	fireVetoableChange("variant name", old, name);
+	_variant_file = name;
+	_variant.load(name);
+	// Report bound property update to registered listeners.
+	firePropertyChange("variant name", old, name);
+      }
+    catch (FileNotFoundException fnf_e) {}
+    catch (IOException io_e) {}
+    catch (PropertyVetoException e)
+      {
+	/* 
+	 * A listener rejected the property change so don't change the value
+	 * of the property.
+	 */
+      }
+  }
+
+  /*
+   * Access method for the variant file name property
+   */
+  public File getVariant() { return _variant_file; }
+
+  /*
+   * Implement minimum size method.
+   */
+  public Dimension getMinimumSize()
+  {
+    return new Dimension(10 * _metrics.getMaxAdvance() + 10,
+			 4 * _metrics.getHeight() + 10);
+  }
+
+  /*
+   * Implement preferred size method.
+   */
+  public Dimension getPreferredSize()
+  {
+    /* replace this code with source code specific to your bean */
+    return new Dimension(80 * _metrics.getMaxAdvance() + 10,
+			 30 * _metrics.getHeight() + 10);
+  }
+
+  class Painter implements Highlighter.HighlightPainter
+  {
+    protected Color _color = Color.lightGray;
+
+    Painter() {}
+
+    public void
+    paint(Graphics target, int begin, int end, Shape area, JTextComponent text)
+    {
+      target.setColor(_color);
+      begin = (begin > 0) ? begin : 0;
+
+      Rectangle bounds = area.getBounds();
+      AccessibleText content = (AccessibleText)text.getAccessibleContext();
+      Rectangle first_box = content.getCharacterBounds(begin);
+      Rectangle last_box = content.getCharacterBounds(end - 1);
+
+      // should just be able to use box.width, but that is always 1!
+      String last_char = content.getAtIndex(AccessibleText.CHARACTER, end - 1);
+
+      if (end == 0);		// do nothing.
+      else if (last_char == null) // This should never happen!!
+	System.err.println("Bad end char " + (end - 1));
+      else if (first_box.y == last_box.y)
+	{
+	  int last_width = _metrics.charWidth(last_char.charAt(0));
+	  target.fillRect(first_box.x, first_box.y,
+			  (last_box.x - first_box.x) + last_width,
+			  first_box.height);
+	}
+      else
+	{
+	  int last_width = _metrics.charWidth(last_char.charAt(0));
+	  int first_base = first_box.y + first_box.height;
+
+	  target.fillRect(first_box.x, first_box.y,
+			  bounds.width - first_box.x, first_box.height);
+	  target.fillRect(bounds.x, last_box.y,
+			  last_box.x + last_width, last_box.height);
+	  if (first_base < last_box.y)
+	    target.fillRect(bounds.x, first_base,
+			    bounds.width, last_box.y - first_base);
+	}
+    }
+  }
+
+  protected class MarkedTextArea extends JTextArea
+  {
+    protected MapCaretListener _listener = new MapCaretListener();
+    private JLabel _file_name = new JLabel(" ");
+    private JLabel _revision_name = new JLabel(" ");
+    private SearchBar _search;
+
+    /**
+     *  Constructor support method
+     */
+
+    protected MarkedTextArea(int x_pos, Font font)
+    {
+      super();
+      setEditable(false);
+
+      addCaretListener(_listener);
+      getCaret().setBlinkRate(0);
+      getCaret().setVisible(true);
+
+      JScrollPane scroller = new JScrollPane();
+      JViewport port = scroller.getViewport();
+      JPanel header = new JPanel(new BorderLayout());
+      JPanel names = new JPanel();
+
+      names.add(_file_name);
+      names.add(_revision_name);
+      _search = new SearchBar(this);
+      JButton toggle = _search.getToggle();
+      // In a panel of its own, so it is not stretched when the header grows.
+      JPanel east = new JPanel(new BorderLayout());
+      east.add(toggle, BorderLayout.NORTH);
+      header.add(names, BorderLayout.CENTER);
+      header.add(east, BorderLayout.EAST);
+      // Balances the find button, so the file name stays centered.
+      header.add(Box.createRigidArea(toggle.getPreferredSize()),
+		 BorderLayout.WEST);
+      header.add(_search, BorderLayout.SOUTH);
+      header.setBorder(new BevelBorder(BevelBorder.RAISED));
+      new Constrain(Differencer.this, header, x_pos, 0, 1, 1,
+		    GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+		    1.0, 0);
+
+      setFont(font);
+      setBorder(new EmptyBorder(2, 2, 2, 2));
+      port.add(this);
+
+      Differencer.this.add(scroller);
+      new Constrain(Differencer.this, scroller, x_pos, 1, 1, 1,
+		    GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+		    1.0, 1.0, 2, 2, 2, 2);
+    }
+
+    protected MapCaretListener getListener() { return _listener; }
+
+    protected void load(File name)
+      throws FileNotFoundException, IOException
+    {
+      Reader reader = new FileReader(name);
+      load(name, null, reader);
+      reader.close();
+    }
+
+    protected void load(File name, String version, Reader reader)
+	 throws FileNotFoundException, IOException
+    {
+      Highlighter highlighter = getHighlighter();
+      highlighter.removeAllHighlights();
+      read(reader, null);
+      if (version == null) _file_name.setText(name.getName());
+      else _file_name.setText(name.getName() + "[" + version + "]");
+      try { _file_name.setToolTipText(name.getCanonicalPath()); }
+      catch (java.io.IOException error) {}
+      _revision_name.setText(" ");
+    }
+    
+    protected void
+    initialize_highlighter(DifferenceMapper.MapperRanges pattern,
+			   Painter default_painter)
+    {
+      DefaultHighlighter highlighter = (DefaultHighlighter)getHighlighter();
+
+      highlighter.setDrawsLayeredHighlights(false);
+
+      for (int i = 0, start = 0, size = pattern.getSizeOf(); i < size; i++)
+	{
+	  i = pattern.getSequenceEnd(i);
+
+	  try 
+	    {
+	      int end, fat_end = pattern.getPointAt(i);
+	      DifferenceMapper.Translator next, current =
+		(DifferenceMapper.Translator)pattern.getPropertyAt(i);
+
+	      if (current == null)
+		if ((i + 1) >= size)
+		  end = fat_end;
+		else if (null == (next = (DifferenceMapper.Translator)
+				  pattern.getPropertyAt(i + 1)))
+		  end = fat_end;
+		else
+		  end = next.getPrefixPosition();
+	      else
+		if (current.getType() == DifferenceMapper.UP_BLOCK)
+		  end = fat_end;
+		else if ((i + 1) > size)
+		  end = fat_end;
+		else
+		  end = current.getEndPosition();
+
+	      if (current == null)
+		highlighter.addHighlight(start, end, default_painter);
+	      else switch (current.getType())
+		{
+		case DifferenceMapper.COPY_BLOCK:
+		  highlighter.addHighlight(start, end, _copy_painter);
+		  break;
+		case DifferenceMapper.MULTIPLE_COPY:
+		  highlighter.addHighlight(start, end, _multiple_copy_painter);
+		  break;
+		case DifferenceMapper.RENAME:
+		  highlighter.addHighlight(start, end, _rename_painter);
+		  break;
+		case DifferenceMapper.RENAME_INSERT:
+		  highlighter.addHighlight(start, end, _rename_insert_painter);
+		  break;
+		default:
+		}
+	    }
+	  catch (javax.swing.text.BadLocationException e) {}	  
+
+	  start = pattern.getPointAt(i);
+	}
+    }
+
+    protected class MapCaretListener implements CaretListener
+    {
+      private boolean _enabled = true;
+
+      protected MapCaretListener() { super(); }
+
+      private int getVisibleLine(MarkedTextArea area, int mark)
+      {
+	try
+	  {
+	    int position =
+	      area.viewToModel(area.getVisibleRect().getLocation());
+	    return area.getLineOfOffset(mark) - area.getLineOfOffset(position);
+	  }
+	catch (BadLocationException error) { return 0; }
+      }
+
+      private void setVisibleLine(MarkedTextArea area,
+				  int line, int mark, int dot)
+      {
+	MapCaretListener listener = area.getListener();
+	listener.setEnabled(false);
+	try
+	  {
+	    Rectangle visible = area.getVisibleRect();
+	    int top_line = area.getLineOfOffset(mark) - line;
+	    int position = area.getLineStartOffset(top_line);
+	    visible.setLocation(area.modelToView(position).getLocation());
+	    area.scrollRectToVisible(visible);
+	  }
+	catch (BadLocationException error) {} // really just do nothing!
+	area.setCaretPosition(mark);
+	area.moveCaretPosition(dot);
+	area.getCaret().setSelectionVisible(true);
+	listener.setEnabled(true);
+      }
+
+      public void caretUpdate(CaretEvent event)
+      {
+	if (_enabled && (_mapper != null))
+	  {
+	    int dot = event.getDot();
+	    int mark = event.getMark();
+	    try
+	      {
+		if (event.getSource() == _base)
+		  {
+		    int other_mark = _mapper.baseToVariant(mark);
+		    int other_dot = _mapper.baseToVariant(dot);
+		    int line = getVisibleLine(_base, mark);
+		    setVisibleLine(_variant, line, other_mark, other_dot);
+		  }
+		else if (event.getSource() == _variant)
+		  {
+		    int other_mark = _mapper.variantToBase(mark);
+		    int other_dot = _mapper.variantToBase(dot);
+		    int line = getVisibleLine(_variant, mark);
+		    setVisibleLine(_base, line, other_mark, other_dot);
+		  }
+	      }
+	    catch (IllegalArgumentException error) {}
+	  }
+      }
+
+      public void setEnabled(boolean value) { _enabled = value; }
+    }
+  }
+
+  /**
+   * An incremental search for one text area, shown below its header.  Each
+   * keystroke looks for the text from where the search began; Enter or Down
+   * goes to the next match, Shift+Enter or Up to the previous one, both
+   * wrapping around the end.  The search ignores case unless the text has
+   * an upper case letter.  Since a match is selected in the text area, the
+   * other area follows it like any other selection.  Ctrl+F in the text
+   * area opens the bar, Escape closes it.
+   */
+  protected class SearchBar extends JPanel
+  {
+    private final Color NOT_FOUND = new Color(255, 200, 200);
+
+    private final MarkedTextArea _area;
+    private final JTextField _field = new JTextField(20);
+    private final JLabel _status = new JLabel();
+    private final JButton _toggle;
+    private final Color _normal;
+
+    /** Where the current search began: matches are looked for from here. */
+    private int _start;
+
+    protected SearchBar(MarkedTextArea area)
+    {
+      super(new FlowLayout(FlowLayout.LEFT, 4, 2));
+      _area = area;
+      _normal = _field.getBackground();
+
+      add(new JLabel(label("label.find", "Find:")));
+      add(_field);
+      add(button(label("action.find_previous", "Find previous")
+		 + " (Shift+Enter, Up)",
+		 "images/help_up.gif", event -> find(false)));
+      add(button(label("action.find_next", "Find next") + " (Enter, Down)",
+		 "images/help_down.gif", event -> find(true)));
+      add(button(label("action.close", "Close") + " (Escape)",
+		 "images/help_close.gif", event -> close()));
+      add(_status);
+      setVisible(false);
+
+      _toggle = button(label("action.find", "Find") + " (Ctrl+F)",
+		       "images/help_find.gif", event -> toggle());
+
+      _field.getDocument().addDocumentListener(new DocumentListener()
+	{
+	  public void insertUpdate(DocumentEvent event) { incremental(); }
+	  public void removeUpdate(DocumentEvent event) { incremental(); }
+	  public void changedUpdate(DocumentEvent event) { incremental(); }
+	});
+      _field.addActionListener(event -> find(true));	// Enter
+      bind(_field, KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK,
+	   "find-previous", event -> find(false));
+      bind(_field, KeyEvent.VK_UP, 0, "find-previous", event -> find(false));
+      bind(_field, KeyEvent.VK_DOWN, 0, "find-next", event -> find(true));
+      bind(_field, KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK,
+	   "find-next", event -> find(true));
+      bind(_field, KeyEvent.VK_ESCAPE, 0, "close-find", event -> close());
+      bind(_area, KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK,
+	   "open-find", event -> open());
+    }
+
+    /**
+     * No width of its own: otherwise opening the bar, or a longer status
+     * message, would change the width of its text area's column.
+     */
+    public Dimension getPreferredSize()
+    {
+      return new Dimension(0, super.getPreferredSize().height);
+    }
+
+    public Dimension getMinimumSize() { return getPreferredSize(); }
+
+    /** The button in the header that opens and closes this bar. */
+    protected JButton getToggle() { return _toggle; }
+
+    private JButton button(String tip, String icon_path,
+			   ActionListener listener)
+    {
+      JButton button = new JButton(new ImageIcon(Differencer.class
+						 .getResource(icon_path)));
+      button.setToolTipText(tip);
+      button.setMargin(new Insets(0, 0, 0, 0));
+      button.setFocusable(false);	// keep typing in the search field
+      button.addActionListener(listener);
+      return button;
+    }
+
+    private void bind(JComponent component, int key, int modifiers,
+		      String name, ActionListener listener)
+    {
+      component.getInputMap().put(KeyStroke.getKeyStroke(key, modifiers),
+				  name);
+      component.getActionMap().put(name, new AbstractAction()
+	{
+	  public void actionPerformed(ActionEvent event)
+	  {
+	    listener.actionPerformed(event);
+	  }
+	});
+    }
+
+    protected void open()
+    {
+      _start = _area.getSelectionStart();
+      setVisible(true);
+      revalidate();
+      _field.selectAll();
+      _field.requestFocusInWindow();
+    }
+
+    protected void close()
+    {
+      setVisible(false);
+      revalidate();
+      _area.requestFocusInWindow();
+    }
+
+    protected void toggle()
+    {
+      if (isVisible()) close();
+      else open();
+    }
+
+    /** Search again from where the search began, as the text changed. */
+    private void incremental()
+    {
+      if (_field.getText().isEmpty())
+	{
+	  showStatus(true, "");
+	  _area.setCaretPosition(Math.min(_start,
+					  _area.getDocument().getLength()));
+	}
+      else
+	search(_start, true);
+    }
+
+    /** Go to the next or previous match, and search on from there. */
+    protected void find(boolean forward)
+    {
+      if (!isVisible()) open();
+      String query = _field.getText();
+      String text = _area.getText();
+      int selected = _area.getSelectionStart();
+      boolean on_match = (_area.getSelectionEnd() - selected
+			  == query.length())
+	&& text.regionMatches(ignoreCase(query), selected,
+			      query, 0, query.length());
+      int from;
+      if (!forward) from = selected - 1;
+      else if (on_match) from = selected + 1;
+      else from = _area.getSelectionEnd();
+      if (search(from, forward)) _start = _area.getSelectionStart();
+    }
+
+    /**
+     * Selects the first match from position from in the given direction,
+     * wrapping around the end of the text.  Returns whether there was one.
+     */
+    private boolean search(int from, boolean forward)
+    {
+      String query = _field.getText();
+      if (query.isEmpty()) return false;
+      String text = _area.getText();
+      boolean fold = ignoreCase(query);
+      boolean wrapped = false;
+      int found = indexOf(text, query, from, forward, fold);
+      if (found < 0)
+	{
+	  found = indexOf(text, query, forward ? 0 : text.length(),
+			  forward, fold);
+	  wrapped = true;
+	}
+      if (found < 0)
+	{
+	  showStatus(false, label("error.message.string_not_found",
+				  "Search String not found"));
+	  return false;
+	}
+      showStatus(true, wrapped ? label("label.search_wrapped", "Wrapped")
+		                : "");
+      select(found, found + query.length());
+      return true;
+    }
+
+    /** Smart case: an all lower case query also matches upper case. */
+    private boolean ignoreCase(String query)
+    {
+      return query.equals(query.toLowerCase(Locale.ROOT));
+    }
+
+    private int indexOf(String text, String query,
+			int from, boolean forward, boolean fold)
+    {
+      int last = text.length() - query.length();
+      if (forward)
+	{
+	  for (int i = Math.max(from, 0); i <= last; i++)
+	    if (text.regionMatches(fold, i, query, 0, query.length()))
+	      return i;
+	}
+      else
+	{
+	  for (int i = Math.min(from, last); i >= 0; i--)
+	    if (text.regionMatches(fold, i, query, 0, query.length()))
+	      return i;
+	}
+      return -1;
+    }
+
+    private void showStatus(boolean found, String message)
+    {
+      _field.setBackground(found ? _normal : NOT_FOUND);
+      _status.setText(message);
+    }
+
+    /** Selects start to end, centering it vertically if it is not shown. */
+    private void select(int start, int end)
+    {
+      try
+	{
+	  Rectangle match = _area.modelToView2D(start).getBounds();
+	  Rectangle visible = _area.getVisibleRect();
+	  if (!visible.contains(match))
+	    _area.scrollRectToVisible
+	      (new Rectangle(match.x,
+			     Math.max(0, match.y
+				      - (visible.height - match.height) / 2),
+			     match.width, visible.height));
+	}
+      catch (BadLocationException error) {}	// just do not scroll
+      _area.setCaretPosition(start);
+      _area.moveCaretPosition(end);
+      // The search field has the focus, so the caret would hide it.
+      _area.getCaret().setSelectionVisible(true);
+    }
+  }
+
+  /**
+   *
+   */
+  class ClickListener extends MouseAdapter
+  {
+    LineDifferenceBar _bar;
+    Caret _caret;
+
+    ClickListener(LineDifferenceBar bar, MarkedTextArea area)
+    {
+      _bar = bar;
+      _caret = area.getCaret();
+    }
+
+    public void mouseClicked(MouseEvent event)
+    {
+      LineRangeBar bar = (LineRangeBar)event.getSource();
+      Point point = event.getPoint();
+
+      _caret.setDot(bar.pointToPosition(point));
+    }
+  }
+
+  protected class ComputeLocalDifference extends ForkUpdate
+  {
+    private String _language;
+    private File _base_file, _variant_file;
+    private boolean _do_renaming;
+
+    public ComputeLocalDifference(String language,
+				  File base_file, File variant_file,
+				  boolean do_renaming)
+    {
+      super();
+      _language = language;
+      _base_file = base_file;
+      _variant_file = variant_file;
+      _do_renaming = do_renaming;
+      start();
+    }
+
+    public ComputeLocalDifference(String language,
+				  File base_file, File variant_file)
+    {
+      this(language, base_file, variant_file, false);
+    }
+
+    public Object calculate()
+    {
+      try
+	{
+	  long last = System.currentTimeMillis();
+	  VersionSet base = new VersionSet();
+	  VersionSet variant = new VersionSet();
+	  base.addEntry(_base_file, _base_file);
+	  variant.addEntry(_base_file, _variant_file);
+	  _differencer = new DifferencerEngine(_do_renaming);
+	  /*
+	  System.err.println("Base = " + _base_file +
+			     " " + base.getEntry(_base_file));
+	  System.err.println("Variant = " + _variant_file +
+			     " " + variant.getEntry(_base_file));
+	  */
+	  _differencer.initialize(_language, base, variant);
+	  Difference difference = _differencer.difference(_base_file);
+	  DifferenceMapper mapper = new DifferenceMapper();
+	  mapper.initialize(difference);
+	  return mapper;
+	}
+      catch (IOException e)
+	{
+	  System.err.println(e);
+	  return null;
+	}
+    }
+
+    public void update(Object value) { display((DifferenceMapper)value); }
+  }
+
+  static class Window_Listener extends WindowAdapter
+  {
+    public void windowClosing(WindowEvent event) { System.exit(0); }
+  }
+
+  private void test(String[] args)
+  {
+    String language = null;
+
+    if (args.length == 0)
+      {
+	File[] files = chooseFiles();
+	if (files == null) System.exit(0);	// cancelled
+	args = new String[] { files[0].getPath(), files[1].getPath() };
+      }
+
+    if (args.length == 2)
+      {
+	language = languageOf(new File(args[0]), new File(args[1]));
+	setLanguage(language);
+	showDifference(language, new File(args[0]), new File(args[1]), true);
+      }
+    else if ((args.length == 3) && args[0].startsWith("-"))
+      {
+	language = args[0].substring(1);
+	setLanguage(language);
+	showDifference(language, new File(args[1]), new File(args[2]), true);
+      }
+    else
+      {
+	System.err.println("usage: ltdiff [[-language] base-file variant-file]");
+	System.err.println("  language: java, scheme, word, byte; default: "
+			   + "from the .java/.scm extension, else word");
+	System.err.println("  Without files, ltdiff asks for them.");
+	System.exit(1);
+      }
+  }
+
+  /**
+   * Asks for the base and then the variant file; the second dialog starts
+   * in the folder of the first.  Returns null if either dialog is cancelled.
+   */
+  private static File[] chooseFiles()
+  {
+    return chooseFiles(null, null);
+  }
+
+  /**
+   * Like chooseFiles(), but the dialogs belong to parent and the first one
+   * starts at previous, the current base file, if there is one.
+   */
+  private static File[] chooseFiles(Component parent, File previous)
+  {
+    JFileChooser chooser = new JFileChooser();
+    // Absolute, or a relative command-line name would resolve against $HOME.
+    if (previous != null) chooser.setSelectedFile(previous.getAbsoluteFile());
+    chooser.setDialogTitle(label("label.base", "Base Version"));
+    if (chooser.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION)
+      return null;
+    File base = chooser.getSelectedFile();
+
+    // A fresh chooser, so the file name field does not still show the base.
+    chooser = new JFileChooser(base.getParentFile());
+    chooser.setDialogTitle(label("label.variant", "Variant Version"));
+    if (chooser.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION)
+      return null;
+    return new File[] { base, chooser.getSelectedFile() };
+  }
+
+  /** A text from the resource bundle, or fallback if it is missing. */
+  private static String label(String key, String fallback)
+  {
+    try { return _bundle.getString(key); }
+    catch (RuntimeException missing) { return fallback; }  // no bundle/key
+  }
+
+  private static Rectangle getScreenSize(Frame frame)
+  {
+    GraphicsConfiguration config = frame.getGraphicsConfiguration();
+    Rectangle bounds = config.getBounds();
+    System.err.println("Screen size is " + bounds);
+    return bounds;
+  }
+
+  private static void limitSize(Frame frame)
+  {
+    Dimension max_size = getScreenSize(frame).getSize();
+    Dimension size = frame.getSize();
+    frame.setSize(Math.min(max_size.width, size.width),
+		  Math.min(max_size.height, size.height));
+  }
+
+  public static void main(String[] args)
+  {
+    Differencer panel = new Differencer();
+    JFrame window = new JFrame("Difference Visualizer");
+    JToolBar bar = new ToolBar(panel);
+    window.addWindowListener(new Window_Listener());
+    window.getContentPane().add("Center", panel);
+    window.getContentPane().add(bar, BorderLayout.NORTH);
+    window.pack();
+    limitSize(window);		// This is a hack, so should be fixed.
+    panel.test(args);
+    window.show();
+  }
+
+  static class ToolBar extends JToolBar
+  {
+    private void addIcon(String tip, String icon_path, ActionListener listener)
+    {
+      addIcon(tip,
+              new ImageIcon(Differencer.class.getResource(icon_path)),
+              listener);
+    }
+
+    private void addIcon(String tip, Icon icon, ActionListener listener)
+    {
+      JButton button = (icon != null) ? new JButton(icon) : new JButton(tip);
+      button.addActionListener(listener);
+      button.setToolTipText(tip);
+      add(button);
+    }
+
+    protected ToolBar(Differencer panel)
+    {
+      super();
+      addIcon(_bundle.getString("action.reload"),
+	      "images/reload.gif", new Differencer.ReloadListener(panel));
+      // The look and feel's open-folder icon; no fitting image is bundled.
+      addIcon(label("action.choose_files", "Choose files to compare"),
+	      UIManager.getIcon("Tree.openIcon"),
+	      new Differencer.ChooseListener(panel));
+    }
+  }
+
+  /**
+   * Asks for a new base and variant file and compares them.  The language
+   * is taken from the file extensions, as on the command line without a
+   * language flag.  Nothing changes if either dialog is cancelled.
+   */
+  public void chooseAndShowDifference()
+  {
+    File[] files = chooseFiles(this, _left);
+    if (files == null) return;
+    String language = languageOf(files[0], files[1]);
+    setLanguage(language);
+    showDifference(language, files[0], files[1], true);
+  }
+
+  /** The language implied by the file names: java, scheme, or null (word). */
+  private static String languageOf(File base, File variant)
+  {
+    String left = base.getName(), right = variant.getName();
+    if (left.endsWith(".java") && right.endsWith(".java")) return "java";
+    if (left.endsWith(".scm") && right.endsWith(".scm")) return "scheme";
+    return null;
+  }
+
+  static class ChooseListener implements ActionListener
+  {
+    private Differencer _panel;
+    public ChooseListener(Differencer panel)
+    {
+      _panel = panel;
+    }
+
+    public void actionPerformed(ActionEvent event)
+    {
+      _panel.chooseAndShowDifference();
+    }
+  }
+
+  static class ReloadListener implements ActionListener
+  {
+    private Differencer _panel;
+    public ReloadListener(Differencer panel)
+    {
+      _panel = panel;
+    }
+
+    public void actionPerformed(ActionEvent event)
+    {
+      _panel.showDifference();
+    }
+  }
+}

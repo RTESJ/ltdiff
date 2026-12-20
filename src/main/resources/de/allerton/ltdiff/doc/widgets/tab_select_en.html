@@ -1,0 +1,54 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<html>
+<head>
+<title>Select Tab</title>
+</head>
+<body>
+<h1>Select Tab</h1>
+
+The Select Tab serves as a common part of a tabbed pane in various
+dialogs. It enables the user to specify constraints for the selection of
+a single archive revision. If multiple revisions meet the constraints, a
+single revision is uniquely selected as explained below. Constraints can
+be entered into the following components:
+
+<dl>
+
+<dt><b>Revision</b>
+
+<dd>This text field enables selection by revision name, an alias, or even a
+branch name.  When a revision name or alias is used, the revision is
+specified exactly, thus no other fields should be used.  When a branch
+name is specified the search is limited to the revisions contained in
+that branch.
+
+<dt><b>Author</b>
+
+<dd>If desired, enter the author of the revision(s) here.
+
+<dt><b>State</b>
+
+<dd>In this text field you may enter the state of the revision(s) to
+be selected.
+
+<dt><b>Limit</b>
+
+<dd>This form enables the specification of date information for the
+revision selecetion.  If <b>Before</b> is selected, the last
+revision before that date is selected. If <b>After</b> is selected, the
+first revision after that date is selected. If <b>None</b> is selected,
+the Limit form is disabled and the contents of the date fields is
+effectively ignored.
+
+</dl>
+
+If multiple revisions meet the constraints and the Limit form is
+disabled, the newest revision that meets all constraints is selected.
+
+<p>
+<img src=../images/help_prev.gray.gif alt="Previous Section" border=0>
+<img src=../images/help_next.gray.gif alt="Next Section" border=0>
+<img src=../images/help_up.gray.gif alt="Upper Section" border=0>
+</body>
+</html>
+

@@ -1,0 +1,1537 @@
+/* Last edited: Aug 21 16:28 2000 (jjh) */
+/************************************************************************
+ *									*
+ * This file is part of James J. Hunt's Doctoral Thesis.		*
+ *									*
+ * Any use without the author's explicit permission is prohibitted.	*
+ *									*
+ * Copyright 1997-2009, James J. Hunt					*
+ * Neue Straße 33, D-76297 Stutensee, Germany    			*
+ *									*
+ ************************************************************************/
+
+/*
+ * $Source: /home/rce/archive/src/java/de/allerton/analysis/suffix/MatchMatrix.java.rca $
+ * $Revision: 1.78 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:04:28 2009 $
+ * $State: Released $
+ */
+
+package de.allerton.analysis.suffix;
+
+import java.util.LinkedList;
+
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Color;
+import java.awt.Rectangle;
+
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
+
+import de.allerton.util.Walker;
+
+/**
+ * This class implements a modified version of Osterhauts stitched data
+ * structure.  Here the X-axis represents base sequence and the Y-axis
+ * represents the variant sequence.  Matches are represented by blocks
+ * in the so defined plane.
+ */
+public class MatchMatrix implements Walker
+{
+  private static final short BASE_EMPTY = 0;
+  private static final short BASE_COVERED = 1;
+  private static final short BASE_USED = 2;
+  private static final short BASE_MARKED = 4;
+
+  /** This is the tree structure representing the base version. */
+  private Tree _tree;
+
+  /** This is the array of chunks representing the varaint version. */
+  private ChunkList.Chunk[] _chunks;
+
+  /** This is the Tile in the top, right corner of the MatchMatrix. */
+  private Tile _north_east;
+
+  /** This is the Tile in the bottom, left corner of the MatchMatrix. */
+  private Tile _south_west;
+
+  /**
+   * This array is used to mark which columns have at least one
+   * occupied column.
+   */
+  private short[] _coverage;
+
+  private int _base_start;
+  private int _base_end;
+
+  private JPanel _panel;
+
+  public MatchMatrix(Tree tree, int start, int end)
+  {
+    _tree = tree;
+    _base_start = start;
+    _base_end = end;
+    _chunks = null;
+    _north_east = _south_west = null;
+    _coverage = new short[_base_end - _base_start];
+  }
+
+  public MatchMatrix(Tree tree) { this(tree, 0, tree.getSequenceLength()); }
+
+  /**
+   * This method walks through chucks and adds all matches to this
+   * MatchMatrix.
+   */
+  private boolean getMatches(ChunkList.Chunk[] chunks, int start, int end)
+  {
+    boolean result = false;
+    int index, length;
+
+    if (_south_west != null) throw new IllegalStateException();
+    _chunks = chunks;
+
+    for (index = start; index < end; index += length)
+      {
+	length = _tree.match(this, chunks, index, end, _base_start, _base_end);
+	if (length == 0)
+	  {
+	    // System.err.println(_tree.getEntry(chunks[index], null) +
+	    // " " + chunks[index]);
+	    index++;
+	  }
+	else result = true;
+      }
+    return result;
+  }
+  /**
+   * This method adds a row onto the top edge of the plane: top of the
+   * first quadrant.  The row represents the next match of variant in
+   * base.  The row is empty and will be filled out by successive calls
+   * to the method processElement.
+   */
+  Row expand(int start, int length)
+  {
+    int y;
+    Tile old = _north_east;
+    if (_north_east == null)
+      {
+	int width = _base_end - _base_start;
+	_north_east = _south_west =
+	  new Tile(_base_start, start, width, length);
+	return new Row(_north_east, start, length, old);
+      }
+    else if (start >= (y = _north_east.endY()))
+      {
+	int height = length + (start - y);
+	int width = _base_end - _base_start;
+	Tile current = new Tile(_base_start, y, width, height);
+	current.setSouth(_north_east);
+	for (Tile next = _north_east; next != null; next = next.getWest())
+	  next.setNorth(current);
+	return new Row(_north_east = current, start, length, old);
+      }
+    else
+      return null;
+  }
+
+  /**
+   * This method is part of the Walker interface.  It is used by Tree to
+   * add tiles to the plane for each match that is found.  It should not
+   * be used for any other purpose.
+   */
+  public boolean processElement(Object index, Object argument)
+  {
+    Row target = (Row)argument;
+    int x = ((SegmentCons)index).getFirst();
+
+    if (x < _base_start) return false;
+    else if (x >= _base_end) return true;
+    else
+      {
+	Tile current = target.getTile().insert(x, target);
+	return true;
+      }
+  }
+
+  public Difference getDifference(ChunkList.Chunk[] chunks)
+  {
+    Difference result = getDifference(chunks, 0, chunks.length);
+    // debugFrame(chunks, 0, chunks.length);
+    return result;
+  }
+
+  public Difference getDifference(ChunkList.Chunk[] chunks, int start, int end)
+  {
+    if (getMatches(chunks, start, end))
+      {
+	Tile best_start = findBestPath();
+	Difference result = makeUpSequence(best_start, chunks, start, end);    
+	(new TreeTrimmer(result, best_start, start, end)).run();
+	mapCopyBlocks(result, best_start);
+	fillGaps(result, start, end);
+	realignCopyBlocks(chunks, start, end, result);
+	removeCopies(result);
+	return result;
+      }
+    else return new Difference(_tree.getSequence(), chunks, start, end);
+  }
+
+  /**
+   * Start with an empty tile and return the next match in the lower
+   * path. 
+   */
+  private Tile findNextUp(Tile current, int limit)
+  {
+    if (null == current) return null;
+    else if (null == (current = current.getNorth())) return null;
+    else if (null == (current = current.alignEast(limit))) return null;
+    else if (!current.isEmpty()) return current;
+    else if (null != current.getEast()) return current.getEast();
+    else return findNextUp(current, limit);
+  }
+
+  private Tile findLowerPath()
+  {
+    Tile last = null;
+    Tile current = _south_west.isEmpty() ? _south_west.getEast() : _south_west;
+    while (current != null)
+      {
+	current.setDownLink(last);
+	last = current;
+	current = findNextUp(current.getEast(), current.endX());
+      }
+    return last;
+  }
+
+  private Tile splitEmpty(Tile current)
+  {
+    int end;
+    for (Tile north = current.getNorth();
+	 (north != null) && ((end = north.endX()) < current.endX());
+	 north = north.getEast())
+      if ((north.getUpLink() != north.getEast().getUpLink()) ||
+	  (north.getMaxLength() != north.getEast().getMaxLength()))
+	return current.splitVertically(end);
+    return current;
+  }
+
+  private void updateMatchMaxLength(Tile current, Tile last_end)
+  {
+    Tile east = current.getEast();
+    Tile previous = (east == null) ? null : east.getNorth();
+    if (previous == null);
+    else if ((previous.getUpLink() == null) &&
+	     (previous.getX() <= last_end.getX()))
+      previous = last_end;
+
+    current.setMatchUpLink(previous);
+  }
+
+  private void updateEmptyMaxLength(Tile current, Tile last_end)
+  {
+    Tile east = current.getEast();
+    Tile north = current.getNorth();
+    int limit = current.endX();
+    if ((east != null) && east.isEmpty()) east = east.getUpLink();
+    if (null == north) current.setUpLink(east);
+    else
+      {
+	if ((north.getUpLink() == null) && (north.getX() <= last_end.getX()))
+	  north = last_end;
+
+	Tile last = null;
+	while ((north != null) && (north.endX() < limit))
+	  {
+	    if (max(last, north) == last)
+	      {
+		Tile split = current.splitVertically(last.endX());
+		split.setUpLink(last.isEmpty() ? last.getUpLink() : last);
+	      }
+	    else if (max(east, north) == east) break;
+	    last = north;
+	    north = north.getEast();
+	  }
+	if ((last != null) && max(last, north) == last)
+	  {
+	    Tile split = current.splitVertically(last.endX());
+	    split.setUpLink(last.isEmpty() ? last.getUpLink() : last);
+	  }
+	Tile best = max(east, north);
+	if (best == null) current.setUpLink(null);
+	else if (best.isEmpty()) current.setUpLink(best.getUpLink());
+	else current.setUpLink(best);
+      }
+  }
+
+  private Tile max(Tile current, Tile longest)
+  {
+    if (current == null)
+      return longest;
+    else if (longest == null)
+      return current;
+    else if (current.getMaxLength() > longest.getMaxLength())
+      return current;
+    else if (current.getMaxLength() < longest.getMaxLength())
+      return longest;
+    else if (current.getX() >= longest.getX()) // bias towards compacter path.
+      return current;
+    else
+      return longest;
+  }
+
+  private Tile advanceLimit(Tile limit, Tile start)
+  {
+    if (limit == null)
+      return limit;
+    else if (limit.getDownLink() == null)
+      return limit;
+    else if (limit.getDownLink().getY() >= start.getY())
+      return limit.getDownLink();
+    else
+      return limit;
+  }
+
+  private Tile findFirst(Tile limit, Tile start)
+  {
+    if (limit == null)
+      return start;
+    else if (limit.getY() == start.getY())
+      return limit;
+    else
+      return start.splitVertically(limit.getX() + limit.getWidth());
+  }
+  
+  private Tile findBestPath()
+  {
+    Tile limit = findLowerPath();
+    Tile longest = _north_east.isEmpty() ? _north_east.getWest() : _north_east;
+    Tile last_end = longest;
+    for (Tile start = _north_east.getSouth();
+	 start != null;
+	 start = start.getSouth())
+      {
+	Tile next_last_end = last_end;
+	limit = advanceLimit(limit, start);
+	for (Tile current = findFirst(limit, start);
+	     current != null;
+	     current = current.getWest())
+	  {
+	    if (current.isEmpty())
+	      {
+		// splitEmpty(current);
+		updateEmptyMaxLength(current, last_end);
+	      }
+	    else
+	      {
+		updateMatchMaxLength(current, last_end);
+		longest = max(current, longest);
+		next_last_end = current;
+		if (current.endX() <= last_end.getX())
+		  break;
+	      }
+	  }
+	if (next_last_end.getX() <= last_end.getX())
+	  last_end = next_last_end;
+      }
+    return longest;
+  }
+
+  private Difference makeUpSequence(Tile first, ChunkList.Chunk[] chunks,
+				    int start, int end)
+  {
+    Difference result =
+      new Difference(_tree.getSequence(), chunks, start, end);
+    for (Tile last = null, current = first;
+	 current != null;
+	 current = current.getUpLink())
+      {
+	current.mark(result);
+	last = current;
+      }
+    return result;
+  }
+
+  private void refineError(Tile start, Difference.MatchBlock match_block)
+  {
+    if (match_block == null) 
+      System.err.println("missed <end>");
+    else
+      System.err.println("missed " + match_block.getStartIndex());
+    for (Tile miss = start; miss != null; miss = miss.getEast())
+      System.err.println("\t" + miss + " " + miss.isEmpty());
+  }
+
+  private class TreeTrimmer implements Runnable
+  {
+    private Difference.MatchBlock _block;
+    private Tile _tile;
+    private Tile _last;
+    private int _start, _end;
+
+    public TreeTrimmer(Difference difference, Tile tile, int start, int end)
+    {
+      _block = (Difference.MatchBlock)difference.getFirst();
+      _tile = tile;
+      _last = null;
+      _start = start;
+      _end = end;
+    }
+
+    public void run() { treeTrim(_start, _end); }
+
+    private int treeTrim(int start, int end)
+    {
+      while ((_block != null) && (_tile != null) && (start < end))
+	start = walkBlock(start, end);
+      return start;
+    }
+
+    private int walkBlock(int start, int end)
+    {
+      Difference.Block entry = _block;
+      Tile tile = _tile, last = _last;
+      int limit = (_block == null) ? end : Math.min(end, _block.getEndIndex());
+      for (;start < limit; start++)
+	{
+	  ChunkList.Chunk chunk = _chunks[start];
+	  if (chunk.isGroupStart())
+	    {
+	      ChunkList.Chunk balance = chunk.findBalanceChunk();
+	      /* System.err.println("Matching: " + chunk.getText() +
+				 "\t" + chunk.getIndex() +
+				 "\t" + balance.getText() +
+				 "\t" + balance.getIndex() +
+				 "\t" + entry.contains(chunk)); */
+	      start = treeTrim(start + 1, balance.getIndex());
+	      /* System.err.println("Matched:  " + _chunks[start].getText() +
+		 "\t" + _chunks[start].getIndex()); */
+
+	      if (entry.contains(chunk))
+		{
+		  if ((_block != null) &&
+		      !inBase((Difference.MatchBlock)entry, chunk))
+		    shorten(start);
+		}
+	      else if ((entry.contains((ChunkList.Chunk)chunk.getNext())) &&
+		       steal((Difference.MatchBlock)entry, tile, last, chunk));
+	      else if (_block != null) shorten(start);
+	    }
+	  /* else System.err.println("No match: " + chunk.getText() +
+	     "\t" + chunk.getIndex()); */
+	}
+      if ((_block == entry) && (start >= _block.getEndIndex())) advance();
+      return start;
+    }
+
+    private boolean inBase(Difference.MatchBlock entry, ChunkList.Chunk chunk)
+    {
+      Difference.MatchBlock block = (Difference.MatchBlock)_block;
+      int index = entry.mapIndex(chunk.getIndex());
+      ChunkList.Chunk other = _tree.getSequence()[index];
+      ChunkList.Chunk balance = other.findBalanceChunk();
+      // System.err.println(chunk + " => " + other + " => " + balance);
+      // System.err.println(entry);
+      return block.baseContains(balance);
+    }
+
+    private boolean steal(Difference.MatchBlock block,
+			  Tile tile, Tile last_tile, ChunkList.Chunk chunk)
+    {
+      Difference.Block last_block = (Difference.Block)block.getPrev();
+      if (last_block == null) return false;
+      else if (_chunks[last_block.getEndIndex() - 1].equals(chunk))
+	{
+	  tile.adjust(last_tile, 1, BASE_MARKED);
+	  last_block.setLength(last_block.getLength() - 1);
+	  block.setStartIndex(block.getStartIndex() - 1);
+	  block.setMatchStartIndex(block.getMatchStartIndex() - 1);
+	  block.setLength(block.getLength() + 1);
+
+	  // System.err.println("Stealing " + chunk +
+	  //	     " " + _chunks[last_block.getEndIndex() - 1]);
+	  // System.err.println("         " + tile);
+	  // System.err.println("         " + last_tile);
+	  return true;
+	}
+      else return false;
+    }
+
+    private void shorten(int end)
+    {
+      int start = _block.getStartIndex();
+      // System.err.println("Shorten " + end + " " + start);
+      // System.err.println("  " + _block);
+      if (_block.contains(end)) _block.setLength(end - start);
+    }
+
+    private void advance()
+    {
+      _block = (Difference.MatchBlock)_block.getNext();
+      _last = _tile;
+      while ((_block != null) && (_tile.getVariant() < _block.getStartIndex()))
+	_tile = _tile.getUpLink();
+    }
+  }
+
+  /** Map copy blocks. */
+  private void mapCopyBlocks(Difference result, Tile up)
+  {
+    Tile current, match, last = null;
+    Difference.MatchBlock match_block;
+    for (current = _south_west,
+	   match_block = (Difference.MatchBlock)result.getFirst();
+	 (current != null) && (match_block != null);
+	 current = current.getNorth(),
+	   up = up.getUpLink(),
+	   match_block = (Difference.MatchBlock)match_block.getNext())
+      {
+	for (; (current.getY() + current.getHeight()) <
+	       match_block.getEndIndex();
+	     current = current.getNorth())
+	  {
+	    if (null == (match = current.findMatch()))
+	      refineError(current, match_block);
+	    else
+	      {
+		match.select(match_block, last);
+		last = match;
+	      }
+	  }
+	last = up;
+      }
+    for (;current != null; current = current.getNorth())
+      {
+	if (null == (match = current.findMatch()))
+	  refineError(current, null);
+	else
+	  {
+	    match.select(result, last);
+	    last = match;
+	  }
+      }
+  }
+
+  /** add insertion blocks */
+  private void fillGaps(Difference result, int start, int end)
+  {
+    Difference.MatchBlock match_block;
+    for (match_block = (Difference.MatchBlock)result.getFirst();
+	 match_block != null;
+	 match_block = (Difference.MatchBlock)match_block.getNext())
+      result.fillGap(match_block, start);
+    result.fillEnd(start, end);
+  }
+
+  /** try to expand copy blocks */
+  private void realignCopyBlocks(ChunkList.Chunk[] chunks, int start, int end,
+				 Difference result)
+  {
+    Difference.MatchBlock last = null;
+    if (result.getLength() > 1)
+      for (Difference.Block block = (Difference.Block)result.getFirst();
+	   block != null;)
+	if (block.isUpBlock())
+	  {
+	    last = (Difference.MatchBlock)block;
+	    block = (Difference.Block)block.getNext();
+	  }
+	else
+	  {
+	    Difference.Block head = block, tail = block, longest = null;
+	    boolean recurs = (last != null) && last.isShortened();
+	    int new_start =
+	      (last == null) ? _base_start : last.getMatchEndIndex();
+	    while ((block != null) && !block.isUpBlock())
+	      {
+		if (block.isCopyBlock())
+		  {
+		    recurs = true;
+		    if ((longest == null) ||
+			(block.getLength() > longest.getLength()))
+		      longest = block;
+		  }
+		tail = block;
+		block = (Difference.Block)block.getNext();
+	      }
+	    if (recurs)
+	      {
+		int new_end = (block == null) ? _base_end :
+		  ((Difference.MatchBlock)block).getMatchStartIndex();
+		/*
+		if ((longest != null) &&
+		    (longest.getLength() > (new_end - new_start)))
+		  {
+		    System.err.println("C " + new_start + " " + new_end +
+				       " " + (new_end - new_start));
+		    System.err.println("  " + longest);
+		  }
+		*/
+		recurseGetDifference(chunks, head, tail, new_start, new_end);
+	      }
+	  }
+  }
+
+  private void removeCopies(Difference diff)
+  {
+    Difference.Block last = null, current = (Difference.Block)diff.getFirst();
+    while (current != null)
+      {
+	/*
+	if ((current instanceof Difference.MatchBlock) &&
+	    (((Difference.MatchBlock)current).getMatchStartIndex() >=
+	     ((Difference.MatchBlock)current).getMatchEndIndex()))
+	  System.err.println("$$$ " + current + " " +
+			     ((Difference.MatchBlock)current).
+			     getMatchStartIndex() + " " +
+			     ((Difference.MatchBlock)current).
+			     getMatchEndIndex());
+	*/
+	if ((!current.isCopyBlock()) ||
+	    (getCoverage(((Difference.MatchBlock)current).getMatchStartIndex())
+	     == (BASE_USED | BASE_COVERED)))
+	  {
+	    last = current;
+	    current = (Difference.Block)current.getNext();
+	  }
+	else if ((last == null) || !last.isInsertBlock())
+	  {
+	    Difference.Block next = (Difference.Block)current.getNext();
+	    last = ((Difference.MatchBlock)current).demote();
+	    current = next;
+	  }
+	else
+	  {
+	    Difference.Block next = (Difference.Block)current.getNext();
+	    ((Difference.InsertBlock)last).
+	      extend((Difference.MatchBlock)current);
+	    current = next;
+	  }
+      }
+  }
+
+  private void recurseGetDifference(ChunkList.Chunk[] chunks,
+				    Difference.Block first,
+				    Difference.Block last,
+				    int base_start,
+				    int base_end)
+  {
+    Difference.Block previous = (Difference.Block)first.getPrev();
+    boolean shorter = (previous == null) ? false : previous.isShortened();
+    int delta = ((previous instanceof Difference.MatchBlock) ?
+		 ((Difference.MatchBlock)previous).depthDelta() : 0);
+    int variant_start =
+      first.getStartIndex() + (shorter && (delta > 0) ? 1 : 0);
+    int variant_end = last.getEndIndex();
+
+    if (shorter && (delta < 0)) base_start += 1;
+    int base_length = base_end - base_start;
+
+    if (base_length > 0)
+      {
+	MatchMatrix plane = new MatchMatrix(_tree, base_start, base_end);
+	Difference result = plane.getDifference(chunks,
+						variant_start,
+						variant_end);
+	setCoverage(result);
+	((Difference)first.getParent()).join(result, first);
+      }
+  }
+
+  private short getCoverage(int i) { return _coverage[i - _base_start]; }
+
+  private void setCoverage(int i, short value)
+  {
+    try { _coverage[i - _base_start] |= value; }
+    catch (ArrayIndexOutOfBoundsException bounds)
+      {
+	System.err.println("Coverage " + i + "\t" +
+			   _base_start + "\t" + _coverage.length);
+	bounds.printStackTrace();
+      }
+  }
+  
+  private void setCoverage(Tile tile, short value)
+  {
+    int start = tile.getBase(), end = start + tile.getLength();
+    for (int i = start; i < end; i++)
+      setCoverage(i, value);
+  }
+  
+  private void setCoverage(Difference.MatchBlock block, short value)
+  {
+    int start = block.getMatchStartIndex(), end = block.getMatchEndIndex();
+    for (int i = start; i < end; i++)
+      setCoverage(i, value);
+  }
+
+  private void setCoverage(Difference difference)
+  {
+    for (Difference.Block block = (Difference.Block)difference.getFirst();
+	 block != null;
+	 block = (Difference.Block)block.getNext())
+      if (block.isUpBlock())
+	setCoverage((Difference.MatchBlock)block, BASE_MARKED);
+      else if (block.isCopyBlock())
+	setCoverage((Difference.MatchBlock)block, BASE_USED);
+      else if (block.isRenameBlock())
+	setCoverage((Difference.MatchBlock)block, BASE_MARKED);
+  }
+
+  private final int _margin = 1;
+  private final int _scale = 4;
+
+  /**
+   * A MatchMatrix is composed off a set of rectangular tiles.  This
+   * class describes those tiles.  Each tile is linked to one neighbor
+   * on each edge.
+   */
+  private class Tile
+  {
+    /** This is the x coordinate of the lower left corner of the tile. */
+    private int _start_x;
+    /** This is the y coordinate of the lower left corner of the tile. */
+    private int _start_y;
+    /** The difference between the tile start and the variant start. */
+    private int _y_offset;
+    /** This is the width of the tile (this is redundant information). */
+    private int _width;
+    /** This is the heigth of the tile (this is redundant information). */
+    private int _height;
+    /** This is the neighbor above the left edge of the tile. */
+    private Tile _north;
+    /** This is the neighbor to the right of the bottom edge of the tile. */
+    private Tile _east;
+    /** This is the neighbor below the right edge of the tile. */
+    private Tile _south;
+    /** This is the neighbor to the left of the top edge of the tile. */
+    private Tile _west;
+    /** This is the length of the match represented by this tile. */
+    private int _length;
+    /** This is the length of the best up sequence that includes this tile. */
+    private int _max_length;
+    /**
+     * This is the next tile of the best up sequence that includes this
+     * tile.
+     */
+    private Tile _up_link;
+    /**
+     * This is the next tile of the lower limit for the best up sequence
+     * that includes this tile.
+     */
+    private Tile _down_link;
+    /**
+     * This is the amount that needs to be trimmed off this tile so
+     * that it fits into the best up sequence that includes this tile.
+     */
+    private int _trim;
+    /**
+     * This is the amount that this tile can be extended backwards and
+     * still fit into the best up sequence that includes this tile.
+     */
+    private int _extend;
+    /**
+     * This is the amount that the tile overlaps the tile pointed to by
+     * _up_link.
+     */
+    private int _overlap;
+
+    /**
+     * When true, this variable indicated that the tile belongs to the
+     * best up sequence (used for debugging display).
+     */
+    private boolean _best;
+
+    /**
+     * This constructor is only for use in this class.
+     * @see #splitHorizontally
+     * @see #splitVertically
+     */
+    protected Tile(int start_x, int start_y, int width, int height)
+    {
+      _start_x = start_x; _width = width;
+      _start_y = start_y; _height = height;
+      _overlap = _extend = _max_length = _length = 0;
+    }
+
+    private int findMaximumExtend(int x_limit, int y_limit)
+    {
+      int extend = 0;
+      for (int i = getBase() - 1, j = getVariant() - 1;
+	   ((i >= x_limit) || (j >= y_limit)) &&
+	     (i >= 0) && (j >= 0) &&
+	     _tree.isEqual(i, _chunks[j]) &&
+	     (i >= _base_start);
+	   i--, j--)
+	extend++;
+      return extend;
+    }
+
+    protected void adjust(Tile previous, int amount, short coverage_type)
+    {
+      _extend += amount;
+      previous._trim -= amount;
+      
+      for (int index = amount,
+	     from = previous.getBase() + previous.getLength() - 1,
+	     to = getBase() - 1;
+	   index > 0;
+	   index--, from--, to--)
+	{
+	  setCoverage(from, BASE_COVERED);
+	  setCoverage(to, coverage_type);
+	}
+    }
+
+    /**
+     * The method extendTo is used to extend a copy block back to the
+     * end of the previous block.  The previous blocks trim and extend
+     * are already set.  Therefore the access methods must be used.
+     */
+    private int extendTo(Tile down)
+    {
+      int length = down.getLength();
+      int x_limit = down.getBase() + length;
+      int y_limit = down.getVariant() + length;
+      int max_extend = findMaximumExtend(x_limit, y_limit);
+      return findBestSplit(getBase(), getVariant(), max_extend);
+    }
+
+    private int extendInto(Tile down)
+    {
+      int x_limit = down.getBase();
+      int y_limit = down.getVariant();
+      int max_extend = findMaximumExtend(x_limit, y_limit);
+      if (max_extend > 0)
+	return findBestSplit(getBase(), getVariant(), max_extend);
+      else
+	return 0;
+    }
+
+    protected void mark(Difference result)
+    {
+      if (_up_link == null);
+      else if (_overlap != 0)
+	{
+	  int x_limit = getBase();
+	  int y_limit = getVariant();
+	  int max_extend = _up_link.findMaximumExtend(x_limit, y_limit);
+	  int split = findBestSplit(_up_link.getBase() + _overlap,
+				    _up_link.getVariant() + _overlap,
+				    max_extend + _overlap);
+	  _trim = split;
+	  _up_link._extend = split - _overlap;
+	}
+      else if (((getBase() + getLength()) == _up_link.getBase()) ||
+	       ((getVariant() + getLength()) == _up_link.getVariant()))
+	_trim = _up_link._extend = _up_link.extendInto(this);
+      else
+	_up_link._extend = _up_link.extendTo(this);
+
+      int length = getLength();
+      if (length > 0)
+	{
+	  Difference.MatchBlock match =
+	    result.appendMatch(length, getBase(), getVariant());
+	  if ((match instanceof Difference.MatchBlock) &&
+	      (((Difference.MatchBlock)match).getMatchStartIndex() >=
+	       ((Difference.MatchBlock)match).getMatchEndIndex()))
+	    System.err.println("+++ " + match + " " +
+			       ((Difference.MatchBlock)match).
+			       getMatchStartIndex() + " " +
+			       ((Difference.MatchBlock)match).
+			       getMatchEndIndex());
+	  setCoverage(this, BASE_MARKED);
+	  _best = true;
+	  match.mark();
+	}
+    }
+
+    /**
+     * This routine is responsible for establishing the mapping between
+     * block in the base version and the variant version for copy blocks.
+     */
+    private Difference.MatchBlock select(Difference result, Tile last)
+    {
+      if (last == null);
+      else if (last._trim == 0);
+      else if (last._up_link == this);
+      else _extend = extendTo(last);
+
+      Difference.MatchBlock match =
+	result.appendMatch(getLength(), getBase(), getVariant());
+      setCoverage(this, BASE_USED);
+      return match;
+    }
+
+    private Difference.MatchBlock select(Difference.MatchBlock block,
+					 Tile last)
+    {
+      if (last == null);
+      else if (last._trim == 0);
+      else if (last._up_link == this);
+      else _extend = extendTo(last);
+
+      int base = getBase();
+      int variant = getVariant();
+      int length = getLength();
+      int start = block.getStartIndex();
+      if ((variant + length) > start) length = start - variant;
+
+      Difference.MatchBlock match = block.insertMatch(length, base, variant);
+      setCoverage(this, BASE_USED);
+      return match;
+    }
+
+    public final int getX() { return _start_x; }
+
+    public final int endX() { return _start_x + _width; }
+
+    public final int getY() { return _start_y; }
+
+    public final int endY() { return _start_y + _height; }
+
+    public final int getWidth() { return _width; }
+
+    void setWidth(int value) { _width = value; }
+
+    public final int getHeight() { return _height; }
+
+    protected void setHeight(int value) { _height = value; }
+  
+    public int getLength() { return _length + _extend - _trim; }
+  
+    public int getBase() { return _start_x - _extend; }
+      
+    public int getVariant()
+    {
+      return _start_y + _y_offset - _extend;
+    }
+    
+    public MatchMatrix getParent() { return MatchMatrix.this; }
+
+    public final Tile getUpLink() { return _up_link; }
+    protected final void setUpLink(Tile value)
+    {
+      _trim = 0;
+      _up_link = value;
+      if (value == null) 
+	_max_length = isEmpty() ? 0 : _length;
+      else if (isEmpty())
+	_max_length = value.getMaxLength();
+      else if (endX() <= value.getX())
+	_max_length = value.getMaxLength() + _length;
+      else if (endX() >= value.endX())
+	setUpLink(value.getUpLink());
+      else
+	{
+	  _overlap = overlap(value);
+	  _max_length = value.getMaxLength() + _length - _overlap;
+	}
+    }
+    protected final void setMatchUpLink(Tile value)
+    {
+      if ((value != null) && value.isEmpty()) value = value.getUpLink();
+      if ((value == null) || !overlaps(value)) setUpLink(value);
+      else 
+	{
+	  Tile next = value.getEast();
+	  while ((next != null) && next.isEmpty()) next = next.getEast();
+	  if (next == null)
+	    setUpLink(value);
+	  else if ((value._max_length - overlap(value)) < next._max_length)
+	    setUpLink(next);
+	  else
+	    setUpLink(value);
+	}
+    }
+
+    public final Tile getDownLink() { return _down_link; }
+    protected final void setDownLink(Tile value) { _down_link = value; }
+
+    public final Tile getNorth() { return _north; }
+    protected void setNorth(Tile value) { _north = value; }
+
+    public final Tile getSouth() { return _south; }
+    protected final void setSouth(Tile value) { _south = value; }
+
+    public final Tile getEast() { return _east; }
+    protected final void setEast(Tile value) { _east = value; }
+
+    public final Tile getWest() { return _west; }
+    protected final void setWest(Tile value) { _west = value; }
+
+    public final int getMaxLength() { return _max_length; }
+
+    public final boolean isEmpty() { return _length < 1; }
+
+    public final Tile alignWest(int limit)
+    {
+      Tile next = this;
+      while ((next.getWest() != null) && (limit <= next.getX()))
+	next = next.getWest();
+      return next;
+    }
+
+    public final Tile alignEast(int limit)
+    {
+      Tile next = this;
+      while ((next.getEast() != null) &&
+	     (limit >= next.getX() + next.getWidth()))
+	next = next.getEast();
+      return next;
+    }
+
+    /**
+     * This is a simple method for testing whether or not previous
+     * overlaps this tile in the variant (x-axis).  It assumes that
+     * previous has a lower x coordinate than this tile.  It returns
+     * true when the right edge is past the left edge of this tile.
+     */
+    private boolean overlaps(Tile previous)
+    {
+      return (_start_x + _width) > previous._start_x;
+    }
+
+    private int overlap(Tile previous)
+    {
+      return Math.max((_start_x + _width) - previous._start_x, 0);
+    }
+
+    /**
+     * This routine is only used by findBestSplit, thus no try block
+     * is necessary.
+     */
+    private int minDepth(ChunkList.Chunk chunk, int overlap)
+    {
+      chunk = (ChunkList.Chunk)chunk.getPrev();
+      int index, min_depth = chunk.getDepth();
+      for (index = 0;
+	   index < overlap;
+	   index++, chunk = (ChunkList.Chunk)chunk.getPrev())
+	{
+	  int depth = chunk.getDepth();
+	  if (depth < min_depth) min_depth = depth;
+	}
+      return min_depth;
+    }
+
+    /**
+     * This method walks backwards in the tile to find the best split
+     * point between overlapping tiles.
+     */
+    private int findBestSplit(int start_x, int start_y, int overlap)
+    {
+      int split = 0;
+      try
+	{
+	  ChunkList.Chunk chunk_x = _tree.getSequence()[start_x];
+	  ChunkList.Chunk chunk_y = _chunks[start_y];
+	  int last_depth = 0; // chunk_y.getDepth();
+	  int min_depth = minDepth(chunk_y, overlap);
+	  // System.err.println(last_depth + " " + min_depth);
+	  for (split = 0, chunk_y = (ChunkList.Chunk)chunk_y.getPrev();
+	       split < overlap;
+	       split++, chunk_y = (ChunkList.Chunk)chunk_y.getPrev())
+	    {
+	      int depth = chunk_y.getDepth();
+
+	      if ((last_depth == min_depth) && (depth > last_depth)) break;
+	      else if (depth > min_depth) last_depth = depth;
+	      else if (chunk_y.isTerminator()) break;
+	      else last_depth = depth;
+	    }
+	  /*
+	  System.err.println("Split " + _chunks[start_y - overlap].getDepth() +
+	                     " " + _chunks[start_y - overlap] +
+	                     " " + _chunks[start_x - overlap]);
+          System.err.println("  ... " + _chunks[start_y].getDepth() +
+	                     " " + _chunks[start_y] +
+	                     " " + _chunks[start_x]);
+	  System.err.println("   at " +  _chunks[start_y - split].getDepth() +
+	                     " " +  _chunks[start_y - split] +
+	                     " " +  _chunks[start_x - split]);
+	  */
+	}
+      catch (ArrayIndexOutOfBoundsException out) { System.err.println(out); }
+      return split;
+    }
+
+    /**
+     * This method finds the Tile at a given location.
+     */
+    public Tile find(int x, int y)
+    {
+      if (y < _start_y)			return _south.find(x, y);
+      else if (y >= _start_y + _height)	return _north.find(x, y);
+      else if (x < _start_x)		return _west.find(x, y);
+      else if (x >= _start_x + _width)	return _east.find(x, y);
+      else				return this;
+    }
+
+    /**
+     * This method inserts a tile representing a match into an empty
+     * tile.  It assumes that the left edge of the new tile is contained
+     * by the empty tile.  When it is finished, target contains the new
+     * leftmost tile.
+     */
+    protected Tile insert(int x, Row target)
+    {
+      Tile result;
+      int length = target.getLength();
+      int to = x + length;
+
+      target._tile = splitVertically(x);
+      if (to < (_start_x + _width))
+	result = splitVertically(x + length);
+      else
+	result = this;
+      result._y_offset = result._height - length;
+      result._max_length = result._length = result._width;
+
+      if (_panel != null) _panel.revalidate();
+      setCoverage(result, BASE_COVERED);
+      return result;
+    }
+    /*
+      private void update_Panel()
+      {
+      Runnable doWorkRunnable = new Runnable()
+      {
+      public void run() { draw(_panel.getGraphics()); }
+      };
+      try { SwingUtilities.invokeAndWait(doWorkRunnable); }
+      catch (java.lang.InterruptedException interrupt)
+      {
+      System.err.println(interrupt);
+      }
+      catch (java.lang.reflect.InvocationTargetException target_exception)
+      {
+      System.err.println(target_exception);
+      }
+      }
+    */
+    /**
+     * This method splits a tile along a horizontal axis through the
+     * tile.  The old tile is reused for the upper piece.  A new tile is
+     * created for the lower piece.  The match matrix's lower left
+     * entry point is updated.
+     * @param position the y coordinate at which to cut the tile
+     * @return the new lower tile
+     */
+    private Tile splitHorizontally(int position)
+    {
+      if (position <= _start_y) return this;
+      else if (position >= (_start_y + _height)) return this;
+      else
+	{
+	  int offset = position - _start_y;
+	  Tile bottom = new Tile(_start_x, _start_y, _width, offset);
+	  _start_y = position;
+	  _height -= offset;
+	  bottom._south = _south;
+	  bottom._east = _east;
+	  bottom._north = this;
+	  if (_west != null) bottom._west = _west.findWest(_start_y);
+	  _south = bottom;
+	  if (_east != null) _east = _east.findEast(_start_y);
+	  if ((bottom._west == null) && (bottom._south == null))
+	    _south_west = bottom;
+
+	  bottom.horizontalFixNorth(this);
+	  bottom.horizontalFixEast(this);
+	  bottom.horizontalFixWest(this);
+	  return bottom;
+	}
+    }
+
+    /**
+     * This method is used to correct links of other tiles after a
+     * horizontal split.  All the tiles to the south that had pointed to
+     * the tile that was split must now be set to point to the new
+     * tile.  After stepping to the south, this method traces west
+     * setting each north link that points to the old tile to this tile.
+     */
+    private void horizontalFixNorth(Tile old)
+    {
+      for (Tile current = _south;
+	   (current != null) && (current._north == old);
+	   current = current._west)
+	current._north = this;
+    }
+
+    private void horizontalFixEast(Tile old)
+    {
+      for (Tile current = _west;
+	   (current != null) && (current._east == old);
+	   current = current._south)
+	current._east = this;
+    }
+
+    private void horizontalFixWest(Tile old)
+    {
+      for (Tile current = _east;
+	   ((current != null) && (current._west == old) &&
+	    (current.endY() <= old.getY()));
+	   current = current._north)
+	current._west = this;
+    }
+
+    /**
+     * This method splits a tile along a vertical axis through the
+     * tile.  The old tile is reused for the right piece.  A new tile is
+     * created for the left piece.  The match matrix's lower left
+     * entry point is updated.
+     * @param position the x coordinate at which to cut the tile
+     * @return the new left tile
+     */
+    private Tile splitVertically(int position)
+    {
+      if (position <= _start_x) return this;
+      else if (position >= (_start_x + _width)) return this;
+      else
+	{
+	  int offset = position - _start_x;
+	  Tile left = new Tile(_start_x, _start_y, offset, _height);
+	  _start_x = position;
+	  _width -= offset;
+	  left._north = _north;
+	  left._west = _west;
+	  if (_south != null) left._south = _south.findSouth(_start_x);
+	  left._east = this;
+	  if (_north != null) _north = _north.findNorth(_start_x);
+	  _west = left;
+	  if ((left._west == null) && (left._south == null))
+	    _south_west = left;
+
+	  left.verticalFixEast(this);
+	  left.verticalFixNorth(this);
+	  left.verticalFixSouth(this);
+	  return left;
+	}
+    }
+
+    /**
+     * This method is used to correct links of other tiles after a
+     * vertical split.  All the tiles to the west that had pointed to
+     * the tile that was split must now be set to point to the new
+     * tile.  After stepping to the east, this method traces south
+     * setting each east link that points to the old tile to this tile.
+     */
+    private void verticalFixEast(Tile old)
+    {
+      for (Tile current = _west;
+	   (current != null) && (current._east == old);
+	   current = current._south)
+	current._east = this;
+    }
+
+    private void verticalFixNorth(Tile old)
+    {
+      for (Tile current = _south;
+	   (current != null) && (current._north == old);
+	   current = current._west)
+	current._north = this;
+    }
+
+    private void verticalFixSouth(Tile old)
+    {
+      for (Tile current = _north;
+	   ((current != null) && (current._south == old) &&
+	    ((current.getX() + current.getWidth()) <= old.getX()));
+	   current = current._east)
+	current._south = this;
+    }
+
+    /**
+     * This method finds a new south link for a tile.  Since the south
+     * link links the lower right corner of the title to the next tile
+     * below it, the search starts from the tile to the right and works
+     * leftward.  The search ends when a tile is found that extends
+     * to the left of the right edge of the original tile.
+     */
+    private Tile findSouth(int x)
+    {
+      Tile south = this;
+      while (x <= south.getX()) south = south._west;
+      return south;
+    }
+
+    /**
+     * This method finds a new north link for a tile.  Since the north
+     * link links the upper left corner of the title to the next tile
+     * above it, the search starts from the tile to the left and works
+     * rightward.  The search ends when a tile is found that extends
+     * to the right of the left edge of the original tile.
+     */
+    private Tile findNorth(int x)
+    {
+      Tile north = this;
+      while (x >= (north.getX() + north.getWidth())) north = north._east;
+      return north;
+    }
+
+    /**
+     * This method finds a new east link for a tile.  Since the east
+     * link links the lower right corner of the title to the next tile to
+     * the right, the search starts from the tile below and works
+     * upward.  The search ends when a tile is found that extends
+     * above the lower edge of the original tile.
+     */
+    private Tile findEast(int y)
+    {
+      Tile east = this;
+      while (y >= east.endY()) east = east._north;
+      return east;
+    }
+
+    /**
+     * This method finds a new west link for a tile.  Since the west
+     * link links the upper left corner of the title to the next tile to
+     * the left, the search starts from the tile above and works
+     * downward.  The search ends when a tile is found that extends
+     * below the upper edge of the original tile.
+     */
+    private Tile findWest(int y)
+    {
+      Tile west = this;
+      while (y <= west.getY()) west = west._south;
+      return west;
+    }
+
+    private int fitLength()
+    {
+      int length = 0, start = getBase(), end = start + getLength();
+      for (int i = start; i < end; i++)
+	if (getCoverage(i) == BASE_COVERED) length++;
+      return length;
+    }
+
+    private boolean hasOverhang()
+    {
+      int start = getBase(), end = start + getLength();
+
+      return (((start > _base_start) &&
+	       (getCoverage(start - 1) == BASE_COVERED)) ||
+	      ((end < _base_end) && (getCoverage(end) == BASE_COVERED)));
+    }
+
+    private Tile findMatch()
+    {
+      int fit, length = 0;
+      boolean overhang = false;
+      Tile best = null;
+
+      for (Tile current = this; current != null; current = current._east)
+	{
+	  if (current.isEmpty())
+	    continue;
+	  else if (best == null) 
+	    {
+	      length = current.fitLength();
+	      overhang = current.hasOverhang();
+	      best = current;
+	    }
+	  else if (length < (fit = current.fitLength()))
+	    {
+	      length = fit;
+	      overhang = current.hasOverhang();
+	      best = current;
+	    }
+	  else if ((length == fit) && (!current.hasOverhang()))
+	    {
+	      length = fit;
+	      overhang = false;
+	      best = current;
+	    }
+
+	  if (!overhang && (length == current.getLength())) break;
+	}
+      return best;
+    }
+
+    public String toString()
+    {
+      return "[MatchMatrix.Tile x=" + _start_x + " y=" + _start_y +
+	" w=" + _width + " h=" + _height + " l=" + _length +
+	" o=" + _y_offset + " t=" + _trim + " e=" + _extend +
+	" u=" + _overlap +
+	(String)((isEmpty()) ?
+		 " " :
+		 ((getCoverage(getBase()) & BASE_MARKED) != 0) ?
+		 " # " : " * ") +
+	"]";
+    }
+
+    public void draw(Graphics graphics)
+    {
+      if (isEmpty()) graphics.setColor(Color.white);
+      else if (_best) graphics.setColor(Color.cyan);
+      else if ((getCoverage(getBase()) & BASE_MARKED) != 0)
+	graphics.setColor(Color.yellow);
+      else if (_max_length > 0) graphics.setColor(Color.pink);
+      else graphics.setColor(Color.red); 
+      int x = _start_x * _scale;
+      int y = _start_y * _scale;
+      int width = _width * _scale;
+      int height = _height * _scale;
+      graphics.fillRect(x, y, width, height);
+      graphics.setColor(Color.blue);
+      graphics.drawRect(x, y, width, height);
+    }
+
+    public void drawLinks(Graphics graphics)
+    {
+      Rectangle bounds = graphics.getClipBounds();
+      if (bounds.intersects(new Rectangle(westLimitX(), southLimitY(),
+					  eastLimitX(), northLimitY())))
+	{
+	  if (_north != null)
+	    drawLink(graphics, westLimitX(), northLimitY(),
+		     _north.LimitX(westLimitX()), _north.southLimitY());
+	  if (_south != null)
+	    drawLink(graphics, eastLimitX(), southLimitY(),
+		     _south.LimitX(eastLimitX()), _south.northLimitY());
+	  if (_east != null)
+	    drawLink(graphics, eastLimitX(), southLimitY(),
+		     _east.westLimitX(), _east.LimitY(southLimitY()));
+	  if (_west != null)
+	    drawLink(graphics, westLimitX(), northLimitY(),
+		     _west.eastLimitX(), _west.LimitY(northLimitY()));
+	}
+      if (_up_link != null)
+	drawUpLink(graphics, middleX(), middleY(),
+		   _up_link.middleX(), _up_link.middleY());
+      if (_down_link != null)
+	drawDownLink(graphics, middleX(), middleY(),
+		     _down_link.middleX(), _down_link.middleY());
+    }
+
+    private void
+      drawLink(Graphics graphics, int from_x, int from_y, int to_x, int to_y)
+    {
+      graphics.setColor(Color.red);
+      graphics.drawLine(from_x, from_y, to_x, to_y);
+      graphics.setColor(Color.black);
+      graphics.drawLine(from_x, from_y, from_x, from_y);
+      graphics.setColor(Color.green);
+      graphics.drawLine(to_x, to_y, to_x, to_y);
+    }
+
+    private int eastLimitX()
+    {
+      return ((_start_x + _width) * _scale) - _margin;
+    }
+    private int westLimitX() { return (_start_x * _scale) + _margin; }
+    private int LimitY(int tail)
+    {
+      if (tail < ((_start_y * _scale) + _margin))
+	return (_start_y * _scale) + _margin;
+      else if (tail > (((_start_y + _height) * _scale) - _margin))
+	return ((_start_y + _height) * _scale) - _margin;
+      else
+	return tail;
+    }
+
+    private int southLimitY() { return _start_y * _scale + _margin; }
+    private int northLimitY()
+    {
+      return ((_start_y + _height) * _scale) - _margin;
+    }
+    private int LimitX(int tail)
+    {
+      if (tail < ((_start_x * _scale) + _margin))
+	return _start_x * _scale + _margin;
+      else if (tail > (((_start_x + _width) * _scale) - _margin))
+	return ((_start_x + _width) * _scale) - _margin;
+      else
+	return tail;
+    }
+
+    private void
+      drawUpLink(Graphics graphics, int from_x, int from_y, int to_x, int to_y)
+    {
+      graphics.setColor(Color.magenta);
+      graphics.drawLine(from_x, from_y, to_x, to_y);
+    }
+
+    private void
+      drawDownLink(Graphics graphics, int from_x, int from_y, int to_x, int to_y)
+    {
+      graphics.setColor(Color.black);
+      graphics.drawLine(from_x + _margin, from_y, to_x + _margin, to_y);
+    }
+
+    public int middleX() { return (_start_x + (_width / 2)) * _scale; }
+    public int middleY() { return (_start_y + (_height / 2)) * _scale; }
+  }
+
+  class Row
+  {
+    private Tile _tile;
+    private int _start;
+    private int _length;
+    private Tile _last_best;
+    Row(Tile tile, int start, int length, Tile last)
+    {
+      _tile = tile;
+      _start = start;
+      _length = length;
+      _last_best = last;
+    }
+    final Tile getTile() { return _tile; }
+    final int getLength() { return _length; }
+    final Tile getLastBest() { return _last_best; }
+    final void setLastBest(Tile value) { _last_best = value; }
+    /**
+     * This method is for test purposes only.  When it is removed, the
+     * class can be made static.  No other references are made to the
+     * outer class.
+     */
+    final ChunkList.Chunk getStartToken() { return _chunks[_start]; }
+  }
+
+  /**
+   * This method can be used to draw the tile structure of the
+   * MatchMatrix.
+   */
+  public synchronized void draw(Graphics graphics)
+  {
+    Rectangle bounds = graphics.getClipBounds();
+    int lower = bounds.x;
+    int upper = lower + bounds.height;
+    for (Tile i = _south_west; i != null; i = i.getNorth())
+      for (Tile j = i; j != null; j = j.getEast())
+	  j.draw(graphics);
+
+    // This second loop is necessary to insure that the links come out on top.
+    for (Tile i = _south_west; i != null; i = i.getNorth())
+      for (Tile j = i; j != null; j = j.getEast())
+	j.drawLinks(graphics);
+  }
+
+  /**
+   * This is a debugging routine that prints displays the tile
+   * structure in a separate window.
+   */
+  private void debugFrame(ChunkList.Chunk[] chunks, int start, int end)
+  {
+    _panel = new JPanel()
+    {
+      public void paintComponent(Graphics graphics) { draw(graphics); }
+    };
+    _panel.setPreferredSize(new Dimension(_tree.getSequenceLength() * _scale,
+					  chunks.length * _scale));
+
+    JScrollPane pane = new JScrollPane(_panel);
+    pane.setPreferredSize(new Dimension(600, 600));
+    JFrame window = new JFrame("View MatchMatrix (" + start + "," + end + ")");
+    window.getContentPane().add("Center", pane);
+    window.pack();
+    window.show();
+  }
+}

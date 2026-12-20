@@ -1,0 +1,82 @@
+/************************************************************************
+ *									*
+ * This file is part of the de.allerton.analysis package.		*
+ *									*
+ * Any use without the author's permission is prohibited.		*
+ *									*
+ * Copyright James J. Hunt 1997--2009					*
+ * Neue Straße 33, D-76297 Stutensee, Germany				*
+ *									*
+ ************************************************************************/
+/**
+ * $Source: /home/rce/archive/src/java/de/allerton/analysis/language/Scheme.java.rca $
+ * $Revision: 1.13 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:04:22 2009 $
+ * $State: Released $
+ */
+
+package de.allerton.analysis.language;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Vector;
+import de.allerton.analysis.Language;
+import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.suffix.ChunkList;
+import de.allerton.analysis.suffix.Difference;
+import de.allerton.analysis.parser.*;
+import de.allerton.analysis.parser.scheme.*;
+import de.allerton.analysis.parser.scheme.symtab.SymbolTable;
+import de.allerton.analysis.renaming.scheme.Renaming;
+import de.allerton.analysis.renaming.Mapping;
+
+public class Scheme extends Language
+{
+  public boolean isSummaryNeeded()    { return true; }
+  public boolean isXReferenceNeeded() { return true; }
+
+  public ParserResult parse(File inputFile, VersionSet versionSet)
+    throws IOException
+  {
+    ParserResult result = new ParserResult();
+    SymbolTable table = new SymbolTable(inputFile, versionSet);
+    try
+      {
+	TokenAST ast =
+	  SchemeParser.makeAST(new FileInputStream(inputFile), table);
+	result.setTree(ast);
+	result.setTable(table);
+	return result;
+      }
+    catch (antlr.RecognitionException e)
+      {
+	System.err.println("Parser Exception: " + e);
+	return null;
+      }
+    catch (antlr.TokenStreamException e)
+      {
+	System.err.println("Parser Exception: " + e);
+	return null;
+      }
+  }
+
+  public void saveXReferences(Difference diff, ParserResult base_parse,
+			      ParserResult variant_parse, File file)
+  {
+    // fill in
+  }
+
+  public Mapping findRenaming(Difference diff, ParserResult base_parse,
+			      ParserResult variant_parse, Vector xRefs)
+  {
+    Renaming scheme = new Renaming(diff, base_parse, variant_parse);
+    return scheme.find(xRefs);
+  }
+}
+
+
+

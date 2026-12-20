@@ -1,0 +1,239 @@
+// Java renaming rules (Drools port of rename.clp).
+//
+// The engine inserts one DefinitionFact per base variable, method, class and
+// label.  The "facts-for" rules ask the renaming object to compare each
+// definition with the variant; that inserts Comparison facts.  The rename
+// rules then pick the best variant counterpart, and checkout-all hands the
+// result to the Mapping.  The constants are in Thresholds.java.
+//
+// Salience: Jess fired the most recent activation first.  Since the
+// comparisons are inserted definition, references, block in that order,
+// rules that need block evidence (DRB, RB, DB, B) won over R, and DN only
+// fired when no other rule did.  The salience values below make that
+// precedence explicit.
+
+package de.allerton.analysis.renaming.java
+
+import de.allerton.analysis.renaming.Comparison
+import de.allerton.analysis.renaming.DefinitionFact
+import de.allerton.analysis.renaming.java.Thresholds
+
+global de.allerton.analysis.renaming.Renaming renaming
+
+
+// Weighted similarity of the evidence; block relevance counts 1/DIV_BLOCK.
+function double drbScore(int s1, int s2, int r2, int s3, int r3) {
+  double rb = r3 / Thresholds.DIV_BLOCK;
+  return (s1 + s2 * (double)r2 + s3 * rb) / (1 + r2 + rb);
+}
+
+function double drScore(int s1, int s2, int r2) {
+  return (s1 + s2 * (double)r2) / (1 + r2);
+}
+
+function double rbScore(int s2, int r2, int s3, int r3) {
+  double rb = r3 / Thresholds.DIV_BLOCK;
+  return (s2 * (double)r2 + s3 * rb) / (r2 + rb);
+}
+
+function double dbScore(int s1, int s3, int r3) {
+  double rb = r3 / Thresholds.DIV_BLOCK;
+  return (s1 + s3 * rb) / (1 + rb);
+}
+
+
+// create the facts!  Higher salience than all rename rules, so every
+// comparison exists before any rename decision is made.
+rule "facts-for-labels"
+  salience 100
+when
+  DefinitionFact(type == "label", renamed == false, $def : name)
+then
+  renaming.compareDefinition($def);
+  renaming.compareReferences($def);
+end
+
+rule "facts-for-variables"
+  salience 100
+when
+  DefinitionFact(type == "variable", renamed == false, $def : name)
+then
+  renaming.compareDefinition($def);
+  renaming.compareReferences($def);
+end
+
+rule "facts-for-classes"
+  salience 100
+when
+  DefinitionFact(type == "class", renamed == false, $def : name)
+then
+  renaming.compareDefinition($def);
+  renaming.compareReferences($def);
+  renaming.compareBlock($def);
+end
+
+rule "facts-for-methods"
+  salience 100
+when
+  DefinitionFact(type == "method", renamed == false, $def : name)
+then
+  renaming.compareDefinition($def);
+  renaming.compareReferences($def);
+  renaming.compareBlock($def);
+end
+
+
+rule "renameDRB"
+  salience 70
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "definition", name == $def,
+             $other : similarTo, $s1 : similarity)
+  Comparison(type == "references", name == $def, similarTo == $other,
+             $s2 : similarity, $r2 : relevance)
+  Comparison(type == "block", name == $def, similarTo == $other,
+             $s3 : similarity, $r3 : relevance)
+  not Comparison(type == "definition", name == $def,
+                 similarTo != $other, similarity > $s1)
+  not Comparison(type == "references", name == $def,
+                 similarTo != $other, similarity > $s2)
+  not Comparison(type == "block", name == $def,
+                 similarTo != $other, similarity > $s3)
+  eval(drbScore($s1, $s2, $r2, $s3, $r3) >= Thresholds.BOUND_DRB)
+then
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity((int)drbScore($s1, $s2, $r2, $s3, $r3))
+  }
+end
+
+
+// As in rename.clp this matches type "reference", but compareReferences
+// inserts "references", so this rule never fires.
+rule "renameDR"
+  salience 20
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "definition", name == $def,
+             $other : similarTo, $s1 : similarity)
+  Comparison(type == "reference", name == $def, similarTo == $other,
+             $s2 : similarity, $r2 : relevance)
+  not Comparison(type == "definition", name == $def,
+                 similarTo != $other, similarity > $s1)
+  not Comparison(type == "reference", name == $def,
+                 similarTo != $other, similarity > $s2)
+  eval(drScore($s1, $s2, $r2) >= Thresholds.BOUND_DR)
+then
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity((int)drScore($s1, $s2, $r2))
+  }
+end
+
+
+rule "renameRB"
+  salience 60
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "references", name == $def,
+             $other : similarTo, $s2 : similarity, $r2 : relevance)
+  Comparison(type == "block", name == $def, similarTo == $other,
+             $s3 : similarity, $r3 : relevance)
+  not Comparison(type == "references", name == $def,
+                 similarTo != $other, similarity > $s2)
+  not Comparison(type == "block", name == $def,
+                 similarTo != $other, similarity > $s3)
+  eval(rbScore($s2, $r2, $s3, $r3) >= Thresholds.BOUND_RB)
+then
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity((int)rbScore($s2, $r2, $s3, $r3))
+  }
+end
+
+
+rule "renameR"
+  salience 30
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "references", name == $def, $other : similarTo,
+             $s2 : similarity >= Thresholds.BOUND_R)
+  not Comparison(type == "references", name == $def,
+                 similarTo != $other, similarity > $s2)
+then
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity($s2)
+  }
+end
+
+
+rule "renameDB"
+  salience 50
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "definition", name == $def,
+             $other : similarTo, $s1 : similarity)
+  Comparison(type == "block", name == $def, similarTo == $other,
+             $s3 : similarity, $r3 : relevance >= Thresholds.RELEVANCE_DB)
+  not Comparison(type == "definition", name == $def,
+                 similarTo != $other, similarity > $s1)
+  not Comparison(type == "block", name == $def,
+                 similarTo != $other, similarity > $s3)
+  eval(dbScore($s1, $s3, $r3) >= Thresholds.BOUND_DB)
+then
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity((int)dbScore($s1, $s3, $r3))
+  }
+end
+
+
+rule "renameB"
+  salience 40
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "block", name == $def, $other : similarTo,
+             $s3 : similarity >= Thresholds.BOUND_B,
+             relevance >= Thresholds.RELEVANCE_B)
+  not Comparison(type == "block", name == $def,
+                 similarTo != $other, similarity > $s3)
+then
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity($s3)
+  }
+end
+
+
+rule "renameDN"
+  salience 10
+when
+  $fact : DefinitionFact(renamed == false, $def : name)
+  Comparison(type == "definition", name == $def, similarity == 100,
+             $other : similarTo != null)
+  eval($def.getName().equals($other.getName()))
+  not Comparison(type == "references", name == $def)
+then
+  modify($fact) {
+    setRenamed(true),
+    setRenamedTo($other),
+    setSimilarity(100)
+  }
+end
+
+
+rule "checkout-all"
+when
+  $fact : DefinitionFact(renamed == true, $from : name,
+                         $to : renamedTo != null)
+then
+  delete($fact);
+  renaming.putInMapping($from, $to);
+end

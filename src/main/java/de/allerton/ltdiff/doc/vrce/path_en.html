@@ -1,0 +1,75 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<html>
+<head>
+<title>Paths</title>
+</head>
+<body>
+<h1>Paths</h1>
+<p>
+
+The Paths Dialog enables the user to specify matching pairs of
+work/archive path directories.  RCE uses these to determine the
+location of the archive file for a given work file and vice versa.
+<p>
+
+RCE always applies the first match; hence, the order of paths is
+relevant if a file matches more than a single path.  E.g., the more
+specific work path <tt>/home/reuterj/project/rce/#</tt> may be
+followed by the the more general work path
+<tt>/home/reuterj/project/#</tt>.  The trailing <tt>#</tt> serves as a
+joker (see RCE manuals for details).  In this example, the work file
+<tt>/home/reuterj/project/rce/src/Makefile</tt> matches the more
+specific path, while <tt>/home/reuterj/project/tools/src/Makefile</tt>
+matches the more general one.
+<p>
+
+The work/archive paths can be edited by double-clicking on the
+appropriate table cell.
+<p>
+
+Additionally, the following operations are supported.
+<dl>
+
+<dt><b>append</b>
+
+<dd>Appends a new, empty column to the table of work/archive paths.
+You may double-click on the table cells to enter your desired paths.
+
+<dt><b>insert</b>
+
+<dd>Inserts a new, empty column to the table of work/archive paths at
+the current cursor position in the table. Cursor position can be
+selected with a single mouse click on the table. You may double-click
+on the table cells to enter your desired paths.
+
+<dt><b>delete</b>
+
+<dd>Deletes the column in the table at the current cursor position.
+Cursor position can be selected with a single mouse click on the
+table.
+
+<dt><b>Ok</b>
+
+<dd>Applies the archive/work paths settings and quits the dialog.
+
+<dt><b>Reset</b>
+
+<dd>Resets the archive/work paths settings to the values that were
+displayed when this dialog was opened.
+
+<dt><b>Cancel</b>
+
+<dd>Quits the dialog without changing the archive/work paths settings.
+
+<dt><b>Help</b>
+
+<dd>Shows this help page in the <a href=../widgets/help_en.html>Help
+Dialog</a>.
+
+</dl>
+
+<img src=../images/help_prev.gray.gif alt="Previous Section" border=0>
+<img src=../images/help_next.gray.gif alt="Next Section" border=0>
+<img src=../images/help_up.gray.gif alt="Upper Section" border=0>
+</body>
+</html>

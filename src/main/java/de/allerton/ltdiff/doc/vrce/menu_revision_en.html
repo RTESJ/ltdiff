@@ -1,0 +1,76 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<html>
+<head>
+<title>Menu Revision</title>
+</head>
+<body>
+<h1>Menu Revision</h1>
+<dl>
+
+<dt><h3>Check Latest Out</h3>
+
+<dd>Checks out a new revision for each of the files that are selected
+in the main window. A template is created for later check-in or
+checkpoint.
+
+<dt><h3>Read Latest</h3>
+
+<dd>Checks out (read-only) the latest revision for each of the files
+that are selected in the main window.
+
+<dt><h3>Check In</h3>
+
+<dd>Pops up the <a href=../widgets/check_in_en.html>Check In
+Dialog</a> that allows the user to check in a revision for a
+previously created template.
+
+<dt><h3>Checkpoint</h3>
+
+<dd>Pops up the <a href=../widgets/checkpoint_en.html>Checkpoint
+Dialog</a> that allows the user to perform a checkpoint. In other
+words, this checks in a revision for a previously created template and
+immediately checks it out again, thereby creating a new template for
+later check-in or checkpoint. The compound check-in/check-out
+operation is performed on each of the files that were selected in the
+main window.
+
+<dt><h3>Check Selected Out</h3>
+
+<dd>Pops up the <a href=../widgets/check_out_en.html>Check Out
+Dialog</a> that allows the user to check out a new revision for each
+of the files that were selected in the main window. A template is
+created for later check-in or checkpoint.
+
+<dt><h3>Read Selected</h3>
+
+<dd>Pops up the <a href=../widgets/read_en.html>Read Dialog</a> that
+allows the user to check out an existing revision (read-only) for each
+of the files that were selected in the main window.
+
+<dt><h3>Clean</h3>
+
+<dd>Clean removes working files that were checked out and never
+modified.  For each file given, clean compares the working file and a
+revision in the corresponding RCE archive file. If it finds no
+difference, it removes the working file, and, if the revision was
+locked by the caller, unlocks the revision.
+
+<dt><h3>Undo</h3>
+
+<dd>(Documentation not yet available.)
+
+<dt><h3>Freeze</h3>
+
+<dd>Pops up the <a href=../widgets/freeze_en.html>Freeze Dialog</a>
+that allows the user to assign an alias to specific revisions in a set
+of RCE files that form a valid configuration.
+
+</dl>
+<hr>
+<p>
+<!--@durasoft.widgets.Help:ParentSection=contents_en.html-->
+<img src=../images/help_prev.gray.gif alt="Previous Section" border=0>
+<img src=../images/help_next.gray.gif alt="Next Section" border=0>
+<a href=usage_en.html><img src=../images/help_up.gif alt="Parent Section" border=0></a>
+</body>
+</html>

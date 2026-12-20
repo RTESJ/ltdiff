@@ -1,0 +1,387 @@
+header
+{
+  /** An expression parser for the "special" Java Grammar.
+   * @author Guido Malpohl (malpohl@gmx.de)
+   */
+
+  /*
+   * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/expressionTree.g.rca $
+   * $Revision: 1.10 $
+   * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+   * $Author: jjh $
+   * $Date: Sun Oct  4 00:04:24 2009 $
+   * $State: Released $
+   */
+  
+	package de.allerton.analysis.parser.java;
+	
+	import de.allerton.analysis.parser.TokenAST;
+	import java.util.*;
+	import de.allerton.analysis.parser.java.symtab.*;
+}
+
+class ExpressionTreeParser extends TreeParser;
+
+options {
+	importVocab = Java;
+	ASTLabelType = "TokenAST";
+  	defaultErrorHandler=false;
+}
+
+	{
+	private SymbolTable table;
+
+	// additional methods:
+
+	public void setSymbolTable(SymbolTable value) {
+		table = value;
+	}
+
+	private MethodDef lookupMethod(TokenAST token) {
+  		Reference ref = (Reference)table.lookupRef(token);
+		Definition def = null;
+		if (ref != null &&
+			(def=(Definition)ref.getDefinition()) instanceof MethodDef)
+			return (MethodDef)def;
+		else
+			return null;
+	}
+
+  	private boolean[] finalParameters(TokenAST token) {
+		//System.err.println("***********************************");
+		//System.err.println("METHOD-token: "+token);
+		MethodDef method = lookupMethod(token);
+		//System.err.println("METHOD-def.:  "+method);
+		if (method == null) return null;
+		Object[] params = method.getParameters(table);
+		//System.err.println("METHOD-par.:  "+params.length);
+	if (params == null) return null;
+	else
+      {
+		boolean[] declFinal = new boolean[params.length];
+		for (int i=params.length-1; i>=0; i--) {
+			//System.err.print("Parameter "+i+":  ");
+	  		if (params[i] instanceof VariableDef) {
+				Modifiers mods;
+  				if ((mods=((VariableDef)params[i]).getModifiers()) != null) {
+					declFinal[i] = mods.isFinal();
+				} 
+				// special rule for primitive parameters:
+				if (((VariableDef)params[i]).getType()
+						instanceof PrimitiveDef) {
+					//System.err.print("PRIMITIVE ");
+					declFinal[i] = true;
+				}
+			} else
+				declFinal[i] = false;
+			//System.err.println(declFinal[i]);
+		}
+		return declFinal;
+      }
+  	}
+
+  	private boolean getFinal(boolean[] declFinal, int index) {
+		return ((declFinal == null || declFinal.length <= index) ?
+				false : declFinal[index]);
+  	}
+  
+  	private void setPureReference(TokenAST token) {
+	    //System.err.println(":::::::::::::::::::::::::::::::::");
+		//System.err.println("PURE: "+token);
+  		Reference ref = (Reference)table.lookupRef(token);
+		if (ref == null) return;
+		//System.err.println("found: "+ref);
+		ref.setPureReference(true);
+  	}
+}
+
+//
+expression [boolean rhs]
+	:	#(INODE_EXPRESSION expression_content[rhs])
+	| 	expression_content[rhs]
+	;
+
+parameterList [TokenAST method]
+{ boolean[] declFinal = null;
+  int i = 0;
+}
+    :	#(INODE_PARAMETER_LIST
+		{ declFinal = finalParameters(method); i=0; }
+	  	expression[getFinal(declFinal,i)]
+			(COMMA {i++;} expression[getFinal(declFinal,i)])* )
+	|       /* nothing */
+	;
+
+expression_content [boolean rhs]
+{ TokenAST dump=null; }
+	:	#(INODE_ASSIGNMENT_EXPR assignmentExpression[rhs])
+	|	#(INODE_COND_TEST_EXPR conditionalExpression)
+	|	#(INODE_LOGICAL_EXPR logicalExpression)
+	|	#(INODE_INCL_OR_EXPR inclusiveOrExpression)
+	|	#(INODE_EXCL_OR_EXPR exclusiveOrExpression)
+	|	#(INODE_AND_EXPR andExpression)
+	|	#(INODE_EQUAL_EXPR equalityExpression)
+	|	#(INODE_REL_EXPR relationalExpression)
+	|	#(INODE_INSTANCE_EXPR instanceExpression)
+	|	#(INODE_SHIFT_EXPR shiftExpression[rhs])
+	|	#(INODE_ADD_EXPR additiveExpression)
+	|	#(INODE_MULT_EXPR multiplicativeExpression)
+	|	#(INODE_UNARY_EXPR unaryExpression)
+	|	unaryExpressionNotPlusMinus
+	|	#(INODE_POSTFIX_EXPR postfixExpression[rhs])
+	|	#(INODE_NEW_EXPR newExpression)
+	|	#(INODE_CONSTANT constant)
+	|	dump=identifier[rhs]
+
+    |	LITERAL_this | LITERAL_null | LITERAL_super | constant
+    |	#(INODE_PRIMARY_EXPR primaryExpression[rhs])
+	;
+
+// assignment expression (level 13)
+assignmentExpression [boolean rhs]
+	:	expression[false]
+		(	ASSIGN
+		|	PLUS_ASSIGN
+		|	MINUS_ASSIGN
+		|	STAR_ASSIGN
+		|	DIV_ASSIGN
+		|	MOD_ASSIGN
+		|	SR_ASSIGN	
+		|	BSR_ASSIGN
+		|	SL_ASSIGN
+		|	BAND_ASSIGN
+		|	BXOR_ASSIGN
+		|	BOR_ASSIGN
+		)
+		expression[rhs]
+	;	
+
+
+// conditional test (level 12)
+conditionalExpression
+	:	expression[true] QUESTION expression[true] COLON expression[true]
+	;
+
+
+// logical or (||)  (level 11)
+// logical and (&&)  (level 10)
+logicalExpression
+	:	expression[true] ((LOR | LAND) expression[true])*
+	;
+
+
+// bitwise or non-short-circuiting or (|)  (level 9)
+inclusiveOrExpression
+	:	expression[true] (BOR expression[true])*
+	;
+
+
+// exclusive or (^)  (level 8)
+exclusiveOrExpression
+	:	expression[true] (BXOR expression[true])*
+	;
+
+
+// bitwise or non-short-circuiting and (&)  (level 7)
+andExpression
+	:	expression[true] (BAND equalityExpression)*
+	;
+
+
+// equality/inequality (==/!=) (level 6)
+equalityExpression
+	:	expression[true] ( (NOT_EQUAL | EQUAL) expression[true])*
+	;
+
+
+// boolean relational expressions (level 5)
+relationalExpression
+	:	expression[true] ( ( LT | GT | LE | GE ) expression[true] )*
+	;
+instanceExpression
+	:	expression[true] LITERAL_instanceof typeSpec
+	;
+
+
+// A type specification is a type name with possible brackets afterwards
+//   (which would make it an array type).
+typeSpec
+{ TokenAST dump = null; }
+	:	#(INODE_TYPE dump=type)
+	;
+
+// A type name. which is either a (possibly qualified) class name or
+// a primitive (builtin) type
+type returns [TokenAST lastID]
+{ lastID = null; }
+  	:	lastID=identifier[true] | builtInType ;
+
+// A class type specification is a class type with possible brackets afterwards
+//   (which would make it an array type).
+classTypeSpec
+{ TokenAST dump = null; }
+	:	dump=identifier[true] (LBRACK RBRACK)*
+	;
+
+// A builtin type specification is a builtin type with possible brackets
+// afterwards (which would make it an array type).
+builtInTypeSpec
+	:	builtInType (LBRACK RBRACK)*
+	;
+
+// The primitive types.
+builtInType
+	:	LITERAL_void | LITERAL_boolean | LITERAL_byte | LITERAL_char
+	|	LITERAL_short | LITERAL_int | LITERAL_float | LITERAL_long
+	|	LITERAL_double
+	;
+
+// A (possibly-qualified) java identifier.  We start with the first IDENT
+// and expand its name by adding dots and following IDENTS
+identifier [boolean rhs] returns [TokenAST lastID]
+{ Vector names = new Vector();
+  lastID = null;
+}
+	:	#(INODE_NAME id1:IDENT { names.addElement(#id1); lastID=#id1; }
+	  		(DOT id2:IDENT     { names.addElement(#id2); lastID=#id2; }
+	  		)*
+		)
+		{ for (Enumeration elements = names.elements(); elements.hasMoreElements();) {
+			TokenAST token = (TokenAST)elements.nextElement();
+			if (elements.hasMoreElements() || rhs)
+			  setPureReference(token);
+	  	  }
+		}
+	;
+
+
+
+// bit shift expressions (level 4)
+shiftExpression [boolean rhs]
+	:	expression[false] ( (SL | SR | BSR) expression[true])*
+	;
+
+
+// binary addition/subtraction (level 3)
+additiveExpression
+	:	expression[true] ( (PLUS | MINUS) expression[true])*
+	;
+
+
+// multiplication/division/modulo (level 2)
+multiplicativeExpression
+	:	expression[true] ( (STAR | DIV | MOD ) expression[true])*
+	;
+
+unaryExpression
+	:	INC expression[false]
+	|	DEC expression[false]
+	|	MINUS expression[true]
+	|	PLUS expression[true]
+	;
+
+unaryExpressionNotPlusMinus
+	:	BNOT expression[true]
+	|	LNOT expression[true]
+	|	#(INODE_CAST_EXPR LPAREN (classTypeSpec | builtInTypeSpec) RPAREN
+			expression[true])
+	;
+
+// qualified names, array expressions, method invocation, post inc/dec
+postfixExpression [boolean rhs]
+{ Vector names = new Vector();
+  boolean method = false;
+  TokenAST tmp = null;
+}
+  :	( #(INODE_PRIMARY_EXPR primaryExpression[rhs])
+	| primaryExpression[rhs]
+	| #(INODE_NAME id1:IDENT)               { names.addElement(#id1); }
+	)
+	// start with a primary
+	(                                       { method = false; }	
+	  (	// qualified id (id.id.id.id...) -- build the name
+		DOT
+		( id2:IDENT                         { names.addElement(#id2); }
+		| LITERAL_this				        { names.addElement(null); }
+		| LITERAL_class                     { names.addElement(null); }
+		| #(INODE_NEW_EXPR newExpression)   { names.addElement(null); }
+		| LITERAL_super                     { names.addElement(null); }
+		)
+		
+		// an array indexing operation
+	  |	(LBRACK (expression[false])? RBRACK)	  
+	  |	{ try { tmp = (TokenAST)names.lastElement(); }
+		  catch(NoSuchElementException e) {}
+		}
+		LPAREN parameterList[tmp] RPAREN         { method = true; }
+	  )*
+	)
+	
+	// possibly add on a post-increment or post-decrement.
+	// allows INC/DEC on too much, but semantics can check
+	( (INC | DEC)                           { rhs = false; }
+	  )?
+	
+	{ for (Enumeration elements = names.elements(); elements.hasMoreElements();) {
+		TokenAST token = (TokenAST)elements.nextElement();
+		if (token!= null && (elements.hasMoreElements() || rhs || method))
+		  setPureReference(token);
+	  }
+	}
+  ;
+
+// the basic element of an expression
+primaryExpression [boolean rhs]
+  	:	#(INODE_NEW_EXPR newExpression)
+  	|	#(INODE_CONSTANT constant)
+  	|	LITERAL_super
+  	|	LITERAL_this
+  	|	LITERAL_null
+  	|	LPAREN expression[rhs] RPAREN
+	|	builtInType ( LBRACK RBRACK )* DOT LITERAL_class
+	;
+
+newExpression
+{ TokenAST lastID = null; }
+	:	LITERAL_new lastID=type
+		(	LPAREN parameterList[lastID] RPAREN
+			( #(INODE_BLOCK . ) )?
+
+			//java 1.1
+			// Note: This will allow bad constructs like
+			//    new int[4][][3] {exp,exp}.
+			//    There needs to be a semantic check here...
+			// to make sure:
+			//   a) [ expr ] and [ ] are not mixed
+			//   b) [ expr ] and an init are not used together
+
+		|	newArrayDeclarator ( #(INODE_ARRAY_INITIALIZER arrayInitializer) )?
+		)
+	;
+
+newArrayDeclarator
+	:	( LBRACK (expression[true])? RBRACK )+
+	;
+
+// This is an initializer used to set up an array.
+arrayInitializer
+	:	LCURLY
+		(initializer ( COMMA (initializer)? )* )?
+		RCURLY
+	;
+
+
+// The two "things" that can initialize an array element are an expression
+//   and another (nested) array initializer.
+initializer
+	:	expression[true]
+	|	#(INODE_ARRAY_INITIALIZER arrayInitializer)
+	;
+
+constant
+	:	NUM_INT | CHAR_LITERAL | STRING_LITERAL | NUM_FLOAT | LITERAL_true
+	|	LITERAL_false
+	;
+
+
+////// THE END //////////////////

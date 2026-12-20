@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<html>
+<head>
+<title>Archive Attributes</title>
+</head>
+<body>
+<h1>Archive Attributes</h1>
+<p>
+
+The Archive Attributes Dialog allows to view and modify the attributes
+of a single Archive. <!--PENDING: future release will also handle
+multiple archives-->
+<p>
+
+The attributes of an archive are as follows.
+<dl>
+
+<dt><b>Access Attributes</b>
+
+<dd>Read, write and administration rights can individually be assigned
+to arbitrary users. For a detailed semantic specification of these
+rights and the meaning of strict locking, see the RCE manual.
+
+<dt><b>Keywords Attributes</b>
+
+<dd><em>Keyword Expansion</em> specifies how to expand RCE keywords
+in a file when it is checked out of an archive.  It can be turned off,
+expansion can be limited to the key, it can be limited to the value,
+or it can be fully turned on.
+
+<dd><em>Comment Leader</em> specifies a string that is inserted at the
+beginning of each line that is added during check out.<br>
+
+<b>Example:</b><br>
+
+Assuming, a file that is checked in contains the following lines of
+source code:
+
+<!--$KeysEnd$ Do not remove this line!-->
+<tt><pre>
+/*
+ * $Source$
+ * $Revision$
+ * $Aliases$
+ * $Author$
+ * $Date$
+ * $State$
+ */
+</pre></tt><br>
+
+Every time a file is checked out, RCE automatically inserts check-out
+information between a pair of "$" (dollar sign) characters: it
+<em>expands</em> the keys Source, Revision, Aliases, etc. with
+appropriate values that are put immediately before the trailing
+"$".<br>
+
+Hence, after a check-in and a subsequent check-out, the keywords in
+the resulting file may have been expanded, for example, as follows:
+
+<tt><pre>
+/*
+ * $Source: /export/home/rce/archive/src/java/durasoft/widgets/Help.java.rca $
+ * $Revision: 1.6 $
+ * $Aliases: Release_3.0_Beta_8 $
+ * $Author: reuterj $
+ * $Date: Wed Mar 31 17:18:50 1999 $
+ * $State: Experimental $
+ */
+</pre></tt><br>
+
+When the $Log$ keyword is used, RCE inserts a new line into the file
+each time the file is check out.  In the example above, if one chooses
+the string " * " as comment leader, the inserted line will look
+consistently to the other lines.
+<p>
+
+<dt><b>Options Attributes</b>
+
+<dd> These boolean options are useful to customize the
+check-in/check-out behaviour to a user's individual needs.  The
+options may be displayed in black or red colors, following the
+conventions as described <a href=#do_all>below</a>.
+
+<dt><b>Archive Description</b>
+
+<dd> This text area gives the user the possibility to save a global
+description of what the archive contains. The text may be displayed in
+black or red colors, following the conventions as described <a
+href=#do_all>below</a>.
+
+</dl>
+
+The following operations are supported.
+<dl>
+
+<dt><b>Do One</b>
+
+<dd>Applies the current settings to the archive that is displayed in
+the header line of the dialog. If more than a single archive have been
+selected, continues with the next archive.
+
+<a name=do_all><dt><b>Do All</b>
+
+<dd>Applies the current settings to all of the remaining
+archives. This has not been implemented yet.  <a name=color_def>
+Archive attributes may be displayed in different colors, black or
+red. If an attribute of the currently displayed archive is equal among
+all of the remaining archives, it is displayed in black color;
+otherwise, it is displayed in red color. This is useful when applying
+the Do All operation: an option in black color will be applied to all
+of the remaining archives; an option in red color is only valid for
+the currently displayed archive and may vary among the other of the
+remaining archives.
+
+<dt><b>Skip</b>
+
+<dd>Continues with the next archive without applying any change to the
+current one, provided that more than a single archive have been selected.
+
+<dt><b>Reset</b>
+
+<dd>Resets the Archive Attributes to default values.
+
+<dt><b>Cancel</b>
+
+<dd>Quits the Archive Attributes dialog without applying any change to
+the current archive.
+
+<dt><b>Help</b>
+
+<dd>Shows this help page in a help dialog.
+
+</dl>
+
+<img src=../images/help_prev.gray.gif alt="Previous Section" border=0>
+<img src=../images/help_next.gray.gif alt="Next Section" border=0>
+<img src=../images/help_up.gray.gif alt="Upper Section" border=0>
+</body>
+</html>

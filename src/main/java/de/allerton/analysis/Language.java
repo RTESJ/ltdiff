@@ -1,0 +1,172 @@
+/************************************************************************
+ *									*
+ * This file is part of James J. Hunt's Doctoral Thesis.		*
+ *									*
+ * Any use without the author's explicit permission is prohibitted.	*
+ *									*
+ * Copyright 1997-2009, James J. Hunt					*
+ * Neue Straße 33, D-76297 Stutensee, Germany    			*
+ *									*
+ ************************************************************************/
+
+/**
+ * $Source: /home/rce/archive/src/java/de/allerton/analysis/Language.java.rca $
+ * $Revision: 1.22 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:04:21 2009 $
+ * $State: Released $
+ */
+
+package de.allerton.analysis;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Hashtable;
+import java.util.Vector;
+
+import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.suffix.Atom;
+import de.allerton.analysis.suffix.ChunkList;
+import de.allerton.analysis.suffix.Difference;
+
+public abstract class Language
+{
+  static private Hashtable languages;   // key: name (String)
+  // element: Language object
+  static public String DEFAULT = "Word";
+
+  static
+  {
+    languages = new Hashtable();
+    getLanguage(DEFAULT);
+  }
+
+  static public Language getLanguage(String name)
+  {
+    Language result = null;
+
+    if (name == null || name.equals("")) name = DEFAULT;
+    else name = capitalize(name);
+
+    if ((result = (Language)languages.get(name)) == null)
+      {
+	String className = "de.allerton.analysis.language."+name;
+	try
+	  {
+	    result = (Language)Class.forName(className).newInstance();
+	    languages.put(name, result);
+	  }
+        catch (ClassNotFoundException e)
+	  {
+	    result = (Language)languages.get(DEFAULT);
+	  }
+        catch (IllegalAccessException e)
+	  {
+	    result = (Language)languages.get(DEFAULT);
+	  }
+        catch (InstantiationException e)
+	  {
+	    result = (Language)languages.get(DEFAULT);
+	  }
+      }
+    return result;
+  }
+
+  static private String capitalize(String text)
+  {
+    return (text.substring(0,1).toUpperCase() +
+	    text.substring(1).toLowerCase());
+  }
+
+  /////////////////////////////////////////////////////////////////////////
+  // Here come the abstract methods: //////////////////////////////////////
+  /////////////////////////////////////////////////////////////////////////
+
+  public abstract boolean isSummaryNeeded();
+  public abstract boolean isXReferenceNeeded();
+
+  public String getName()
+  {
+    String cl = this.getClass().getName();
+    String name = cl.substring(cl.lastIndexOf(".") + 1);
+    return name;
+  }
+
+  public ParserResult parse(File inputFile) throws IOException
+  {
+    return parse(inputFile, null);
+  }
+
+  public abstract ParserResult parse(File inputFile, VersionSet versionSet)
+    throws IOException;
+
+  public abstract void saveXReferences(Difference diff,
+				       ParserResult base_parse,
+				       ParserResult variant_parse,
+				       File file);
+
+  public abstract Mapping findRenaming(Difference diff,
+				       ParserResult base_parse,
+				       ParserResult variant_parse,
+				       Vector xRefs);
+
+  public int compatibility(Vector left_node_list, Vector right_node_list)
+  {
+    int left_compatibility = COMPATIBLE;
+    int right_compatibility = COMPATIBLE;
+    for (int index = 0, limit = left_node_list.size(); index < limit; index++)
+      left_compatibility =
+	Math.min(left_compatibility,
+		 compatibility((Atom)left_node_list.get(index)));
+    for (int index = 0, limit = right_node_list.size(); index < limit; index++)
+      right_compatibility =
+	Math.min(right_compatibility,
+		 compatibility((Atom)right_node_list.get(index)));
+    
+    if ((left_compatibility == COMPATIBLE) ||
+	(right_compatibility == COMPATIBLE))
+      return COMPATIBLE;
+    else
+      return Math.min(left_compatibility, right_compatibility);
+  }
+
+  public static final int INCOMPATIBLE = 0;
+  public static final int REFERENCE_COMPATIBLE = 1;
+  public static final int NAME_COMPATIBLE = 2;
+  public static final int SIGNATURE_COMPATIBLE = 3;
+  public static final int COMPATIBLE = 4;
+
+  public int compatibility(Atom atom) { return INCOMPATIBLE; }
+
+  // This method should be the same for every language - but who knows...
+
+  public void tokenize(ParserResult result)
+  {
+    if (result.getChunks() == null)
+      result.setChunks(new ChunkList());
+    if (result.getTree() != null)
+      tokenize(result.getChunks(), (TokenAST)result.getTree(), null);
+  }
+
+  public void tokenize(TokenAST ast) { tokenize(new ChunkList(), ast, null); }
+
+  private void tokenize(ChunkList chunks, TokenAST ast, TokenAST parent)
+  {
+    int depth = (parent != null ? parent.getDepth() + 1 : 0);
+    for (; ast != null; ast = (TokenAST)ast.getNextSiblingOrComment())
+      {
+	ast.setDepth(depth);
+	ast.setParent(parent);
+	if (ast.getFirstChildOrComment() == null)
+	  chunks.appendAtom(ast);
+	else
+	  tokenize(chunks, (TokenAST)ast.getFirstChildOrComment(), ast);
+      }
+  }
+}
+
+
+

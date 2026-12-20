@@ -1,0 +1,85 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<!-- $Source: /home/rce/archive/src/java/de/allerton/widgets/doc/widgets/revision_select_en.html.rca $ -->
+<!-- $Revision: 1.10 $ -->
+<!-- $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $ -->
+<!-- $Author: jjh $ -->
+<!-- $Date: Sun Oct  4 00:06:12 2009 $ -->
+<!-- $State: Released $ -->
+<html>
+<head>
+<title>Select Revisions</title>
+</head>
+<body>
+<h1>Select Revisions</h1>
+<p>
+
+This dialog allows the user to individually select a single revision
+in each of a set of archives.
+<p>
+
+The <b>Files Tab</b> lists all archived files that were previously
+selected. Select a single file from this list to view and/or edit.
+<p>
+
+The <b>Revisions Tab</b> contains a box that shows the revision tree
+of the selected file. To <em>mark</em> a revision, just single click
+on the appropriate revision in the revision graph. The background
+under the revision name turns into a different color to indicate that
+the revision has been marked. There can only be a single revision
+marked at a time. To <em>select</em> a revision, double click on the
+appropriate revision in the revision graph, thereby also marking the
+revision. When a revision is selected, the icon on the left of the
+revision name turns into light blue color.  There can only be a single
+revision selected at a time.  Further information about the selected
+archive and the marked revision of this archive is displayed in the
+form on the right hand side of the same tab.  Note: When called from
+check in or checkpoint, only templates can be selected; if called from
+check out or read, any revision except for templates can be selected.
+<p>
+
+An alternative way of selecting a revision is to open a <b>context
+menu</b> by clicking on a revision with the <em>right</em> mouse
+button.  This menu contains a select command.  Once again, not all
+revisions may be selectable, depending on the operation that is to be
+carried out. If a revision is not selectable, no context menu will
+appear for this revision.
+<p>
+
+The following operations are supported:
+<dl>
+
+<dt><b>Back</b>
+
+<dd>If multiple archive files are in the files tab, the Back button
+selects the previous one from the list.
+
+<dt><b>Next</b>
+
+<dd>If multiple archive files are in the files tab, the Back button
+selects the next one from the list.
+
+<dt><b>Okay</b>
+
+<dd>When done with selection, click this button to continue with the
+parent dialog.
+
+<dt><b>Clear</b>
+
+<dd>Clears the revision selection of the currently selected archive.
+
+<dt><b>Cancel</b>
+
+<dd>Returns to the parent dialog with no revision selected.
+
+<dt><b>Help</b>
+
+<dd>Brings up a help dialog that shows this help page.
+
+</dl>
+
+<p>
+<img src=../images/help_prev.gray.gif alt="Previous Section" border=0>
+<img src=../images/help_next.gray.gif alt="Next Section" border=0>
+<img src=../images/help_up.gray.gif alt="Upper Section" border=0>
+</body>
+</html>
