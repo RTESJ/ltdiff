@@ -7,12 +7,13 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:25 2009 $
  * $State: Released $
  */
+import static de.allerton.analysis.parser.java.JavaLexer.*;
+
 import java.io.*;
 import java.util.*;
 import java.util.zip.*;
 import de.allerton.analysis.parser.*;
 import de.allerton.analysis.parser.java.ExpressionTreeParser;
-import de.allerton.analysis.parser.java.JavaTokenTypes;
 import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.VersionEntry;
 import de.allerton.analysis.suffix.Atom;
@@ -20,7 +21,7 @@ import java.io.IOException;
 
 public class SymbolTable
   extends de.allerton.analysis.parser.SymbolTable
-  implements Constants, JavaTokenTypes, Serializable
+  implements Constants, Serializable
 {
   /** The package that contains the class that is currently beeing parsed.
    ** This is the root of the scope hierarchie. */
@@ -105,8 +106,7 @@ public class SymbolTable
 
     init();
 
-    walker = new ExpressionTreeParser();
-    walker.setSymbolTable(this);
+    walker = new ExpressionTreeParser(this);
   }
 
   public void addToLoadedClasses(HasImports cl) {
@@ -631,8 +631,8 @@ public class SymbolTable
 
     try {
       //System.err.println("  Walking:");
-      walker.expression(ref, true);
-    } catch (antlr.RecognitionException e) {
+      walker.walk(ref, true);
+    } catch (org.antlr.runtime.RecognitionException e) {
       System.err.println("-- Error in Tree-Walker -------------------");
       System.err.println("TREE: "+traverse(ref, true)+"\nTYPE: "+d);
       e.printStackTrace(System.err);

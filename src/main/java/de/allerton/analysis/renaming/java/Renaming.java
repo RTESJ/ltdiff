@@ -14,8 +14,7 @@ import de.allerton.analysis.parser.java.symtab.*;
 import de.allerton.analysis.renaming.DefinitionFact;
 
 /** Java renaming detection; the rules are in rename-java.drl. */
-public class Renaming extends de.allerton.analysis.renaming.Renaming
-                      implements de.allerton.analysis.parser.java.JavaTokenTypes {
+public class Renaming extends de.allerton.analysis.renaming.Renaming {
     /** We have Method blocks and Class/Interface blocks in Java. */
     public int numberOfBlockTypes() { return 2; }
 

@@ -66,9 +66,6 @@
         are listed in dependency order: a grammar that imports a vocabulary
         comes after the one that exports it.  The Common vocabularies are
         written by hand, so they are copied to where ANTLR looks for them.
-        Not generated, in java: expandedjava.g and commentLexer.g, another
-        design of the Java lexer that would define the same classes as
-        java.g and comment.g, and test.g, an experiment nothing uses.
       -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -104,9 +101,6 @@
                   <fileset dir="${antlr.grammars}" includes="*/CommonTokenTypes.txt"/>
                 </copy>
 
-                <grammar package="java" file="java.g"/>
-                <grammar package="java" file="expressionTree.g"/>
-                <grammar package="java" file="comment.g"/>
                 <grammar package="c" file="c.g"/>
                 <grammar package="c" file="comment.g"/>
 
@@ -137,6 +131,11 @@
                   <arg value="de/allerton/analysis/parser/scheme/SchemeCommentLexer.g"/>
                   <arg value="de/allerton/analysis/parser/scheme/SchemeCommentParser.g"/>
                   <arg value="de/allerton/analysis/parser/scheme/SchemeParser.g"/>
+                  <arg value="de/allerton/analysis/parser/java/JavaLexer.g"/>
+                  <arg value="de/allerton/analysis/parser/java/JavaCommentLexer.g"/>
+                  <arg value="de/allerton/analysis/parser/java/JavaCommentParser.g"/>
+                  <arg value="de/allerton/analysis/parser/java/JavaParser.g"/>
+                  <arg value="de/allerton/analysis/parser/java/ExpressionTreeParser.g"/>
                 </java>
               </target>
             </configuration>

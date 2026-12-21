@@ -18,6 +18,8 @@
  */
 package de.allerton.analysis.language;
 
+import static de.allerton.analysis.parser.java.JavaLexer.*;
+
 import java.io.*;
 import java.util.Vector;
 
@@ -31,7 +33,7 @@ import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.renaming.Mapping;
 
-public class Java extends Language implements JavaTokenTypes
+public class Java extends Language
 {
   public boolean isSummaryNeeded()    { return true; }
   public boolean isXReferenceNeeded() { return true; }
@@ -50,12 +52,7 @@ public class Java extends Language implements JavaTokenTypes
 	result.setTable(table);
 	return result;
       }
-    catch (antlr.RecognitionException e)
-      {
-	System.err.println("Parser Exception: " + e);
-	return null;
-      }
-    catch (antlr.TokenStreamException e)
+    catch (org.antlr.runtime.RecognitionException e)
       {
 	System.err.println("Parser Exception: " + e);
 	return null;
