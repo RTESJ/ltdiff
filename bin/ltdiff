@@ -4,14 +4,14 @@
 #   ltdiff [-language] [--title name] [base variant]
 #
 # base and variant are two files, or two directories: then ltdiff opens a
-# window for each file that differs.  ltdiff returns when its last window
-# is closed.  It runs with the java on the PATH, or with $LTDIFF_JAVA.
+# tab for each file that differs.  ltdiff returns when its last window is
+# closed.  It runs with the java on the PATH, or with $LTDIFF_JAVA.
 #
 # As a git difftool (see README.md):
 #   git config --global difftool.ltdiff.cmd \
 #     '/path/to/ltdiff/bin/ltdiff --title "$MERGED" "$LOCAL" "$REMOTE"'
 #   git difftool --tool=ltdiff        one window after the other
-#   git difftool -d --tool=ltdiff     all windows at once
+#   git difftool -d --tool=ltdiff     a tab for each file at once
 
 home=$(dirname "$(dirname "$(readlink -f "$0")")")
 jar=$(ls "$home"/target/ltdiff-*.jar 2>/dev/null | grep -v '/original-' | head -n 1)

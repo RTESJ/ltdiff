@@ -30,9 +30,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.Frame;
 import java.awt.Graphics;
-import java.awt.GraphicsConfiguration;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
@@ -40,15 +38,12 @@ import java.awt.LayoutManager;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Shape;
-import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.beans.PropertyVetoException;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -65,29 +60,23 @@ import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 import java.util.TreeSet;
 import java.util.concurrent.Semaphore;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import javax.accessibility.AccessibleText;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
-import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JViewport;
-import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.WindowConstants;
 import javax.swing.border.BevelBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.CaretEvent;
@@ -178,7 +167,7 @@ public class Differencer extends DifferencePanel
   private File _right;
   private boolean _do_renaming;
 
-  /** The name shown in the window title instead of the file names, or null. */
+  /** The name shown on the tab instead of the file names, or null. */
   private String _title;
 
   /**
@@ -260,18 +249,28 @@ public class Differencer extends DifferencePanel
     showDifference();
   }
 
-  /** Shows _title, or else the names of the compared files, in the window title. */
+  /** Lets the window show the new title of this comparison. */
   private void updateTitle()
   {
-    Window window = SwingUtilities.getWindowAncestor(this);
-    if (!(window instanceof Frame)) return;
-    String name = _title;
-    if (name == null || name.isEmpty())
-      {
-        String left = _left.getName(), right = _right.getName();
-        name = left.equals(right) ? left : left + " ↔ " + right;
-      }
-    ((Frame)window).setTitle("ltdiff: " + name);
+    DiffWindow window =
+      (DiffWindow)SwingUtilities.getAncestorOfClass(DiffWindow.class, this);
+    if (window != null) window.titleChanged(this);
+  }
+
+  /** The title for the tab: _title, or else the names of the files. */
+  public String getTabTitle()
+  {
+    if (_title != null && !_title.isEmpty()) return _title;
+    if (_left == null || _right == null) return "ltdiff";
+    String left = _left.getName(), right = _right.getName();
+    return left.equals(right) ? left : left + " ↔ " + right;
+  }
+
+  /** The tooltip for the tab: the paths of the compared files. */
+  public String getTabTip()
+  {
+    if (_left == null || _right == null) return null;
+    return _left.getPath() + " ↔ " + _right.getPath();
   }
 
   public synchronized void showDifference()
@@ -1478,63 +1477,43 @@ public class Differencer extends DifferencePanel
   private static final Semaphore COMPUTING =
     new Semaphore(Runtime.getRuntime().availableProcessors());
 
-  /** The number of open windows; ltdiff ends when the last one is closed. */
-  private static final AtomicInteger WINDOWS = new AtomicInteger();
-
-  static class Window_Listener extends WindowAdapter
-  {
-    public void windowClosed(WindowEvent event)
-    {
-      if (WINDOWS.decrementAndGet() == 0) System.exit(0);
-    }
-  }
-
   private static void usage()
   {
     System.err.println("usage: ltdiff [-language] [--title name] [base variant]");
-    System.err.println("  base and variant are two files, or two directories: then a window");
+    System.err.println("  base and variant are two files, or two directories: then a tab");
     System.err.println("  opens for each file that differs (as for git difftool --dir-diff);");
     System.err.println("  a file on one side only is compared with an empty file.");
     System.err.println("  language: java, scheme, word, byte; default: " +
                        "from the .java/.scm extension, else word");
-    System.err.println("  --title: the name for the window title, e.g. git's $MERGED;");
+    System.err.println("  --title: the name for the tab, e.g. git's $MERGED;");
     System.err.println("  by default the file names.");
     System.err.println("  Without files, ltdiff asks for them.");
     System.exit(1);
   }
 
   /**
-   * Opens a window comparing base with variant.  The window title shows
+   * Adds a tab to window comparing base with variant.  The tab shows
    * title, or the file names if title is null or empty.  Without a
    * language, it is taken from the file names.
    */
-  private static void openWindow(String language, File base, File variant,
-                                 String title)
+  private static void openTab(DiffWindow window, String language,
+                              File base, File variant, String title)
   {
     Differencer panel = new Differencer();
-    JFrame window = new JFrame("Difference Visualizer");
-    window.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-    window.addWindowListener(new Window_Listener());
-    window.getContentPane().add("Center", panel);
-    window.getContentPane().add(new ToolBar(panel), BorderLayout.NORTH);
-    window.pack();
-    limitSize(window);          // This is a hack, so should be fixed.
-    window.setLocationByPlatform(true);
-    WINDOWS.incrementAndGet();
+    panel._title = title;
+    window.addTab(panel);
 
     if (language == null) language = languageOf(base, variant);
-    panel._title = title;
     panel.setLanguage(language);
     panel.showDifference(language, base, variant, true);
-    window.setVisible(true);
   }
 
   /**
-   * Opens a window for each file that differs between the directory trees
-   * base_dir and variant_dir, in name order.  A file on one side only is
-   * compared with an empty file.  Returns the number of windows opened.
+   * Adds a tab to window for each file that differs between the directory
+   * trees base_dir and variant_dir, in name order.  A file on one side
+   * only is compared with an empty file.  Returns the number of tabs.
    */
-  private static int compareDirectories(String language,
+  private static int compareDirectories(DiffWindow window, String language,
                                         File base_dir, File variant_dir)
   {
     TreeSet<String> names = new TreeSet<>();
@@ -1559,7 +1538,7 @@ public class Differencer extends DifferencePanel
             System.err.println("ltdiff: " + name + ": " + e);
             continue;
           }
-        openWindow(language, base, variant, name);
+        openTab(window, language, base, variant, name);
         count++;
       }
     return count;
@@ -1634,26 +1613,10 @@ public class Differencer extends DifferencePanel
   }
 
   /** A text from the resource bundle, or fallback if it is missing. */
-  private static String label(String key, String fallback)
+  static String label(String key, String fallback)
   {
     try { return _bundle.getString(key); }
     catch (RuntimeException missing) { return fallback; }  // no bundle/key
-  }
-
-  private static Rectangle getScreenSize(Frame frame)
-  {
-    GraphicsConfiguration config = frame.getGraphicsConfiguration();
-    Rectangle bounds = config.getBounds();
-    System.err.println("Screen size is " + bounds);
-    return bounds;
-  }
-
-  private static void limitSize(Frame frame)
-  {
-    Dimension max_size = getScreenSize(frame).getSize();
-    Dimension size = frame.getSize();
-    frame.setSize(Math.min(max_size.width, size.width),
-		  Math.min(max_size.height, size.height));
   }
 
   public static void main(String[] args)
@@ -1675,11 +1638,12 @@ public class Differencer extends DifferencePanel
           usage();
       }
 
+    DiffWindow window = new DiffWindow();
     if (next == args.length)
       {
         File[] files = chooseFiles();
         if (files == null) System.exit(0);      // cancelled
-        openWindow(language, files[0], files[1], title);
+        openTab(window, language, files[0], files[1], title);
       }
     else if (next + 2 == args.length)
       {
@@ -1687,7 +1651,7 @@ public class Differencer extends DifferencePanel
         File variant = new File(args[next + 1]);
         if (base.isDirectory() && variant.isDirectory())
           {
-            if (compareDirectories(language, base, variant) == 0)
+            if (compareDirectories(window, language, base, variant) == 0)
               {
                 System.err.println("ltdiff: no files differ");
                 System.exit(0);
@@ -1711,45 +1675,12 @@ public class Differencer extends DifferencePanel
                 System.err.println("ltdiff: " + e);
                 System.exit(1);
               }
-            openWindow(language, base, variant, title);
+            openTab(window, language, base, variant, title);
           }
       }
     else
       usage();
-  }
-
-  static class ToolBar extends JToolBar
-  {
-    private void addIcon(String tip, String icon_path, ActionListener listener)
-    {
-      addIcon(tip,
-              new ImageIcon(Differencer.class.getResource(icon_path)),
-              listener);
-    }
-
-    private void addIcon(String tip, Icon icon, ActionListener listener)
-    {
-      JButton button = (icon != null) ? new JButton(icon) : new JButton(tip);
-      button.addActionListener(listener);
-      button.setToolTipText(tip);
-      add(button);
-    }
-
-    protected ToolBar(Differencer panel)
-    {
-      super();
-      addIcon(_bundle.getString("action.reload"),
-	      "images/reload.gif", new Differencer.ReloadListener(panel));
-      // The look and feel's open-folder icon; no fitting image is bundled.
-      addIcon(label("action.choose_files", "Choose files to compare"),
-	      UIManager.getIcon("Tree.openIcon"),
-	      new Differencer.ChooseListener(panel));
-      addSeparator();
-      // Ends ltdiff, and so git difftool, however many windows are open.
-      addIcon(label("action.exit_all", "Close all windows and exit"),
-              UIManager.getIcon("InternalFrame.closeIcon"),
-              event -> System.exit(0));
-    }
+    window.open();
   }
 
   /**
@@ -1774,33 +1705,5 @@ public class Differencer extends DifferencePanel
     if (left.endsWith(".java") && right.endsWith(".java")) return "java";
     if (left.endsWith(".scm") && right.endsWith(".scm")) return "scheme";
     return null;
-  }
-
-  static class ChooseListener implements ActionListener
-  {
-    private Differencer _panel;
-    public ChooseListener(Differencer panel)
-    {
-      _panel = panel;
-    }
-
-    public void actionPerformed(ActionEvent event)
-    {
-      _panel.chooseAndShowDifference();
-    }
-  }
-
-  static class ReloadListener implements ActionListener
-  {
-    private Differencer _panel;
-    public ReloadListener(Differencer panel)
-    {
-      _panel = panel;
-    }
-
-    public void actionPerformed(ActionEvent event)
-    {
-      _panel.showDifference();
-    }
   }
 }
