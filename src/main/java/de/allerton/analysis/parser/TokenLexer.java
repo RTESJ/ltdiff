@@ -38,11 +38,27 @@ public abstract class TokenLexer extends Lexer
   /** Make the token the rule matched. */
   public org.antlr.runtime.Token emit()
   {
-    TokenAST token = new TokenAST(state.type, getText());
-    token.setPosition(state.tokenStartCharIndex);
+    TokenAST token = token(state.type, getCharIndex() - state.tokenStartCharIndex);
+    if (state.text != null) token.setText(state.text);
+    token.setChannel(state.channel);
+    emit(token);
+    return token;
+  }
+
+  /**
+   * A token of type for the first length characters the rule matched,
+   * with the flags its actions set so far, as emit() makes it.  A rule
+   * that leaves the rest of its match to another lexer, such as a
+   * comment, makes the token of its start with it.
+   */
+  protected TokenAST token(int type, int length)
+  {
+    int start = state.tokenStartCharIndex;
+    TokenAST token =
+      new TokenAST(type, input.substring(start, start + length - 1));
+    token.setPosition(start);
     token.setLine(state.tokenStartLine - 1);
     token.setColumn(state.tokenStartCharPositionInLine);
-    token.setChannel(state.channel);
     token.setTerminator(_terminate);
     token.setBalanceType(_balance);
     token.setGroupStart(_startGroup);
@@ -50,8 +66,19 @@ public abstract class TokenLexer extends Lexer
     _balance = BALANCE_DEFAULT;
     _startGroup = false;
     _lastToken = token;
-    emit(token);
     return token;
+  }
+
+  /**
+   * What the rule matched after its first skip characters, which are on
+   * one line, for another lexer to take apart.
+   */
+  protected SourceStream rest(int skip)
+  {
+    return new SourceStream((SourceStream)input,
+			    state.tokenStartCharIndex + skip, getCharIndex(),
+			    state.tokenStartLine,
+			    state.tokenStartCharPositionInLine + skip);
   }
 
   public org.antlr.runtime.Token getEOFToken()

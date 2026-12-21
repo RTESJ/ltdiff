@@ -107,8 +107,6 @@
                 <grammar package="java" file="java.g"/>
                 <grammar package="java" file="expressionTree.g"/>
                 <grammar package="java" file="comment.g"/>
-                <grammar package="scheme" file="scheme.g"/>
-                <grammar package="scheme" file="comment.g"/>
                 <grammar package="c" file="c.g"/>
                 <grammar package="c" file="comment.g"/>
 
@@ -135,6 +133,10 @@
                   <arg value="${antlr3.generated}"/>
                   <arg value="de/allerton/analysis/parser/word/WordLexer.g"/>
                   <arg value="de/allerton/analysis/parser/word/WordParser.g"/>
+                  <arg value="de/allerton/analysis/parser/scheme/SchemeLexer.g"/>
+                  <arg value="de/allerton/analysis/parser/scheme/SchemeCommentLexer.g"/>
+                  <arg value="de/allerton/analysis/parser/scheme/SchemeCommentParser.g"/>
+                  <arg value="de/allerton/analysis/parser/scheme/SchemeParser.g"/>
                 </java>
               </target>
             </configuration>

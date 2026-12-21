@@ -106,7 +106,10 @@ public class TokenAdaptor implements TreeAdaptor
     if (child == null) return;
     TokenAST parent = node(tree);
     TokenAST node = node(child);
-    boolean eof = (node.getType() == org.antlr.runtime.Token.EOF);
+    // The type of the end of file is -1, which (and ...) and (or ...)
+    // also have as the root of their trees in Scheme.
+    boolean eof = (node.getType() == org.antlr.runtime.Token.EOF) &&
+      (node.getFirstChildOrComment() == null);
     int position = node.getPosition();
     while (!_comments.isEmpty())
       {

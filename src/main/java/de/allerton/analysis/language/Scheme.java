@@ -52,12 +52,7 @@ public class Scheme extends Language
 	result.setTable(table);
 	return result;
       }
-    catch (antlr.RecognitionException e)
-      {
-	System.err.println("Parser Exception: " + e);
-	return null;
-      }
-    catch (antlr.TokenStreamException e)
+    catch (org.antlr.runtime.RecognitionException e)
       {
 	System.err.println("Parser Exception: " + e);
 	return null;

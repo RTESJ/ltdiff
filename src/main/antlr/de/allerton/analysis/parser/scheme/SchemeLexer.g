@@ -1,6 +1,4 @@
-header
-{
-  /************************************************************************
+/************************************************************************
  *									*
  * This file is part of James J. Hunt's Doctoral Thesis.		*
  *									*
@@ -10,135 +8,324 @@ header
  * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
  *									*
  ************************************************************************/
-  /*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/scheme/comment.g.rca $
- * $Revision: 1.12 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:26 2009 $
- * $State: Released $
- */
 
+//----------------------------------------------------------------------------
+// The Scheme scanner.  It ignores case: the SourceStream gives it every
+// letter in lower case, but the tokens keep the case of the source.
+//----------------------------------------------------------------------------
+
+lexer grammar SchemeLexer;
+
+options
+{
+  superClass = TokenLexer;
+}
+
+tokens
+{
+  // the tokens of comments, see SchemeCommentLexer
+  SEMI;
+  WORD;
+  PUNCTUATION;
+  SPECIALS;
+  NEWLINE;
+  SPACE;
+
+  // made by NUMBER
+  ELLIPSIS;
+  DOT;
+
+  // the nodes of the trees
+  INODE_COMMENT;
+  INODE_FILE;
+  INODE_BLOCK;
+  INODE_DEFINE;
+  INODE_DEFINE_SYNTAX;
+  INODE_VECTOR;
+  INODE_LIST;
+  INODE_IDENTIFIER;
+  INODE_CONSTANT;
+  INODE_QUOTATION;
+  INODE_CALL;
+  INODE_LAMBDA;
+  INODE_COND;
+  INODE_BODY;
+  INODE_SET;
+  INODE_LET;
+  INODE_LETSTAR;
+  INODE_LETREC;
+  INODE_DO;
+  INODE_DELAY;
+  INODE_MACRO_BLOCK;
+  INODE_QUASIQUOTE;
+  INODE_UNQUOTE;
+  INODE_UNQUOTE_SPLICING;
+  INODE_SYNTAX_RULES;
+  INODE_SYNTAX_RULE;
+
+  // keywords, which are identifiers, see KEYWORDS
+  ELSE;
+  ARROW;
+  DEFINE;
+  UNQUOTE;
+  UNQUOTE_SPLICING;
+  QUOTE;
+  LAMBDA;
+  IF;
+  SET;
+  BEGIN;
+  COND;
+  AND;
+  OR;
+  CASE;
+  LET;
+  LETREC;
+  LETSTAR;
+  DO;
+  DELAY;
+  QUASIQUOTE;
+  LET_SYNTAX;
+  LETREC_SYNTAX;
+  SYNTAX_RULES;
+  DEFINE_SYNTAX;
+}
+
+@header
+{
   package de.allerton.analysis.parser.scheme;
 
+  import de.allerton.analysis.parser.PushbackTokenSource;
   import de.allerton.analysis.parser.TokenAST;
-  import de.allerton.analysis.parser.InputState;
+  import de.allerton.analysis.parser.TokenAdaptor;
+  import de.allerton.analysis.parser.TokenLexer;
+  import java.util.HashMap;
+  import java.util.Map;
 }
 
-// Scheme Comment Parser
-
-
-//----------------------------------------------------------------------------
-// The Comment Parser
-//----------------------------------------------------------------------------
-
-
-class CommentParser extends Parser;
-options
+@members
 {
-  importVocab = Common;
-  exportVocab = Comment;
-  k = 2;                           // two token lookahead
-  codeGenMakeSwitchThreshold = 2;  // Some optimizations
-  codeGenBitsetTestThreshold = 3;
-  defaultErrorHandler = false;    // Don't generate parser error handlers
-  buildAST = true;
-  defaultErrorHandler = true;      // let ANTLR handle errors
-  ASTLabelType = "TokenAST";
-}
+  /** The types of the keywords, by their text in lower case. */
+  private static final Map<String, Integer> KEYWORDS = new HashMap<>();
 
-{
-  public void setup()
+  static
   {
-    setASTFactory(new de.allerton.analysis.parser.TokenASTFactory());
-    setASTNodeType("de.allerton.analysis.parser.TokenAST");
+    KEYWORDS.put("else", ELSE);
+    KEYWORDS.put("=>", ARROW);
+    KEYWORDS.put("define", DEFINE);
+    KEYWORDS.put("unquote", UNQUOTE);
+    KEYWORDS.put("unquote-splicing", UNQUOTE_SPLICING);
+    KEYWORDS.put("quote", QUOTE);
+    KEYWORDS.put("lambda", LAMBDA);
+    KEYWORDS.put("if", IF);
+    KEYWORDS.put("set!", SET);
+    KEYWORDS.put("begin", BEGIN);
+    KEYWORDS.put("cond", COND);
+    KEYWORDS.put("and", AND);
+    KEYWORDS.put("or", OR);
+    KEYWORDS.put("case", CASE);
+    KEYWORDS.put("let", LET);
+    KEYWORDS.put("letrec", LETREC);
+    KEYWORDS.put("let*", LETSTAR);
+    KEYWORDS.put("do", DO);
+    KEYWORDS.put("delay", DELAY);
+    KEYWORDS.put("quasiquote", QUASIQUOTE);
+    KEYWORDS.put("let-syntax", LET_SYNTAX);
+    KEYWORDS.put("letrec-syntax", LETREC_SYNTAX);
+    KEYWORDS.put("syntax-rules", SYNTAX_RULES);
+    KEYWORDS.put("define-syntax", DEFINE_SYNTAX);
+  }
+
+  /** The type of the identifier text: that of a keyword, case ignored. */
+  private static int identifier(String text)
+  {
+    StringBuilder lower = new StringBuilder(text.length());
+    for (int i = 0; i < text.length(); i++)
+      lower.append(Character.toLowerCase(text.charAt(i)));
+    Integer type = KEYWORDS.get(lower.toString());
+    return (type == null) ? IDENTIFIER : type;
+  }
+
+  /** Parse the comment the rule matched, for the parser to insert. */
+  private void comment()
+  {
+    TokenAST semi = token(SEMI, 1);
+    semi.setComment(true);
+    SchemeCommentLexer lexer = new SchemeCommentLexer(rest(1));
+    SchemeCommentParser parser =
+      new SchemeCommentParser(new CommonTokenStream(new PushbackTokenSource(semi, lexer)));
+    parser.setTreeAdaptor(new TokenAdaptor());
+    try
+      {
+	comment(parser.comment().getTree());
+      }
+    catch (RecognitionException e)
+      {
+	reportError(e);
+      }
   }
 }
 
-comment
-  : semi:SEMI
-    ( SEMI | WORD | PUNCTUATION | SPECIALS | COMMENT_BEGIN)* NEWLINE!
-	{ #comment = #([INODE_COMMENT, "comment"], #comment);
-	  ((TokenAST)#comment).setComment(true);
-	  #comment.setPosition(((TokenAST)semi).getPosition()); }
+// Whitespace -- ignored; the SourceStream ends every line in '\n'.  Unlike
+// in other languages, a new line does not end a unit.
+WS
+  : WS_CHAR+ { skip(); }
   ;
 
-//----------------------------------------------------------------------------
-// The Comment scanner
-//----------------------------------------------------------------------------
-
-class CommentLexer extends Lexer;
-options
-{
-  // longestPossible = true;  // gobble characters to find the longest match
-  testLiterals = false;    // don't automatically test for literals
-  k = 4;                   // four characters of lookahead
-  charVocabulary = '\u0003'..'\uFFFE' ;  // all of UTF-16 but EOF
-}
-
-{
-  public void newline()
-  {
-    super.newline();
-    ((InputState)inputState).newline();
-  }
-
-  public void consume() throws antlr.CharStreamException
-  {
-    ((InputState)inputState).consume(text);
-    super.consume();
-  }
-
-  protected Token makeToken(int t)
-  {
-    TokenAST tok = (TokenAST)super.makeToken(t);
-    ((InputState)inputState).processToken(tok);
-	tok.setComment(true);
-    return tok;
-  }
-}
-
-// Every character belongs to one of the rules below.  A WORD is never
-// empty: an empty one matched any character no rule took, without
-// consuming it, so the lexer looped until memory ran out.
-WORD
-  : (( '0'..'9') | ('A'..'Z') | ('a'..'z') | U_LETTER | U_MARK)+
+fragment
+WS_CHAR
+  : ' ' | '\t' | '\f' | '\n' | U_SPACE
   ;
 
-PUNCTUATION
-  : ( '!' | '"' | '\'' | '(' | ')' | ',' | '-' | '.' | ':' | '?'  | '[' | ']'
-	| '`' | '{' | '}' | U_PUNCT)
+// A comment, up to the end of its line, is ignored by the parser, which
+// gets the tree SchemeCommentParser makes of it.
+COMMENT
+  : ';' ~'\n'* '\n'?
+	{ comment(); skip(); }
   ;
 
-// Symbols, other non-ASCII characters and control characters
-SPECIALS
-  : ('#' | '$' | '%' | '&' | '*' | '+' | '<' | '=' | '/' | '>' | '@' | '\\'
-	| '^' | '_' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
-	| '\u000E'..'\u001F' | '\u007F' )
+/* boolean */
+BOOLEAN : '#' ('t'|'f');
+
+/* character */
+CHARACTER
+  : '#\\'
+	( (CHARACTER_NAME)=> CHARACTER_NAME
+	| ~(' '|'\n')
+	)
+  ;
+fragment CHARACTER_NAME : 'space' | 'newline';
+
+/* string */
+STRING : '"' ( STRING_ELEMENT )* '"';
+fragment STRING_ELEMENT : ~('"'|'\\') | '\\' ('"'|'\\'|'n');
+
+/* number (and more) */
+NUMBER
+  : ('#b' | '#i#b' | '#e#b')=> NUM_2
+  | ('#o' | '#i#o' | '#e#o')=> NUM_8
+  | ('#x' | '#i#x' | '#e#x')=> NUM_16
+  | (('+'|'-') (WS_CHAR|'('|')'))=> ('+'|'-')   { $type = IDENTIFIER; }
+  | ('.' WS_CHAR)=> '.'                         { $type = DOT; }
+  | ('...')=> '...'                             { $type = ELLIPSIS; }
+  | NUM_10
+  ;
+fragment NUM_2 : PREFIX_2 COMPLEX_2;
+fragment NUM_8 : PREFIX_8 COMPLEX_8;
+fragment NUM_10 : PREFIX_10 COMPLEX_10;
+fragment NUM_16 : PREFIX_16 COMPLEX_16;
+fragment COMPLEX_2
+  : ('+'|'-')=> ('+'|'-') COMPLEX_2B
+  |                       COMPLEX_2B
+  ;
+fragment COMPLEX_2B
+  : ((UREAL_2)? ('+'|'-'))=> (UREAL_2)? ('+'|'-') (UREAL_2)? 'i'
+  |                           UREAL_2 ( '@' REAL_2 )?
+  ;
+fragment COMPLEX_8
+  : ('+'|'-')=> ('+'|'-') COMPLEX_8B
+  |                       COMPLEX_8B
+  ;
+fragment COMPLEX_8B
+  : ((UREAL_8)? ('+'|'-'))=> (UREAL_8)? ('+'|'-') (UREAL_8)? 'i'
+  |                           UREAL_8 ( '@' REAL_8 )?
+  ;
+fragment COMPLEX_10
+  : ('+'|'-')=> ('+'|'-') COMPLEX_10B
+  |                       COMPLEX_10B
+  ;
+fragment COMPLEX_10B
+  : ((UREAL_10)? ('+'|'-'))=> (UREAL_10)? ('+'|'-') (UREAL_10)? 'i'
+  |                            UREAL_10 ( '@' REAL_10 )?
+  ;
+fragment COMPLEX_16
+  : ('+'|'-')=> ('+'|'-') COMPLEX_16B
+  |                       COMPLEX_16B
+  ;
+fragment COMPLEX_16B
+  : ((UREAL_16)? ('+'|'-'))=> (UREAL_16)? ('+'|'-') (UREAL_16)? 'i'
+  |                            UREAL_16 ( '@' REAL_16 )?
   ;
 
-// Whitespace -- ignored
-SPACE
-  : ( ' '
-	| '\t' { /*((InputState)inputState).column += 7; */}
-	| '\f'
-	| U_SPACE )
-	{ _ttype = Token.SKIP; }
+fragment REAL_2 : SIGN UREAL_2;
+fragment REAL_8 : SIGN UREAL_8;
+fragment REAL_10 : SIGN UREAL_10;
+fragment REAL_16 : SIGN UREAL_16;
+fragment UREAL_2 : UINTEGER_2 ( '/' UINTEGER_2 )?;
+fragment UREAL_8 : UINTEGER_8 ( '/' UINTEGER_8 )?;
+fragment UREAL_10
+  : ('.' DIGIT_10 | ((DIGIT_10)+ ('.'| '#')))=> DECIMAL_10
+  | UINTEGER_10 ( '/' UINTEGER_10)?
   ;
-
-NEWLINE	// handle newlines
-  :	( "\r\n"  // Evil DOS
-	| '\r'    // Macintosh
-	| '\n'  ) // Unix (the right way)
-	{ newline(); }
+fragment UREAL_16 : UINTEGER_16 ( '/' UINTEGER_16 )?;
+fragment DECIMAL_10
+  : ( '.' UINTEGER_10
+	| (DIGIT_10)+
+	  ( '.' (DIGIT_10)* ('#')*
+	  | ('#')+ '.' ('#')*
+	  )
+	) SUFFIX
   ;
+fragment UINTEGER_2 : ( DIGIT_2 )+ ( '#' )*;
+fragment UINTEGER_8 : ( DIGIT_8 )+ ( '#' )*;
+fragment UINTEGER_10 : ( DIGIT_10 )+ ( '#' )*;
+fragment UINTEGER_16 : ( DIGIT_16 )+ ( '#' )*;
+fragment PREFIX_2
+  : ('#b')=> RADIX_2 EXACTNESS
+  | ('#i' | '#e')=> EXACTNESS RADIX_2
+  ;
+fragment PREFIX_8
+  : ('#o')=> RADIX_8 EXACTNESS
+  | ('#i' | '#e')=> EXACTNESS RADIX_8
+  ;
+fragment PREFIX_10
+  : ('#i' | '#e')=> EXACTNESS RADIX_10
+  | RADIX_10 EXACTNESS
+  ;
+fragment PREFIX_16
+  : ('#x')=> RADIX_16 EXACTNESS
+  | ('#i' | '#e')=> EXACTNESS RADIX_16
+  ;
+fragment SUFFIX : ( EXPONENT_MARKER SIGN (DIGIT)+ )?;
+fragment EXPONENT_MARKER : ('e'|'s'|'f'|'d'|'l');
+fragment SIGN : ( ('+'|'-') )?;
+fragment EXACTNESS : ( ('#')=> ('#i'|'#e') | );
+fragment RADIX_2 : '#b';
+fragment RADIX_8 : '#o';
+fragment RADIX_10 : ('#d')?;
+fragment RADIX_16 : '#x';
+fragment DIGIT_2 : ('0'|'1');
+fragment DIGIT_8 : ('0'..'7');
+fragment DIGIT_10 : ('0'..'9');
+fragment DIGIT_16 : DIGIT_10 | ('a'..'f');
 
-SEMI : ';';
+
+/* identifier, or keyword */
+IDENTIFIER
+  : INITIAL (SUBSEQUENT)*
+	{ $type = identifier(getText()); }
+  ;
+LPAREN	:	'('	{ balance(RPAREN, true); } ;
+RPAREN	:	')'	{ terminate(LPAREN); } ;
+VECTOR_START :	'#('	{ balance(RPAREN, true); } ;
+TICK : '\'';
+BACKQUOTE : '`';
+COMMA : ',';
+AT : '@';
+
+// Any Unicode letter may start or continue an identifier, combining marks
+// and digits may continue it.
+fragment INITIAL : LETTER | SPECIAL_INITIAL | U_LETTER;
+fragment LETTER : 'a'..'z';
+fragment SPECIAL_INITIAL :
+    ('!'|'$'|'%'|'&'|'*'|'/'|':'|'<'|'='|'>'|'?'|'^'|'_'|'~');
+fragment SUBSEQUENT : INITIAL | DIGIT | SPECIAL_SUBSEQUENT | U_MARK;
+fragment DIGIT : '0'..'9';
+fragment SPECIAL_SUBSEQUENT : ('.'|'+'|'-'|'@');
 
 // BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.
 
-protected
+fragment
 U_LETTER
   : '\u00AA' | '\u00B5' | '\u00BA' | '\u00C0'..'\u00D6' | '\u00D8'..'\u00F6'
    | '\u00F8'..'\u02C1' | '\u02C6'..'\u02D1' | '\u02E0'..'\u02E4' | '\u02EC'
@@ -250,7 +437,7 @@ U_LETTER
    | '\uFFDA'..'\uFFDC'
   ;
 
-protected
+fragment
 U_MARK
   : '\u0300'..'\u036F' | '\u0483'..'\u0489' | '\u0591'..'\u05BD' | '\u05BF'
    | '\u05C1'..'\u05C2' | '\u05C4'..'\u05C5' | '\u05C7' | '\u0610'..'\u061A'
@@ -315,7 +502,7 @@ U_MARK
    | '\uFE20'..'\uFE2F' | '\uFF10'..'\uFF19'
   ;
 
-protected
+fragment
 U_PUNCT
   : '\u00A1' | '\u00A7' | '\u00AB' | '\u00B6'..'\u00B7' | '\u00BB'
    | '\u00BF' | '\u037E' | '\u0387' | '\u055A'..'\u055F'
@@ -352,13 +539,13 @@ U_PUNCT
    | '\uFF5B' | '\uFF5D' | '\uFF5F'..'\uFF65'
   ;
 
-protected
+fragment
 U_SPACE
   : '\u00A0' | '\u1680' | '\u2000'..'\u200A' | '\u2028'..'\u2029' | '\u202F'
    | '\u205F' | '\u3000'
   ;
 
-protected
+fragment
 U_OTHER
   : '\u0080'..'\u009F' | '\u00A2'..'\u00A6' | '\u00A8'..'\u00A9'
    | '\u00AC'..'\u00B4' | '\u00B8'..'\u00B9' | '\u00BC'..'\u00BE' | '\u00D7'
@@ -472,4 +659,3 @@ U_OTHER
   ;
 
 // END generated Unicode classes
-
