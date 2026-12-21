@@ -1414,6 +1414,11 @@ public class Differencer extends DifferencePanel
       addIcon(label("action.choose_files", "Choose files to compare"),
 	      UIManager.getIcon("Tree.openIcon"),
 	      new Differencer.ChooseListener(panel));
+      addSeparator();
+      // Ends ltdiff, and so git difftool, however many windows are open.
+      addIcon(label("action.exit_all", "Close all windows and exit"),
+              UIManager.getIcon("InternalFrame.closeIcon"),
+              event -> System.exit(0));
     }
   }
 
