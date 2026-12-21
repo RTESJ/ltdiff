@@ -748,9 +748,9 @@ public class SymbolTable
     PrimitiveDef prim = buildinResolve(ref);
     if (prim != null) return prim;
 
-    TypeParameterDef parameter =
-      findTypeParameter(ref, context != null ? context : currentScope());
-    if (parameter != null) return parameter;
+    HasImports local =
+      findLocalType(ref, context != null ? context : currentScope());
+    if (local != null) return local;
 
         //System.err.println("Resolving: "+ref);
 
@@ -877,19 +877,58 @@ public class SymbolTable
     return cl;
   }
 
-  /** The type parameter that the simple name ref names in scope: that of
-   ** the innermost generic method, constructor or class around it. */
-  private TypeParameterDef findTypeParameter(Reference ref, ScopeDef scope) {
-    if (ref == null || ref.getNextScope() != null) return null;
-    for (; scope != null; scope = scope.getParentScope()) {
+  /** The type that ref names in scope, if a declaration around it gives
+   ** it: a type parameter of the innermost generic method, constructor or
+   ** class around it, or a local class of a method or block around it,
+   ** declared before ref, with its member classes for a qualified ref.  A
+   ** member class of a class in between hides the scopes outside. */
+  private HasImports findLocalType(Reference ref, ScopeDef scope) {
+    if (ref == null) return null;
+    boolean simple = ref.getNextScope() == null;
+    for (; scope != null && !(scope instanceof PackageDef);
+         scope = scope.getParentScope()) {
       Definition def = scope.getChildren().get(ref.getName());
-      if (def instanceof TypeParameterDef) return (TypeParameterDef)def;
-      if (def instanceof MultiDef)
-        for (Definition one : ((MultiDef)def).getDefs())
-          if (one instanceof TypeParameterDef) return (TypeParameterDef)one;
-      if (scope instanceof PackageDef) break;
+      if (def == null) continue;
+      ArrayList<Definition> defs;
+      if (def instanceof MultiDef) defs = ((MultiDef)def).getDefs();
+      else defs = new ArrayList<>(List.of(def));
+      for (Definition one : defs)
+        if (simple && one instanceof TypeParameterDef)
+          return (HasImports)one;
+      if (scope instanceof HasImports) {
+        for (Definition one : defs)
+          if (one instanceof HasImports) return null;  // a member class
+        continue;
+      }
+      for (Definition one : defs)
+        if (one instanceof HasImports && declaredBefore(one, ref))
+          return memberClass((HasImports)one, ref.getNextScope());
     }
     return null;
+  }
+
+  /** Whether def comes before ref in the file, or either has no token. */
+  private static boolean declaredBefore(Definition def, Reference ref) {
+    if (def.getAtom() == null || ref.getAtom() == null) return true;
+    return ((de.allerton.analysis.parser.Token)def.getAtom()).getPosition() <
+      ((de.allerton.analysis.parser.Token)ref.getAtom()).getPosition();
+  }
+
+  /** The member class of cl that next names, with the member classes of
+   ** that for the scopes after next, or cl itself for no next. */
+  private static HasImports memberClass(HasImports cl, Reference next) {
+    for (; next != null && cl != null; next = next.getNextScope()) {
+      Definition def = cl.getChildren().get(next.getName());
+      cl = null;
+      if (def instanceof MultiDef) {
+        for (Definition one : ((MultiDef)def).getDefs())
+          if (one instanceof HasImports && !(one instanceof TypeParameterDef))
+            cl = (HasImports)one;
+      } else if (def instanceof HasImports &&
+                 !(def instanceof TypeParameterDef))
+        cl = (HasImports)def;
+    }
+    return cl;
   }
 
   /** this routine traverses the inheritence hierarchy and looks for inner
