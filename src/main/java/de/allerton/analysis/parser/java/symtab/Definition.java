@@ -8,7 +8,7 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import java.io.*;
-import java.util.Vector;
+import java.util.ArrayList;
 import de.allerton.analysis.parser.Token;
 import de.allerton.analysis.parser.Scope;
 import de.allerton.analysis.suffix.Atom;
@@ -20,7 +20,7 @@ public abstract class Definition implements java.io.Serializable,
   /** Every Definition is member of a scope. */
   private ScopeDef parentScope;
   /** All references that are made to this definition are collected here. */
-  private /*transient*/ Vector references;
+  private /*transient*/ ArrayList<de.allerton.analysis.parser.Reference> references;
 
   /** Every local definition is linked to a token */
   private /*transient*/ Atom atom = null;
@@ -83,18 +83,20 @@ public abstract class Definition implements java.io.Serializable,
    ** found. The returned value is the object itself. */
   public void addReference(de.allerton.analysis.parser.Reference ref) {
     if (this instanceof PrimitiveDef) return;
-    if (references == null) references = new Vector();
+    if (references == null) references = new ArrayList<>();
     //  if (ref.getDefinition() != null && ref.getDefinition()!=this)
     //    System.err.println("Huh? Two Definitions??? "+ref.toString()+
     //                 " 1) "+this+" 2) "+ref.getDefinition());
     if (references.contains(ref)) return;
-    references.addElement(ref);
+    references.add(ref);
     ((Reference)ref).setDefinition(this);
     //System.err.println("Reference added: "+toString());
   }
 
   /** Returns all references that are made to the definition. */
-  public Vector getReferences() { return references; }
+  public ArrayList<de.allerton.analysis.parser.Reference> getReferences() {
+    return references;
+  }
 
   public String getLine() {
     return (getAtom() != null ? ""+getAtom().getLine() : "*NoAtom*");

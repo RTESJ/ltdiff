@@ -109,7 +109,7 @@ public class RangeBar extends DifferencePanel
   public void initialize(DifferenceMapper.MapperRanges model, int
                          length, Color default_color)
   {
-    ranges.setSize(0);
+    ranges.clear();
     addRange(0, length, -1, getBackground().darker());
 
     for (int i = model.getSequenceEnd(0), start = 0, size = model.getSizeOf();

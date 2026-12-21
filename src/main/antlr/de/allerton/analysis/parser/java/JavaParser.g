@@ -108,7 +108,7 @@ options
 
   import java.io.IOException;
   import java.io.InputStream;
-  import java.util.Vector;
+  import java.util.ArrayList;
 }
 
 @members
@@ -261,13 +261,14 @@ options
     return ref;
   }
 
-  /** vector with param, a parameter, or with nothing for null. */
-  private static Vector addParameter(Vector vector, Definition param)
+  /** list with param, a parameter, or with nothing for null. */
+  private static ArrayList<Definition> addParameter(ArrayList<Definition> list,
+                                                    Definition param)
   {
-    if (param == null) return vector;
-    if (vector == null) vector = new Vector();
-    vector.addElement(param);
-    return vector;
+    if (param == null) return list;
+    if (list == null) list = new ArrayList<>();
+    list.add(param);
+    return list;
   }
 
   ///////////////////////////
@@ -291,13 +292,8 @@ options
   }
 
   public void defineClass(Token name, Reference superClass,
-                          Vector interfacesV, Modifiers mods) {
-    Object[] interfaces=null;
-    if (interfacesV != null)
-      {
-        interfaces = new Object[interfacesV.size()];
-        interfacesV.copyInto(interfaces);
-      }
+                          ArrayList<Reference> interfacesV, Modifiers mods) {
+    Object[] interfaces = (interfacesV != null) ? interfacesV.toArray() : null;
     _symbolTable.defineClass((Atom)name, superClass, interfaces, mods);
     //System.err.println("CLASS: " + name.getText() +
     //                   (superClass != null ? ", sup: " + superClass:"") +
@@ -314,29 +310,19 @@ options
     defineClass(null, null, null, new Modifiers());
   }
 
-  public void defineInterface(Token name, Vector extV, Modifiers mods) {
+  public void defineInterface(Token name, ArrayList<Reference> extV,
+                              Modifiers mods) {
     if (name == null) return;
-    Object[] ext = null;
-    if (extV!=null) {
-      ext = new Object[extV.size()];
-      extV.copyInto(ext);
-    }
+    Object[] ext = (extV != null) ? extV.toArray() : null;
     _symbolTable.defineInterface((Atom)name, ext, mods);
     //System.err.println("Interface: "+name.getText());
   }
 
-  public void defineMethod(Token name, Reference type, Vector paramV,
-                           Vector exceptV, Modifiers mods) {
-    Object[] param = null;
-    if (paramV!=null) {
-      param = new Object[paramV.size()];
-      paramV.copyInto(param);
-    }
-    Object[] except = null;
-    if (exceptV != null) {
-      except = new Object[exceptV.size()];
-      exceptV.copyInto(except);
-    }
+  public void defineMethod(Token name, Reference type,
+                           ArrayList<Definition> paramV,
+                           ArrayList<Reference> exceptV, Modifiers mods) {
+    Object[] param = (paramV != null) ? paramV.toArray() : null;
+    Object[] except = (exceptV != null) ? exceptV.toArray() : null;
     _symbolTable.defineMethod((Atom)name, type, param, except,mods);
     //System.err.println("Method: "+name.getText()+"(type:"+
     //           (type==null?"null":type.toString())+
@@ -359,13 +345,15 @@ options
     //           type.getText());
   }
 
+  /** A component of a record: its name and type. */
+  record Component(Token name, Reference type) { }
+
   /** The components of a record, which are its fields. */
-  public void defineComponents(Vector components) {
+  public void defineComponents(ArrayList<Component> components) {
     if (components == null) return;
-    for (int i = 0; i < components.size(); i++)
+    for (Component component : components)
       {
-        Object[] component = (Object[])components.elementAt(i);
-        defineVariable((Token)component[0], (Reference)component[1],
+        defineVariable(component.name(), component.type(),
                        new Modifiers(MOD_PRIVATE | MOD_FINAL));
       }
   }
@@ -573,7 +561,7 @@ declaration
 
 // A list of zero or more modifiers.  We could have used (modifier)* in
 //   place of a call to modifiers, but I thought it was a good idea to keep
-//   this rule separate so they can easily be collected in a Vector if
+//   this rule separate so they can easily be collected in a list if
 //   someone so desires
 modifiers returns [Modifiers mods]
 @init { $mods = new Modifiers(); }
@@ -757,7 +745,7 @@ identifierStar returns [Reference ref]
 classDefinition [Modifiers mods]
 @init
 { Reference superClass = null;
-  Vector interfaces = null;
+  ArrayList<Reference> interfaces = null;
   Token name = null; }
   :     LITERAL_class n=ident { name = $n.t; }
         ( typeParameters )?
@@ -776,10 +764,10 @@ classDefinition [Modifiers mods]
   ;
 
 // A class can implement several interfaces...
-implementsClause returns [Vector interfaces]
-  :       LITERAL_implements        { $interfaces = new Vector(); }
-        id=classType              { $interfaces.addElement($id.ref); }
-        ( COMMA id2=classType     { $interfaces.addElement($id2.ref); }  )*
+implementsClause returns [ArrayList<Reference> interfaces]
+  :       LITERAL_implements        { $interfaces = new ArrayList<>(); }
+        id=classType              { $interfaces.add($id.ref); }
+        ( COMMA id2=classType     { $interfaces.add($id2.ref); }  )*
         { root_0 = TokenAST.tree(INODE_INHERIT, "implementsClause", root_0); }
   ;
 
@@ -795,7 +783,7 @@ permitsClause
 // Definition of a Java Interface
 interfaceDefinition[Modifiers mods]
 @init
-{ Vector ext = null;
+{ ArrayList<Reference> ext = null;
   Token name = null; }
   :     LITERAL_interface n=ident { name = $n.t; }
         ( typeParameters )?
@@ -812,10 +800,10 @@ interfaceDefinition[Modifiers mods]
 
 
 // An interface can extend several interfaces...
-extendsClause returns [Vector ext]
-  :       LITERAL_extends           { $ext = new Vector(); }
-        id=classType              { $ext.addElement($id.ref); }
-        ( COMMA id2=classType     { $ext.addElement($id2.ref); }  )*
+extendsClause returns [ArrayList<Reference> ext]
+  :       LITERAL_extends           { $ext = new ArrayList<>(); }
+        id=classType              { $ext.add($id.ref); }
+        ( COMMA id2=classType     { $ext.add($id2.ref); }  )*
         { root_0 = TokenAST.tree(INODE_INHERIT, "interfaceExtends", root_0); }
   ;
 
@@ -823,7 +811,7 @@ extendsClause returns [Vector ext]
 // Definition of an enum, of Java 5: a class with its instances
 enumDefinition [Modifiers mods]
 @init
-{ Vector interfaces = null;
+{ ArrayList<Reference> interfaces = null;
   Token name = null; }
   :     LITERAL_enum n=ident { name = $n.t; }
         ( i=implementsClause { interfaces = $i.interfaces; } )?
@@ -864,7 +852,7 @@ enumConstant
 // header
 recordDefinition [Modifiers mods]
 @init
-{ Vector interfaces = null;
+{ ArrayList<Reference> interfaces = null;
   Token name = null; }
   :     IDENT n=ident { name = $n.t; }
         ( typeParameters )?
@@ -879,13 +867,13 @@ recordDefinition [Modifiers mods]
         }
   ;
 
-recordHeader returns [Vector components]
-@init { $components = new Vector(); }
+recordHeader returns [ArrayList<Component> components]
+@init { $components = new ArrayList<>(); }
   :     LPAREN
         (       c=recordComponent
-                { $components.addElement(new Object[] { $c.componentName, $c.componentType }); }
+                { $components.add(new Component($c.componentName, $c.componentType)); }
                 ( COMMA c2=recordComponent
-                  { $components.addElement(new Object[] { $c2.componentName, $c2.componentType }); }
+                  { $components.add(new Component($c2.componentName, $c2.componentType)); }
                 )*
         )?
         RPAREN
@@ -939,8 +927,8 @@ field
 @init
 { Reference type = null;
   Token name = null;
-  Vector param = null;
-  Vector except = null; }
+  ArrayList<Definition> param = null;
+  ArrayList<Reference> except = null; }
   :     // method, constructor, or variable declaration
         (       m=modifiers
           (     (typeDefinitionStart)=>
@@ -1050,8 +1038,8 @@ initializer
 //   This also watches for a list of exception classes in a "throws" clause.
 ctorHead [Modifiers mods] returns [Token name]
 @init
-{ Vector param = null;
-  Vector except = null; }
+{ ArrayList<Definition> param = null;
+  ArrayList<Reference> except = null; }
   :     n=ident { $name = $n.t; } // the name of the method
 
         // parse the formal parameter declarations.
@@ -1064,15 +1052,15 @@ ctorHead [Modifiers mods] returns [Token name]
   ;
 
 // This is a list of exception classes that the method is declared to throw
-throwsClause returns [Vector except]
-  :     LITERAL_throws id=classType { $except = new Vector();
-          $except.addElement($id.ref); }
-        ( COMMA id2=classType  { $except.addElement($id2.ref); }  )*
+throwsClause returns [ArrayList<Reference> except]
+  :     LITERAL_throws id=classType { $except = new ArrayList<>();
+          $except.add($id.ref); }
+        ( COMMA id2=classType  { $except.add($id2.ref); }  )*
   ;
 
 
 // A list of formal parameters
-parameterDeclarationList returns [Vector param]
+parameterDeclarationList returns [ArrayList<Definition> param]
   :
         LPAREN
         ( p=parameterDeclaration          { $param = addParameter($param, $p.param); }

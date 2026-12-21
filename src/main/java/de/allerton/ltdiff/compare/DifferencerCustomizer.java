@@ -45,14 +45,14 @@ import javax.swing.JPanel;
 public class DifferencerCustomizer extends JPanel implements Customizer
 {
   private Differencer target;
-  private JComboBox     fgChooser;
-  private JComboBox     bgChooser;
-  private JComboBox     insert_color_chooser;
-  private JComboBox     delete_color_chooser;
-  private JComboBox     copy_color_chooser;
-  private JComboBox     multi_copy_color_chooser;
-  private JComboBox     up_sequence_color_chooser;
-  private JComboBox     rename_color_chooser;
+  private JComboBox<String>     fgChooser;
+  private JComboBox<String>     bgChooser;
+  private JComboBox<String>     insert_color_chooser;
+  private JComboBox<String>     delete_color_chooser;
+  private JComboBox<String>     copy_color_chooser;
+  private JComboBox<String>     multi_copy_color_chooser;
+  private JComboBox<String>     up_sequence_color_chooser;
+  private JComboBox<String>     rename_color_chooser;
 
   /*
    * Create instance of PropertyChangeSupport utility class
@@ -83,12 +83,12 @@ public class DifferencerCustomizer extends JPanel implements Customizer
   }
 
   private void
-  add_field(String name, int alignment, JComboBox chooser)
+  add_field(String name, int alignment, JComboBox<String> chooser)
   {
     JPanel p = new JPanel();
     p.setLayout(new FlowLayout());
     p.add(new JLabel(name, alignment));
-    fgChooser = new JComboBox(colorNames);
+    fgChooser = new JComboBox<>(colorNames);
     fgChooser.setEditable(false);
     p.add(chooser);
     add("Center", p);

@@ -16,7 +16,7 @@ import de.allerton.analysis.suffix.Atom;
  ** name as key. */
 class MultiDef extends Definition {
   /** these are the multible definitions... */
-  private Vector defs;
+  private ArrayList<Definition> defs;
 
   MultiDef(Definition def, SymbolTable table) {
     this(def.getName(), def.getParentScope(), null, table);
@@ -25,7 +25,7 @@ class MultiDef extends Definition {
   private MultiDef(String name, ScopeDef parentScope, Atom atom,
                    SymbolTable table) {
     super(name, parentScope, atom, table);
-    defs = new Vector();
+    defs = new ArrayList<>();
   }
 
   //      /** just says ´no´... */
@@ -36,8 +36,8 @@ class MultiDef extends Definition {
   //      if (defs.size() != mdef.defs.size()) return false;
   //      boolean res = true;
   //      for (int i=0; i<defs.size(); i++)
-  //      if (!((Definition)defs.elementAt(i)).
-  //      isLike((Definition)mdef.defs.elementAt(i)))
+  //      if (!((Definition)defs.get(i)).
+  //      isLike((Definition)mdef.defs.get(i)))
   //      res = false;
   //      return res;*/
   //      }
@@ -51,9 +51,9 @@ class MultiDef extends Definition {
   }
 
   /** Add a definition to this MultiDef */
-  void addDef(Definition def) { defs.addElement(def); }
+  void addDef(Definition def) { defs.add(def); }
   /** Returns all definitions of this MultiDef */
-  Vector getDefs() { return defs; }
+  ArrayList<Definition> getDefs() { return defs; }
 
   public String toString() {
     return "(MultiDef: "+getQualifiedName()+")";
@@ -65,7 +65,7 @@ class MultiDef extends Definition {
 
   public boolean save_me() {
     for (int i=0; i<defs.size(); i++)
-      if (((Definition)defs.elementAt(i)).save_me()) return true;
+      if (defs.get(i).save_me()) return true;
     return false;
   }
 
@@ -74,10 +74,10 @@ class MultiDef extends Definition {
     int n=0;
         
     for (int i=0; i<defs.size(); i++)
-      if (((Definition)defs.elementAt(i)).save_me()) n++;
+      if (defs.get(i).save_me()) n++;
     out.writeInt(n);
     for (int i=0; i<defs.size(); i++) {
-      Definition def = (Definition)defs.elementAt(i);
+      Definition def = defs.get(i);
       if (def.save_me()) out.writeObject(def);
       /*else System.err.println("NICHT: "+
         ((Definition)child).getQualifiedName());*/
@@ -87,10 +87,10 @@ class MultiDef extends Definition {
   private void readObject(ObjectInputStream in)
     throws IOException, ClassNotFoundException {
     int anz = in.readInt();
-    defs = new Vector();
+    defs = new ArrayList<>();
     for (int i=0; i<anz; i++) {
       Definition def = (Definition)in.readObject();
-      defs.addElement(def);
+      defs.add(def);
     }
   }
 }

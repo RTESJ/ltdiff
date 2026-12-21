@@ -31,9 +31,8 @@ options
   import de.allerton.analysis.parser.TokenAdaptor;
   import de.allerton.analysis.parser.java.symtab.*;
 
-  import java.util.Enumeration;
-  import java.util.NoSuchElementException;
-  import java.util.Vector;
+  import java.util.Iterator;
+  import java.util.ArrayList;
 }
 
 @members
@@ -284,15 +283,15 @@ builtInType
 // and expand its name by adding dots and following IDENTS
 identifier [boolean rhs] returns [TokenAST lastID]
 @init
-{ Vector names = new Vector();
+{ ArrayList<TokenAST> names = new ArrayList<>();
 }
-        :       ^(INODE_NAME id1=IDENT { names.addElement($id1); $lastID=$id1; }
-                        (DOT id2=IDENT     { names.addElement($id2); $lastID=$id2; }
+        :       ^(INODE_NAME id1=IDENT { names.add($id1); $lastID=$id1; }
+                        (DOT id2=IDENT     { names.add($id2); $lastID=$id2; }
                         )*
                 )
-                { for (Enumeration elements = names.elements(); elements.hasMoreElements();) {
-                    TokenAST token = (TokenAST)elements.nextElement();
-                    if (elements.hasMoreElements() || rhs)
+                { for (Iterator<TokenAST> tokens = names.iterator(); tokens.hasNext();) {
+                    TokenAST token = tokens.next();
+                    if (tokens.hasNext() || rhs)
                       setPureReference(token);
                   }
                 }
@@ -334,31 +333,29 @@ unaryExpressionNotPlusMinus
 // qualified names, array expressions, method invocation, post inc/dec
 postfixExpression [boolean rhs]
 @init
-{ Vector names = new Vector();
+{ ArrayList<TokenAST> names = new ArrayList<>();
   boolean method = false;
   TokenAST tmp = null;
 }
   :     ( ^(INODE_PRIMARY_EXPR primaryExpression[rhs])
         | primaryExpression[rhs]
-        | ^(INODE_NAME id1=IDENT)               { names.addElement($id1); }
+        | ^(INODE_NAME id1=IDENT)               { names.add($id1); }
         )
         // start with a primary
         (                                       { method = false; }
           (     // qualified id (id.id.id.id...) -- build the name
                 DOT
                 ( ( ^(INODE_TYPE_ARGUMENTS .*) )?
-                  id2=IDENT                         { names.addElement($id2); }
-                | LITERAL_this                      { names.addElement(null); }
-                | LITERAL_class                     { names.addElement(null); }
-                | ^(INODE_NEW_EXPR newExpression)   { names.addElement(null); }
-                | LITERAL_super                     { names.addElement(null); }
+                  id2=IDENT                         { names.add($id2); }
+                | LITERAL_this                      { names.add(null); }
+                | LITERAL_class                     { names.add(null); }
+                | ^(INODE_NEW_EXPR newExpression)   { names.add(null); }
+                | LITERAL_super                     { names.add(null); }
                 )
 
                 // an array indexing operation
           |     (LBRACK (expression[false])? RBRACK)
-          |     { try { tmp = (TokenAST)names.lastElement(); }
-                  catch(NoSuchElementException e) {}
-                }
+          |     { if (!names.isEmpty()) tmp = names.get(names.size() - 1); }
                 LPAREN parameterList[tmp] RPAREN         { method = true; }
           )
         )*
@@ -368,9 +365,9 @@ postfixExpression [boolean rhs]
         ( (INC | DEC)                           { rhs = false; }
           )?
 
-        { for (Enumeration elements = names.elements(); elements.hasMoreElements();) {
-            TokenAST token = (TokenAST)elements.nextElement();
-            if (token!= null && (elements.hasMoreElements() || rhs || method))
+        { for (Iterator<TokenAST> tokens = names.iterator(); tokens.hasNext();) {
+            TokenAST token = tokens.next();
+            if (token!= null && (tokens.hasNext() || rhs || method))
               setPureReference(token);
           }
         }

@@ -127,7 +127,7 @@ declaration :
 
 // A list of zero or more modifiers.  We could have used (modifier)* in
 //   place of a call to modifiers, but I thought it was a good idea to keep
-//   this rule separate so they can easily be collected in a Vector if
+//   this rule separate so they can easily be collected in a ArrayList if
 //   someone so desires
 modifiers :
         ( modifier )*

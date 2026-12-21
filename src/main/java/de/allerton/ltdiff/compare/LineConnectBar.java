@@ -24,14 +24,14 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.util.NoSuchElementException;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import javax.swing.JTextArea;
 import javax.swing.text.BadLocationException;
 
 public class LineConnectBar extends DifferencePanel
 {
-  private Vector connections = new Vector();
+  private ArrayList<Connection> connections = new ArrayList<>();
   private JTextArea _base_text;
   private JTextArea _variant_text;
   private int _scroll_base;
@@ -40,7 +40,7 @@ public class LineConnectBar extends DifferencePanel
 
   public void initialize(JTextArea base_text, JTextArea variant_text)
   {
-    connections.setSize(0);
+    connections.clear();
     _base_text = base_text;
     _variant_text = variant_text;
   }
@@ -121,7 +121,7 @@ public class LineConnectBar extends DifferencePanel
 
           for (int i = 0; i < connections.size(); i++)
             {
-              Connection current = (Connection)connections.elementAt(i);
+              Connection current = connections.get(i);
 
               g.setColor(current.color);
               g.drawLine(0,
@@ -138,10 +138,10 @@ public class LineConnectBar extends DifferencePanel
    */
   void addConnection(int left, int right, Color color)
   {
-    connections.addElement(new Connection(left, right, color));
+    connections.add(new Connection(left, right, color));
   }
 
-  public void clear() { connections.setSize(0); }
+  public void clear() { connections.clear(); }
 
   class Connection
   {

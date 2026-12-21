@@ -25,16 +25,15 @@ import de.allerton.analysis.parser.SymbolTable;
 
 public class ExternalReferences implements Serializable
 {
-  private Hashtable references;   /* key: baseDef(String)
+  private HashMap<String, ExternalReference> references;   /* key: baseDef(String)
                                   ** element: ExternalReference */
 
-  public ExternalReferences() { this.references = new Hashtable(); }
+  public ExternalReferences() { this.references = new HashMap<>(); }
 
   public void addExternalReference(File baseFile, String baseDef,
                                    File variantFile, String variantDef)
   {
-    ExternalReference reference =
-      (ExternalReference)references.get(baseDef);
+    ExternalReference reference = references.get(baseDef);
     if (reference == null)
       {
         reference = new ExternalReference(baseDef, baseFile, variantFile);
@@ -46,7 +45,7 @@ public class ExternalReferences implements Serializable
   public void addExternalReference(ExternalReference newReference)
   {
     ExternalReference reference =
-      (ExternalReference)references.get(newReference.getBaseDefinition());
+      references.get(newReference.getBaseDefinition());
     if (reference == null)
       references.put(newReference.getBaseDefinition(), newReference);
     else
@@ -57,7 +56,7 @@ public class ExternalReferences implements Serializable
   {
     if (baseDefSignature == null) return null;
     //          System.err.println("§§§§ "+baseDefSignature);
-    return (ExternalReference)references.get(baseDefSignature);
+    return references.get(baseDefSignature);
   }
 
   //////////////////////////////////////////////////////////////////////////
@@ -65,8 +64,8 @@ public class ExternalReferences implements Serializable
   public String toString()
   {
     String erg = "ExternalReferences:\n";
-    for (Enumeration e = references.elements(); e.hasMoreElements();)
-      erg += e.nextElement()+"\n";
+    for (ExternalReference reference : references.values())
+      erg += reference+"\n";
     return erg;
   }
 
@@ -79,8 +78,8 @@ public class ExternalReferences implements Serializable
         FileOutputStream fstream = new FileOutputStream(file);
         ObjectOutputStream p =
           new ObjectOutputStream(new GZIPOutputStream(fstream));
-        for (Enumeration e = references.elements(); e.hasMoreElements();)
-          p.writeObject(e.nextElement());
+        for (ExternalReference reference : references.values())
+          p.writeObject(reference);
         p.flush();
         p.close();
         fstream.close();
@@ -92,7 +91,7 @@ public class ExternalReferences implements Serializable
       }
   }
 
-  public void load(Vector files, SymbolTable table)
+  public void load(ArrayList<File> files, SymbolTable table)
   {
     int i = 0;
     try
@@ -100,7 +99,7 @@ public class ExternalReferences implements Serializable
         ExternalReference ref = null;
         for (i = 0; i < files.size(); i++)
           {
-            File file = (File)files.elementAt(i);
+            File file = files.get(i);
             // System.err.println("EXTERNALS in "+file);
             FileInputStream fstream = new FileInputStream(file);
             ObjectInputStream p =
@@ -125,7 +124,7 @@ public class ExternalReferences implements Serializable
     catch (Exception e)
       {
         System.err.println("Error reading file: " +
-                           files.elementAt(i).toString());
+                           files.get(i).toString());
         e.printStackTrace(System.err);
       }
   }

@@ -8,8 +8,8 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import java.util.Vector;
-import java.util.Hashtable;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.lang.reflect.*;
 
 /** The DummyClass represents a class or interface that was not parsed, but
@@ -20,7 +20,7 @@ import java.lang.reflect.*;
  ** dealing with an interface of a class.) */
 public class DummyClass extends InterfaceDef implements Constants {
   /** The Class object of the represented class. */
-  private Class cl;
+  private Class<?> cl;
 
   /** Used for lazy initialisation. */
   private boolean fieldsLoaded;
@@ -34,7 +34,7 @@ public class DummyClass extends InterfaceDef implements Constants {
     this.fieldsLoaded = true;
   }
 
-  public DummyClass(Class cl, SymbolTable symtab) {
+  public DummyClass(Class<?> cl, SymbolTable symtab) {
     super(null, null, null, symtab, new Modifiers(cl));
     this.cl = cl;
     this.fieldsLoaded = false;
@@ -77,7 +77,9 @@ public class DummyClass extends InterfaceDef implements Constants {
   public void addReference(Reference ref) {}
     
   /** Returns null */
-  public java.util.Vector getReferences() { return null; }
+  public ArrayList<de.allerton.analysis.parser.Reference> getReferences() {
+    return null;
+  }
 
   /** It is not sensible to call this method; the super interfaces are
    ** define in the class file */
@@ -102,7 +104,7 @@ public class DummyClass extends InterfaceDef implements Constants {
 
   /** Returns a hashtable of all methods and variables defined within this
    ** class oder interface */
-  Hashtable getChildren() {
+  HashMap<String, Definition> getChildren() {
     loadAllFields();
     return super.getChildren();
   }
@@ -115,21 +117,19 @@ public class DummyClass extends InterfaceDef implements Constants {
     try {
       if (fieldsLoaded) return;
       //System.err.println(" load fields: "+this);
-      Vector superInter = new Vector();
-      Class tmp;
+      ArrayList<Object> superInter = new ArrayList<>();
+      Class<?> tmp;
       // The super class is mixed with the super interfaces, since it does
       // make a difference if we are dealing with inherited field from a
       // class or from an interface. 
       tmp = cl.getSuperclass();
       if (tmp!=null)
-        superInter.addElement(superClass=getTable().
+        superInter.add(superClass=getTable().
                               loadClass(tmp.getName()));
-      Class[] inter = cl.getInterfaces();
+      Class<?>[] inter = cl.getInterfaces();
       for (int i=0; i<inter.length; i++)
-        superInter.addElement(getTable().loadClass(inter[i].getName()));
-      Object[] arrayInter = new Object[superInter.size()];
-      superInter.copyInto(arrayInter);
-      super.setSuperInterfaces(arrayInter);
+        superInter.add(getTable().loadClass(inter[i].getName()));
+      super.setSuperInterfaces(superInter.toArray());
 
       Field[] fields = cl.getDeclaredFields();
       for (int i=0; i<fields.length; i++)
@@ -140,7 +140,7 @@ public class DummyClass extends InterfaceDef implements Constants {
         add(new DummyMethod(methods[i], this, getTable()));
 
     // this does not work as expected:    :-(((
-      Class[] classes = cl.getDeclaredClasses();
+      Class<?>[] classes = cl.getDeclaredClasses();
       for (int i=0; i<classes.length; i++) {
         DummyClass dumm = new DummyClass(classes[i], getTable());
         add(dumm);
@@ -154,7 +154,7 @@ public class DummyClass extends InterfaceDef implements Constants {
   /** Returns the name of the package this class or interface is defined
    ** in */
   public String getPackageName() {
-    Class tmp = cl;
+    Class<?> tmp = cl;
     while (tmp.getDeclaringClass() != null) tmp = tmp.getDeclaringClass();
     String full = tmp.getName();
     int ind = full.lastIndexOf(".");

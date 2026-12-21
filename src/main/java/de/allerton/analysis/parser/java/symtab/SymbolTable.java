@@ -30,7 +30,7 @@ public class SymbolTable
   /** The "scopes" stack is used during parsing and resolving. On the top is
    ** always the scope that is beeing processed. The "baseScope" is on the
    ** bottom. */
-  private Stack scopes;
+  private ArrayDeque<ScopeDef> scopes;
 
   /** This variable is changed in pushScope and popScope and used by the
    ** all lookup algorithms. It is set to true, when the method that was
@@ -40,18 +40,18 @@ public class SymbolTable
   /** Since the "scopes" stack is used for qualified lookup as well, this
    ** stack is maintained by the traversion routines and used by the 
    ** visibility check routine (accessible) */
-  private Stack callContext;
+  private ArrayDeque<Definition> callContext;
 
-  /** This Stack is used by methodLookup and variableLookup to hold the
+  /** This ArrayDeque is used by methodLookup and variableLookup to hold the
    ** classes that are looked at when searching the inheritance hierarchy. */
-  private Stack lookupScope;
+  private ArrayDeque<ScopeDef> lookupScope;
 
   /** This hashtable contains classes that have been explicitly imported. */
-  private Hashtable importedClasses_tmp;  // only for temporary use!
+  private HashMap<String, Object> importedClasses_tmp;  // only for temporary use!
 
   /** This hashtable contains packages that have been imported using the
    ** "imports package.*;"  statement */
-  private Hashtable importedPackages_tmp; // only for temporary use!
+  private HashMap<String, PackageDef> importedPackages_tmp; // only for temporary use!
 
   /** The class/interface that is currently beeing parsed. */
   private HasImports currentUnit;
@@ -60,7 +60,7 @@ public class SymbolTable
   /** All classes that are already known to the symboltable are stored in
    ** this variable. These are the parsed classes/interfaces as well as the
    ** ones created by reflection. */
-  private Hashtable loadedClasses;
+  private HashMap<String, HasImports> loadedClasses;
 
   /** The scope that is the root of the scope hierarchy */
   private ScopeDef baseScope;
@@ -78,7 +78,7 @@ public class SymbolTable
   boolean saveSummary = false;
   
   /** The keys of this hashtable are the components of the "ArrayDef"s */
-  private Hashtable arrays = new Hashtable();
+  private HashMap<HasImports, ArrayDef> arrays = new HashMap<>();
 
   /** The treewalker */
   private ExpressionTreeParser walker;
@@ -87,13 +87,13 @@ public class SymbolTable
     setVersionSet(versionSet);
     setFile(file);
 
-    importedPackages_tmp = new Hashtable();
-    importedClasses_tmp = new Hashtable();
-    loadedClasses = new Hashtable();
-    scopes = new Stack();
+    importedPackages_tmp = new HashMap<>();
+    importedClasses_tmp = new HashMap<>();
+    loadedClasses = new HashMap<>();
+    scopes = new ArrayDeque<>();
     pkg = null;
-    lookupScope = new Stack();
-    callContext = new Stack();
+    lookupScope = new ArrayDeque<>();
+    callContext = new ArrayDeque<>();
     static_context = false;
     currentUnit = null;
 
@@ -133,7 +133,7 @@ public class SymbolTable
     /** The function returns an ArrayDef with a component of the type "type".
      */
   public ArrayDef getArrayOf(HasImports type) {
-    ArrayDef array = (ArrayDef)arrays.get(type);
+    ArrayDef array = arrays.get(type);
     if (array == null) {
       array = new ArrayDef(type, this);
       arrays.put(type, array);
@@ -346,19 +346,19 @@ public class SymbolTable
     if (scope instanceof MethodDef &&
         ((MethodDef)scope).getModifiers().isStatic())
       static_context = true;
-    scopes.push(scope);
+    scopes.push((ScopeDef)scope);
     return scope;
   }
     
   public void popScope() {
-    ScopeDef scope = (ScopeDef)scopes.pop();
+    ScopeDef scope = scopes.pop();
     if (scope instanceof MethodDef &&
         ((MethodDef)scope).getModifiers().isStatic())
       static_context = false;
   }
 
   public ScopeDef currentScope() {
-    return (scopes.empty() ? null : (ScopeDef)scopes.peek());
+    return (scopes.isEmpty() ? null : scopes.peek());
   }
 
   ///////////////////////////////////////////////////////////////////////////
@@ -429,17 +429,15 @@ public class SymbolTable
   }
 
   private String[] getVisibleClasses() {
-    Vector classes = new Vector();
-    for (Enumeration e=getDefinitions().elements(); e.hasMoreElements(); ){
-      Definition def = (Definition)e.nextElement();
+    ArrayList<String> classes = new ArrayList<>();
+    for (de.allerton.analysis.parser.Definition d : getDefinitions().values()) {
+      Definition def = (Definition)d;
       if (def instanceof HasImports && def.getSignature() != null) {
-        classes.addElement(def.getQualifiedName());
+        classes.add(def.getQualifiedName());
         //System.err.println("visible: "+def.getQualifiedName());
       }
     }
-    String[] result = new String[classes.size()];
-    classes.copyInto(result);
-    return result;
+    return classes.toArray(new String[classes.size()]);
   }
     
   private Definition load(File file) {
@@ -487,17 +485,16 @@ public class SymbolTable
     if (def == null) return;
     def.resolveTypes(this);
     if (def instanceof MultiDef) {
-      Vector defs = ((MultiDef)def).getDefs();
+      ArrayList<Definition> defs = ((MultiDef)def).getDefs();
       int length = defs.size();
       for (int i = 0; i < length; i++)
-        resolveTypes((Definition)defs.elementAt(i));
+        resolveTypes(defs.get(i));
     } else {
       if (def instanceof ScopeDef) {
         pushScope(def);
         callContext.push(def);
-        for (Enumeration e=((ScopeDef)def).getChildren().elements();
-             e.hasMoreElements();)
-          resolveTypes((Definition)e.nextElement());
+        for (Definition child : ((ScopeDef)def).getChildren().values())
+          resolveTypes(child);
         callContext.pop();
         popScope();
       }
@@ -517,10 +514,10 @@ public class SymbolTable
   // tree walker:
   void resolveReferences(Definition def) {
     if (def instanceof MultiDef) {
-      Vector defs = ((MultiDef)def).getDefs();
+      ArrayList<Definition> defs = ((MultiDef)def).getDefs();
       int length = defs.size();
       for (int i = 0; i < length; i++)
-        resolveReferences((Definition)defs.elementAt(i));
+        resolveReferences(defs.get(i));
     } else {
       if (def instanceof ScopeDef) {
         //HasImports oldUnit = currentUnit;
@@ -530,9 +527,8 @@ public class SymbolTable
         }
         pushScope(def);
         callContext.push(def);
-        for (Enumeration e=((ScopeDef)def).getChildren().elements();
-             e.hasMoreElements();)
-          resolveReferences((Definition)e.nextElement());
+        for (Definition child : ((ScopeDef)def).getChildren().values())
+          resolveReferences(child);
         ((ScopeDef)def).resolveReferences(this); //only for scopes
         popScope();
         callContext.pop();
@@ -545,12 +541,12 @@ public class SymbolTable
   // loading classes ////////////////////////////////////////////////////////
   ///////////////////////////////////////////////////////////////////////////
 
-  private Hashtable classToSummary = null;
+  private HashMap<String, File> classToSummary = null;
 
   private void findClassesInSummaries(VersionSet v) {
-    classToSummary = new Hashtable();
-    for (Enumeration e=v.elements(); e.hasMoreElements();) {
-      File file = ((VersionEntry)e.nextElement()).getSummary();
+    classToSummary = new HashMap<>();
+    for (VersionEntry entry : v) {
+      File file = entry.getSummary();
       String[] classes = loadHeader(file);
       if (classes != null)
         for (int i=0; i<classes.length; i++) {
@@ -563,7 +559,7 @@ public class SymbolTable
   HasImports loadClass(String name) {
     //System.err.println("  $$$ load class: "+name);
     //(new Exception()).printStackTrace(System.err);
-    HasImports cl = (HasImports)loadedClasses.get(name);
+    HasImports cl = loadedClasses.get(name);
     if (cl != null) return cl;
 
     if (classToSummary != null) {
@@ -582,15 +578,15 @@ public class SymbolTable
     return cl;
   }
 
-  /** Try to find the class in the "classToSummary" Hashtable. */
+  /** Try to find the class in the "classToSummary" HashMap. */
   private HasImports loadSummary(String name) {
-    File summary = (File)classToSummary.get(name);
+    File summary = classToSummary.get(name);
     if (summary == null || !summary.exists()) return null;
     // ok, we found an existing summary file - lets load it!
     findName(load(summary));
-    HasImports cl = (HasImports)loadedClasses.get(name);
+    HasImports cl = loadedClasses.get(name);
     // System.err.println(name+" - "+cl);
-    return (HasImports)cl;
+    return cl;
   }
 
   // tree walker:
@@ -602,21 +598,20 @@ public class SymbolTable
       //System.err.println(" - "+def);
       HasImports save = currentUnit;
       currentUnit = (HasImports)def;
-      loadedClasses.put(def.getQualifiedName(), def);
+      loadedClasses.put(def.getQualifiedName(), (HasImports)def);
       resolveTypes(def);
       currentUnit = save;
     }
 
     if (def instanceof MultiDef) {
-      Vector defs = ((MultiDef)def).getDefs();
+      ArrayList<Definition> defs = ((MultiDef)def).getDefs();
       int length = defs.size();
       for (int i = 0; i < length; i++)
-        findName((Definition)defs.elementAt(i));
+        findName(defs.get(i));
     } else {
       if (def instanceof ScopeDef)
-        for (Enumeration e=((ScopeDef)def).getChildren().elements();
-             e.hasMoreElements();)
-          findName((Definition)e.nextElement());
+        for (Definition child : ((ScopeDef)def).getChildren().values())
+          findName(child);
     }
   }
 
@@ -651,10 +646,10 @@ public class SymbolTable
         (Definition)scope.getChildren().get(ref.getAtom().getText());
       if (def != null)
         if (def instanceof MultiDef) {
-          Vector defs = ((MultiDef)def).getDefs();
+          ArrayList<Definition> defs = ((MultiDef)def).getDefs();
           int length = defs.size();
           for (int i = 0; i < length; i++) {
-            Object o = defs.elementAt(i);
+            Object o = defs.get(i);
             if (def instanceof LabelDef) return def;
           }
         } else if (def instanceof LabelDef) return def;
@@ -732,11 +727,11 @@ public class SymbolTable
           def = (Definition)((HasImports)def).getChildren().
             get(next.getName());
           if (def instanceof MultiDef) {
-            Vector defs = ((MultiDef)def).getDefs();
+            ArrayList<Definition> defs = ((MultiDef)def).getDefs();
             def = null;
             for (int i=0, l=defs.size(); i<l; i++)
-              if (defs.elementAt(i) instanceof HasImports)
-                def = (HasImports)defs.elementAt(i);
+              if (defs.get(i) instanceof HasImports)
+                def = (HasImports)defs.get(i);
           } else if (!(def instanceof HasImports)) def = null;
           next = next.getNextScope();
         }
@@ -798,9 +793,7 @@ public class SymbolTable
     //              PackageDef pkg = (PackageDef)e.nextElement();
     //              System.err.println("      "+pkg.getQualifiedName());
     //          }
-    for (Enumeration e=currentUnit.importedPackages.elements();
-         e.hasMoreElements();) {
-      PackageDef pkg = (PackageDef)e.nextElement();
+    for (PackageDef pkg : currentUnit.importedPackages.values()) {
       //            System.err.println("  $$$ on demand: "+pkg.getQualifiedName()+
       //                               " - "+ref.getText());
       /*HasImports*/ cl = loadClass(pkg.getQualifiedName()+"."+
@@ -849,11 +842,11 @@ public class SymbolTable
       } else {
         def = (Definition)cl.getChildren().get(ref.getName());
         if (def instanceof MultiDef) {
-          Vector defs = ((MultiDef)def).getDefs();
+          ArrayList<Definition> defs = ((MultiDef)def).getDefs();
           def = null;
           for (int i=0, l=defs.size(); i<l; i++)
-            if (defs.elementAt(i) instanceof HasImports)
-              def = (HasImports)defs.elementAt(i);
+            if (defs.get(i) instanceof HasImports)
+              def = (HasImports)defs.get(i);
         }
         if (def != null && def instanceof HasImports) {
           Reference next = ref.getNextScope();
@@ -861,11 +854,11 @@ public class SymbolTable
             def = (Definition)((HasImports)def).getChildren().
               get(next.getName());
             if (def instanceof MultiDef) {
-              Vector defs = ((MultiDef)def).getDefs();
+              ArrayList<Definition> defs = ((MultiDef)def).getDefs();
               def = null;
               for (int i=0, l=defs.size(); i<l; i++)
-                if (defs.elementAt(i) instanceof HasImports)
-                  def = (HasImports)defs.elementAt(i);
+                if (defs.get(i) instanceof HasImports)
+                  def = (HasImports)defs.get(i);
             } else if (!(def instanceof HasImports)) def = null;
             next = next.getNextScope();
           }
@@ -916,13 +909,13 @@ public class SymbolTable
       // return;
       saveExternalDefinition(def);
     }
-    Stack stack = new Stack();
+    ArrayDeque<Reference> stack = new ArrayDeque<>();
     while (ref != null) {
       stack.push(ref);
       ref = ref.getNextScope();
     }
-    while (!stack.empty()) {
-      ref = (Reference)stack.pop();
+    while (!stack.isEmpty()) {
+      ref = stack.pop();
       if (ref.getName().equals(def.getName()))
         def.addReference(ref);
       else
@@ -965,9 +958,9 @@ public class SymbolTable
     //System.err.println("[[[[[[[");
     //System.err.println(expr);
 
-    Vector children = null;
+    ArrayList<Object> children = null;
     TokenAST child = (TokenAST)expr.getFirstChild();
-    if (child != null) children = new Vector();
+    if (child != null) children = new ArrayList<>();
     // flatten tree: (and resolve parameters)
     for (; child != null; child = (TokenAST)child.getNextSibling()) {
       if (child.getType() != INODE_COMMENT) {
@@ -979,16 +972,16 @@ public class SymbolTable
                child2 = (TokenAST)child2.getNextSibling()) {
             //System.err.println("     "+((TokenAST)child2));
             if (child.getType() == INODE_NAME)
-              children.addElement(child2);
+              children.add(child2);
             else
-              children.addElement(expressionType(child2));
+              children.add(expressionType(child2));
           }
         } else if (child.getType() == INODE_EXPRESSION) {
           expressionType(child);
         } else if (isTypeDecoration(child)) {
           // the type arguments of a call, resolved on their own
         } else
-          children.addElement(child);
+          children.add(child);
       }
     }
     //System.err.println("]]]]]]]");
@@ -1000,9 +993,9 @@ public class SymbolTable
     boolean static_context = this.static_context;
     for (int i=0; i < length; i++) {
       HasImports[] parameter = null;
-      child = (TokenAST)children.elementAt(i);
+      child = (TokenAST)children.get(i);
       lookahead = (TokenAST)( i+1 < length ?
-                              children.elementAt(i+1) : null);
+                              children.get(i+1) : null);
       if (lookahead != null) {
         //System.err.println("  LOOKAHEAD: "+lookahead);
         switch (lookahead.getType()) {
@@ -1011,19 +1004,19 @@ public class SymbolTable
           int anz = 0;
           i++;  // start at the lookahead position
           for (int j = i;
-               !(children.elementAt(j) instanceof TokenAST) ||
-                 (((TokenAST)children.elementAt(j)).getType() !=
+               !(children.get(j) instanceof TokenAST) ||
+                 (((TokenAST)children.get(j)).getType() !=
                   RPAREN); j++)
-            if (children.elementAt(j) instanceof Definition)
+            if (children.get(j) instanceof Definition)
               anz++;
           parameter = new HasImports[anz];
           for (anz = 0;
-               !(children.elementAt(i) instanceof TokenAST) ||
-                 (((TokenAST)children.elementAt(i)).getType() !=
+               !(children.get(i) instanceof TokenAST) ||
+                 (((TokenAST)children.get(i)).getType() !=
                   RPAREN); i++)
-            if (children.elementAt(i) instanceof Definition)
+            if (children.get(i) instanceof Definition)
               parameter[anz++] = 
-                (HasImports)children.elementAt(i);
+                (HasImports)children.get(i);
           break;
         default:
         }
@@ -1064,7 +1057,7 @@ public class SymbolTable
         if (parameter != null) {
           resolved = findNextClass();
           if (resolved.getAtom() != null) {
-            lookupScope.push(resolved);
+            lookupScope.push((ScopeDef)resolved);
             resolved = methodLookup((TokenAST)resolved.getAtom(),
                                     parameter, null, false);
             lookupScope.pop();
@@ -1079,7 +1072,7 @@ public class SymbolTable
             ((ClassDef)findNextClass((Definition)callContext.
                                      peek())).getSuperClass();
           if (resolved != null && resolved.getAtom() != null) {
-            lookupScope.push(resolved);
+            lookupScope.push((ScopeDef)resolved);
             methodLookup((TokenAST)resolved.getAtom(), parameter,
                          null, false);
             lookupScope.pop();
@@ -1093,8 +1086,8 @@ public class SymbolTable
         resolved = loadClass("java.lang.Class");
         break;
       case LBRACK:
-        while (!(children.elementAt(i) instanceof TokenAST) ||
-               (((TokenAST)children.elementAt(i)).getType() !=
+        while (!(children.get(i) instanceof TokenAST) ||
+               (((TokenAST)children.get(i)).getType() !=
                 RBRACK)) {
           i++;
         }
@@ -1124,7 +1117,7 @@ public class SymbolTable
         resolved = resolveType(ref);
         if (resolved == null) {  // ok, this is full qualified
           for (int j=i; j < length; j++) { // find a minimum match
-            child = (TokenAST)children.elementAt(j);
+            child = (TokenAST)children.get(j);
             if (child.getType() != IDENT && child.getType() != DOT)
               break;
             if (child.getType() != IDENT) continue;
@@ -1189,13 +1182,13 @@ public class SymbolTable
     }
   }
 
-  // this returns a Vector contains all children of a node excluding comments
-  private Vector expr2vector(TokenAST expr) {
-    Vector children = new Vector();
+  // the children of a node, without its comments
+  private ArrayList<TokenAST> expr2vector(TokenAST expr) {
+    ArrayList<TokenAST> children = new ArrayList<>();
     TokenAST child = (TokenAST)expr.getFirstChild();
     for (; child != null; child = (TokenAST)child.getNextSibling())
       if (child.getType() != INODE_COMMENT)
-        children.addElement(child);
+        children.add(child);
     return children;
   }
 
@@ -1203,7 +1196,7 @@ public class SymbolTable
     if (expr.getType() != INODE_NEW_EXPR)
       throw new RuntimeException("Wrong type in newLookup(TokenAST)!");
         
-    Vector children = expr2vector(expr);
+    ArrayList<TokenAST> children = expr2vector(expr);
 
     // We are looking at this:
     //      "new" ident "(" [parameterList] ")"
@@ -1211,9 +1204,9 @@ public class SymbolTable
     // where type arguments and annotations may come before ident.
     int at = 1;
     while (at < children.size() - 1 &&
-           isTypeDecoration((TokenAST)children.elementAt(at)))
+           isTypeDecoration((TokenAST)children.get(at)))
       at++;
-    TokenAST ident = (TokenAST)children.elementAt(at);
+    TokenAST ident = (TokenAST)children.get(at);
     if (ident == null) return null;
     int type = ident.getType();
     HasImports def;
@@ -1254,7 +1247,7 @@ public class SymbolTable
       int dimensions = 0;
       int length = children.size();
       for (int i =0; i < length; i++) {
-        Object o = children.elementAt(i);
+        Object o = children.get(i);
         if (o instanceof TokenAST) {
           if (((TokenAST)o).getType() == LBRACK) dimensions++;
           if (((TokenAST)o).getType() == INODE_EXPRESSION)
@@ -1265,23 +1258,22 @@ public class SymbolTable
     } else {
       HasImports[] parameter = null;
       if (params.getType() != RPAREN) {
-        Vector vParams = expr2vector(params);
+        ArrayList<TokenAST> vParams = expr2vector(params);
         int anz = 0;
         for (int i = 0; i < vParams.size(); i++) {
           //System.err.println(" ### "+traverse(help)+"  "+anz+
           //"  "+help.getType());
-          if (((TokenAST)vParams.elementAt(i)).getType() ==
+          if (((TokenAST)vParams.get(i)).getType() ==
               INODE_EXPRESSION)
             anz++;
         }
         parameter = new HasImports[anz];
         anz = 0;
         for (int i = 0; i < vParams.size(); i++)
-          if (((TokenAST)vParams.elementAt(i)).getType() ==
+          if (((TokenAST)vParams.get(i)).getType() ==
               INODE_EXPRESSION)
             parameter[anz++] =
-              (HasImports)expressionType(((TokenAST)vParams.
-                                          elementAt(i)));
+              (HasImports)expressionType(vParams.get(i));
       }
       // we do not need to lookup the Constructor of a DummyClass
       // do we need to lookup the constructor anyway??  YES!
@@ -1305,19 +1297,19 @@ public class SymbolTable
   private Definition variableLookup(Token tok, boolean static_context) {
     // try to find a simple definition
     // traverse scopes...
-    ScopeDef scope = (lookupScope.empty() ? currentScope() :
-                      (ScopeDef)lookupScope.peek() );
+    ScopeDef scope = (lookupScope.isEmpty() ? currentScope() :
+                      lookupScope.peek() );
     for (; scope != null; scope = scope.getParentScope()) {
       Definition def =
         (Definition)scope.getChildren().get(tok.getText());
-      Enumeration multi = null;
+      Iterator<Definition> multi = null;
       if (def != null && def instanceof MultiDef) {
-        multi = ((MultiDef)def).getDefs().elements();
-        def = (Definition)multi.nextElement();
+        multi = ((MultiDef)def).getDefs().iterator();
+        def = multi.next();
       }
       for (; def != null;
-           def = (multi==null || !multi.hasMoreElements() ?
-                  null : (Definition)multi.nextElement())) {
+           def = (multi==null || !multi.hasNext() ?
+                  null : multi.next())) {
         // we are not looking for methods or classes:
         if (!(def instanceof VariableDef)) continue;
 
@@ -1343,7 +1335,7 @@ public class SymbolTable
         if (scope instanceof ClassDef) {
           HasImports sClass =
             (HasImports)((ClassDef)scope).getSuperClass();
-          if (sClass != null && lookupScope.search(sClass) == -1) {
+          if (sClass != null && !lookupScope.contains(sClass)) {
             lookupScope.push(sClass);
             def = variableLookup(tok,static_context);
             lookupScope.pop();
@@ -1353,8 +1345,9 @@ public class SymbolTable
         Object[] sInter =
           ((HasImports)scope).getSuperInterfaces();
         for (int i=0; sInter!=null && i<sInter.length; i++) {
-          if (lookupScope.search(sInter[i]) == -1) {
-            lookupScope.push(sInter[i]);
+          // an interface that was not resolved is null: nothing to look in
+          if (sInter[i] != null && !lookupScope.contains(sInter[i])) {
+            lookupScope.push((ScopeDef)sInter[i]);
             def = variableLookup(tok,static_context);
             lookupScope.pop();
             if (def != null) return def;
@@ -1362,7 +1355,7 @@ public class SymbolTable
         }
       }
       if (scope instanceof PackageDef || // exit when on pkg-level
-          !lookupScope.empty()) break; 
+          !lookupScope.isEmpty()) break; 
     }
         
     return null;
@@ -1376,19 +1369,19 @@ public class SymbolTable
       //System.err.println("  this in MethodLookup!!!");
       return null;
     }
-    ScopeDef scope = (lookupScope.empty() ? currentScope() :
-                      (ScopeDef)lookupScope.peek() );
+    ScopeDef scope = (lookupScope.isEmpty() ? currentScope() :
+                      lookupScope.peek() );
     for (; scope != null; scope = scope.getParentScope()) {
       Definition def =
         (Definition)scope.getChildren().get(tok.getText());
-      Enumeration multi = null;
+      Iterator<Definition> multi = null;
       if (def != null && def instanceof MultiDef) {
-        multi = ((MultiDef)def).getDefs().elements();
-        def = (Definition)multi.nextElement();
+        multi = ((MultiDef)def).getDefs().iterator();
+        def = multi.next();
       }
       for (; def != null;
-           def = (multi==null || !multi.hasMoreElements() ?
-                  null : (Definition)multi.nextElement())) {
+           def = (multi==null || !multi.hasNext() ?
+                  null : multi.next())) {
         // we are looking for methods:
         if (def instanceof MethodDef) {
           Modifiers mods = ((MethodDef)def).getModifiers();
@@ -1403,7 +1396,7 @@ public class SymbolTable
         if (scope instanceof ClassDef) {
           HasImports sClass =
             (HasImports)((ClassDef)scope).getSuperClass();
-          if (sClass != null && lookupScope.search(sClass) == -1) {
+          if (sClass != null && !lookupScope.contains(sClass)) {
             lookupScope.push(sClass);
             bestSoFar = methodLookup(tok, params, bestSoFar,
                                      static_context);
@@ -1413,8 +1406,9 @@ public class SymbolTable
         Object[] sInter =
           ((HasImports)scope).getSuperInterfaces();
         for (int i=0; sInter!=null && i<sInter.length; i++) {
-          if (lookupScope.search(sInter[i]) == -1) {
-            lookupScope.push(sInter[i]);
+          // an interface that was not resolved is null: nothing to look in
+          if (sInter[i] != null && !lookupScope.contains(sInter[i])) {
+            lookupScope.push((ScopeDef)sInter[i]);
             bestSoFar = methodLookup(tok, params, bestSoFar,
                                      static_context);
             lookupScope.pop();
@@ -1422,7 +1416,7 @@ public class SymbolTable
         }
       }
       if (scope instanceof PackageDef || // exit when on pkg-level
-          !lookupScope.empty()) break; 
+          !lookupScope.isEmpty()) break; 
     }
         
     return bestSoFar;
@@ -1718,15 +1712,15 @@ public class SymbolTable
     }
 
     //System.err.println("   ~~~ "+traverse(expr));
-    Vector childrenTypes = null;
+    ArrayList<Object> childrenTypes = null;
     TokenAST child = (TokenAST)expr.getFirstChild();
     if (type == INODE_POSTFIX_EXPR || type == INODE_TYPE ||
         type == INODE_PRIMARY_EXPR || type == INODE_NEW_EXPR) child = null;
-    if (child != null) childrenTypes = new Vector();
+    if (child != null) childrenTypes = new ArrayList<>();
     for (; child != null; child = (TokenAST)child.getNextSibling()) {
       if (child.getType() != INODE_COMMENT) {
         Definition def = expressionType(child);
-        childrenTypes.addElement(def==null ? (Object)child :
+        childrenTypes.add(def==null ? (Object)child :
                                  (Object)def);
       }
     }
@@ -1739,10 +1733,10 @@ public class SymbolTable
         // first check Expression2 against anyObjectType (==null).
         // -> return (Expr2==anyObjectType ? Expr3 : Expr2);
         Object o;
-        if (((o = childrenTypes.elementAt(2)) != null) &&
+        if (((o = childrenTypes.get(2)) != null) &&
             (o instanceof HasImports) && (o != anyObjectType))
           return (HasImports)o;
-        if (((o = childrenTypes.elementAt(4)) != null) &&
+        if (((o = childrenTypes.get(4)) != null) &&
             (o instanceof HasImports) && (o != anyObjectType))
           return (HasImports)o;
         return null;
@@ -1752,12 +1746,12 @@ public class SymbolTable
 
       case INODE_CAST_EXPR:
         // "(" type ")" theRest
-        //System.err.println(">>> "+childrenTypes.elementAt(1));
+        //System.err.println(">>> "+childrenTypes.get(1));
         TokenAST tmp;
-        if (childrenTypes.elementAt(1) instanceof HasImports) {
-          return (HasImports)childrenTypes.elementAt(1);
+        if (childrenTypes.get(1) instanceof HasImports) {
+          return (HasImports)childrenTypes.get(1);
         } else {
-          if ((tmp=(TokenAST)childrenTypes.elementAt(1)).getType()
+          if ((tmp=(TokenAST)childrenTypes.get(1)).getType()
               == INODE_NAME) {
             Reference ref = (Reference)lookupRef((Atom)tmp.getFirstChild());
             return resolveType(ref);
@@ -1772,22 +1766,21 @@ public class SymbolTable
       case INODE_EXCL_OR_EXPR:
       case INODE_AND_EXPR:
         // op1 op op2
-        //System.err.println("BINOP: "+childrenTypes.elementAt(0)+
-        //         " %%% "+childrenTypes.elementAt(2));
-        if (childrenTypes.elementAt(0) instanceof HasImports &&
-            childrenTypes.elementAt(2) instanceof HasImports) {
+        //System.err.println("BINOP: "+childrenTypes.get(0)+
+        //         " %%% "+childrenTypes.get(2));
+        if (childrenTypes.get(0) instanceof HasImports &&
+            childrenTypes.get(2) instanceof HasImports) {
           lookupScope.push(baseScope);
           HasImports[] params = new HasImports[2];
-          params[0] = (HasImports)childrenTypes.elementAt(0);
-          params[1] = (HasImports)childrenTypes.elementAt(2);
+          params[0] = (HasImports)childrenTypes.get(0);
+          params[1] = (HasImports)childrenTypes.get(2);
           MethodDef def =
-            methodLookup((Token)childrenTypes.elementAt(1),
+            methodLookup((Token)childrenTypes.get(1),
                          params, null, false);
           lookupScope.pop();
           if (def==null) {
             System.err.println("Cannot find binary operation: "+
-                               ((TokenAST)childrenTypes.
-                                elementAt(1)));
+                               ((TokenAST)childrenTypes.get(1)));
             return null;
           }
           return (HasImports)def.getType();
@@ -1804,8 +1797,8 @@ public class SymbolTable
         //System.err.println("Assignment: "+traverse(expr));
       case INODE_EXPRESSION:
       case INODE_CONSTANT:
-        if (childrenTypes.firstElement() instanceof HasImports)
-          return (HasImports)childrenTypes.firstElement();
+        if (childrenTypes.get(0) instanceof HasImports)
+          return (HasImports)childrenTypes.get(0);
         //System.err.println("AUA");
         return null;
 
@@ -1819,8 +1812,8 @@ public class SymbolTable
         return pBoolean;
 
       case INODE_UNARY_EXPR:
-        if (childrenTypes.elementAt(1) instanceof HasImports)
-          return (HasImports)childrenTypes.elementAt(1);
+        if (childrenTypes.get(1) instanceof HasImports)
+          return (HasImports)childrenTypes.get(1);
         else
           return null;
 
@@ -1870,28 +1863,23 @@ public class SymbolTable
   // for testing...
   void printFullScope(Definition def, boolean printRefs, String space) {
     if (def instanceof MultiDef) {
-      for (Enumeration e=((MultiDef)def).getDefs().elements();
-           e.hasMoreElements();)
-        printFullScope((Definition)e.nextElement(), printRefs,
-                       space+"   ");
+      for (Definition one : ((MultiDef)def).getDefs())
+        printFullScope(one, printRefs, space+"   ");
     } else {
       System.err.println(space+def.toString()/*getQualifiedName()*/);
       if (def instanceof ScopeDef) {
         if (printRefs)
           System.err.print(space+
                            ((ScopeDef)def).getUnresolvedText());
-        for (Enumeration e=((ScopeDef)def).getChildren().elements();
-             e.hasMoreElements();)
-          printFullScope((Definition)e.nextElement(),printRefs,
-                         space+"   ");
+        for (Definition child : ((ScopeDef)def).getChildren().values())
+          printFullScope(child, printRefs, space+"   ");
       }
     }
   }
 
   void reportReferences() {
-    Enumeration refs = this.references();
-    while (refs.hasMoreElements()) {
-      Reference ref = (Reference)refs.nextElement();
+    for (de.allerton.analysis.parser.Reference r : this.references()) {
+      Reference ref = (Reference)r;
       Definition def = (Definition)ref.getDefinition();
       if (def != null && 
           !(def instanceof DummyVariable ||

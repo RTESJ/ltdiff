@@ -7,8 +7,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:25 2009 $
  * $State: Released $
  */
-import java.util.Vector;
-import java.util.Enumeration;
 import java.lang.reflect.*;
 
 /** This class represents a method that was created via reflection */
@@ -25,7 +23,7 @@ class DummyMethod extends MethodDef implements Constants {
     super(method.getName(), parent, null, symtab, new Modifiers(method));
     this.method = method;
     //System.err.println("  CONST: "+this);
-    Class type = method.getReturnType();
+    Class<?> type = method.getReturnType();
     int dimension = 0;
     while (type.isArray()) {
       type = type.getComponentType();
@@ -71,7 +69,7 @@ class DummyMethod extends MethodDef implements Constants {
    ** is called first. */
   public Object[] getParameters(SymbolTable symtab) {
     if (parametersLoaded) return super.getParameters(symtab);
-    Class[] types = method.getParameterTypes();
+    Class<?>[] types = method.getParameterTypes();
     HasImports[] parameters = new HasImports[types.length];
     for (int i=types.length-1; i>=0; i--) {
       int dimension = 0;

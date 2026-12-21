@@ -25,7 +25,7 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Point;
 import java.util.NoSuchElementException;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import javax.swing.JTextArea;
 import javax.swing.text.BadLocationException;
@@ -33,14 +33,14 @@ import javax.swing.text.BadLocationException;
 public class LineRangeBar extends DifferencePanel
 {
   private Ranges _ranges;
-  private Vector _lines;
+  private ArrayList<Line> _lines;
   private int _scroll_base = 0;
 
   LineRangeBar()
   {
     super();
     _ranges = new Ranges(0, Color.blue);
-    _lines = new Vector();
+    _lines = new ArrayList<>();
   }
 
   public int getLineCount() { return _lines.size(); }
@@ -111,16 +111,16 @@ public class LineRangeBar extends DifferencePanel
   public synchronized void initialize(JTextArea text, Color default_color)
   {
     int count = text.getLineCount();
-    _lines.setSize(count);
-    _ranges.setSize(0);
+    _lines.clear();
+    _ranges.clear();
     addRange(0, text.getText().length(), -1, default_color);
     for (int index = 0; index < count; index++)
       try
         {
-          _lines.set(index, new Line(text.getLineStartOffset(index),
-                                     text.getLineEndOffset(index)));
+          _lines.add(new Line(text.getLineStartOffset(index),
+                              text.getLineEndOffset(index)));
         }
-      catch (BadLocationException bad) { _lines.set(index, new Line(-1, 0)); }
+      catch (BadLocationException bad) { _lines.add(new Line(-1, 0)); }
     repaint();
   }
 
@@ -128,7 +128,7 @@ public class LineRangeBar extends DifferencePanel
   {
     int length =
       (_ranges.size() == 0) ? 0 : _ranges.getPointAt(_ranges.size() - 1);
-    _ranges.setSize(0);
+    _ranges.clear();
     addRange(0, length, -1, getBackground().brighter());
     for (int i = model.getSequenceEnd(0), start = 0, size = model.getSizeOf();
          i < size;

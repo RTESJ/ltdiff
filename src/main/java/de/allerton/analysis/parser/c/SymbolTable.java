@@ -39,8 +39,8 @@ public class SymbolTable
   private SymbolTable _parent = null;
 
   protected boolean _read_only = false;
-  protected Vector _symbols = new Vector();
-  protected Hashtable _identifiers = new Hashtable();
+  protected ArrayList<Descriptor> _symbols = new ArrayList<>();
+  protected HashMap<String, Integer> _identifiers = new HashMap<>();
 
   public SymbolTable() {}
 
@@ -57,7 +57,7 @@ public class SymbolTable
     if (id > (_base + _symbols.size()))
       throw new ArrayIndexOutOfBoundsException("Bad Symbol ID");
     else if (id > _base)
-      return ((Descriptor)_symbols.elementAt(id - _base))._name;
+      return _symbols.get(id - _base)._name;
     else if (_parent == null)
       throw new ArrayIndexOutOfBoundsException("Bad Symbol ID");
     else
@@ -66,7 +66,7 @@ public class SymbolTable
   
   public synchronized int getSymbolIdentifier(String name)
   {
-    Integer value = (Integer)_identifiers.get(name);
+    Integer value = _identifiers.get(name);
 
     if (value != null) return value.intValue();
     else if (_parent != null) return _parent.getSymbolIdentifier(name);
@@ -90,7 +90,7 @@ public class SymbolTable
     else
       {
         id = _base + _symbols.size();
-        _symbols.addElement(new Descriptor(name, visibility, alias));
+        _symbols.add(new Descriptor(name, visibility, alias));
         _identifiers.put(name, Integer.valueOf(id));
         return id;
       }
@@ -100,7 +100,7 @@ public class SymbolTable
   {
     String result = "[Symbol Table";
     for (int i = 0; i < _symbols.size(); i++)
-      result += "\n\t" + i + "\t" + _symbols.elementAt(i);
+      result += "\n\t" + i + "\t" + _symbols.get(i);
     return result + "]";
   }
 

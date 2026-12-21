@@ -92,18 +92,18 @@ public class DateField extends JPanel implements java.io.Serializable
     return list;
   }
 
-  private JComboBox _day;
+  private JComboBox<String> _day;
   private JLabel _day_label;
   private JLabel _separator_1;
-  private JComboBox _month;
+  private JComboBox<String> _month;
   private JLabel _month_label;
   private JLabel _separator_2;
   private JTextField _year;
   private JLabel _year_label;
   private JLabel _time_label;
-  private JComboBox _hours;
-  private JComboBox _minutes;
-  private JComboBox _seconds;
+  private JComboBox<String> _hours;
+  private JComboBox<String> _minutes;
+  private JComboBox<String> _seconds;
 
   /**
    * Common instance initialization method is called from constructors and
@@ -115,7 +115,7 @@ public class DateField extends JPanel implements java.io.Serializable
     DateFormatSymbols date_symbols = new DateFormatSymbols();
 
     setLayout(new GridBagLayout());
-    add(_day = new JComboBox(_day_list));
+    add(_day = new JComboBox<>(_day_list));
     new Constrain(this, _day, 6, 1, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   1.0, 1.0, 2, 2, 2, 2);
@@ -124,7 +124,7 @@ public class DateField extends JPanel implements java.io.Serializable
     new Constrain(this, _day_label, 6, 0, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   1.0, 1.0, 2, 2, 2, 2);
-    add(_month = new JComboBox(date_symbols.getShortMonths()));
+    add(_month = new JComboBox<>(date_symbols.getShortMonths()));
     new Constrain(this, _month, 7, 1, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   1.0, 1.0, 2, 2, 2, 2);
@@ -148,7 +148,7 @@ public class DateField extends JPanel implements java.io.Serializable
     new Constrain(this, _time_label, 0, 0, 5, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   1.0, 1.0, 2, 2, 2, 2);
-    add(_hours = new JComboBox(_hour_list));
+    add(_hours = new JComboBox<>(_hour_list));
     new Constrain(this, _hours, 0, 1, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   1.0, 1.0, 2, 2, 2, 2);
@@ -157,7 +157,7 @@ public class DateField extends JPanel implements java.io.Serializable
     new Constrain(this, _separator_1, 1, 1, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   0, 0);
-    add(_minutes = new JComboBox(_minute_list));
+    add(_minutes = new JComboBox<>(_minute_list));
     new Constrain(this, _minutes, 2, 1, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   1.0, 1.0, 2, 2, 2, 2);
@@ -166,7 +166,7 @@ public class DateField extends JPanel implements java.io.Serializable
     new Constrain(this, _separator_2, 3, 1, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   0, 0);
-    add(_seconds = new JComboBox(_second_list));
+    add(_seconds = new JComboBox<>(_second_list));
     new Constrain(this, _seconds, 4, 1, 1, 1,
                   GridBagConstraints.NONE, GridBagConstraints.CENTER,
                   1.0, 1.0, 2, 2, 2, 2);

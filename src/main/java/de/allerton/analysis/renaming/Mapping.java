@@ -20,7 +20,6 @@
 package de.allerton.analysis.renaming; 
 
 import java.util.*;
-import java.util.Enumeration;
 
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.Symbol;
@@ -36,10 +35,10 @@ public class Mapping
   private String _language;
   private SymbolTable _base;
   private SymbolTable _variant;
-  private Hashtable _base_to_variant_map;
-  private Hashtable _variant_to_base_map;
-  private Hashtable _reference_map;
-  private HashSet _removed;
+  private HashMap<Definition, Definition> _base_to_variant_map;
+  private HashMap<Definition, Definition> _variant_to_base_map;
+  private HashMap<Reference, Reference> _reference_map;
+  private HashSet<Definition> _removed;
 
   public Mapping(SymbolTable base, SymbolTable variant)
   {
@@ -51,10 +50,10 @@ public class Mapping
     _base = base;
     _variant = variant;
     _language = language;
-    _base_to_variant_map = new Hashtable();
-    _variant_to_base_map = new Hashtable();
-    _reference_map = new Hashtable();
-    _removed = new HashSet();
+    _base_to_variant_map = new HashMap<>();
+    _variant_to_base_map = new HashMap<>();
+    _reference_map = new HashMap<>();
+    _removed = new HashSet<>();
   }
 
   public String getLanguage() { return _language; }
@@ -83,37 +82,37 @@ public class Mapping
 
   public final Reference variantToBase(Reference key)
   {
-    return (Reference)_reference_map.get(key);
+    return _reference_map.get(key);
   }
 
   public final Definition variantToBase(Definition key)
   {
-    return (Definition)_variant_to_base_map.get(key);
+    return _variant_to_base_map.get(key);
   }
 
   public final Definition baseToVariant(Definition key)
   {
-    return (Definition)_base_to_variant_map.get(key);
+    return _base_to_variant_map.get(key);
   }
 
-  private class AtomPositionComparator implements Comparator
+  private class AtomPositionComparator implements Comparator<Symbol>
   {
-    public int compare(Object object_1, Object object_2)
+    public int compare(Symbol symbol_1, Symbol symbol_2)
     {
-      int position_1 = ((Symbol)object_1).getAtom().getPosition();
-      int position_2 = ((Symbol)object_2).getAtom().getPosition();
+      int position_1 = symbol_1.getAtom().getPosition();
+      int position_2 = symbol_2.getAtom().getPosition();
       if (position_1 == position_2) return 0;
       else if (position_1 < position_2) return -1;
       else return 1;
     }
   }
 
-  public void insertRenamed(Difference difference, final Map map)
+  public void insertRenamed(Difference difference,
+                            final Map<Symbol, String> map)
   {
     Difference.Block block = (Difference.Block)difference.getFirst();
-    for (Iterator walker = map.keySet().iterator(); walker.hasNext();)
+    for (Symbol symbol : map.keySet())
       {
-        Symbol symbol = (Symbol)walker.next();
         try
           {
             Symbol base;
@@ -124,13 +123,13 @@ public class Mapping
               {
                 base = variantToBase((Definition)symbol);
                 block = block.insertRename(atom, base.getAtom(),
-                                           (String)map.get(symbol));
+                                           map.get(symbol));
               }
             else if (null == (base = variantToBase((Reference)symbol)))
-              block = block.insertRename(atom, null, (String)map.get(symbol));
+              block = block.insertRename(atom, null, map.get(symbol));
             else
               block = block.insertRename(atom, base.getAtom(),
-                                         (String)map.get(symbol));
+                                         map.get(symbol));
           }
         catch (NullPointerException error) {}
       }
@@ -138,12 +137,10 @@ public class Mapping
 
   public void insertRenamed(Difference difference)
   {
-    TreeMap map = new TreeMap(new AtomPositionComparator());
+    TreeMap<Symbol, String> map = new TreeMap<>(new AtomPositionComparator());
 
-    for (Enumeration walker = _variant_to_base_map.keys();
-         walker.hasMoreElements();)
+    for (Definition to : _variant_to_base_map.keySet())
       {
-        Definition to = (Definition)walker.nextElement();
         Definition from = variantToBase(to);
         if (!from.getName().equals(to.getName()))
           {
@@ -156,12 +153,10 @@ public class Mapping
 
   public void insertRenamed(Difference difference, Mapping mapping)
   {
-    TreeMap map = new TreeMap(new AtomPositionComparator());
+    TreeMap<Symbol, String> map = new TreeMap<>(new AtomPositionComparator());
 
-    for (Enumeration walker = _variant_to_base_map.keys();
-         walker.hasMoreElements();)
+    for (Definition to : _variant_to_base_map.keySet())
       {
-        Definition to = (Definition)walker.nextElement();
         Definition from = variantToBase(to);
         if (!from.getName().equals(to.getName()))
           {
@@ -177,33 +172,26 @@ public class Mapping
   }
 
   private static
-    void addReferences(TreeMap map, Definition definition, String name)
+    void addReferences(TreeMap<Symbol, String> map, Definition definition,
+                       String name)
   {
-    Vector references = definition.getReferences();
+    ArrayList<Reference> references = definition.getReferences();
     if (references != null)
-      for (int limit = references.size(), index = 0; index < limit; index++)
-        {
-          Reference reference = (Reference)references.elementAt(index);
-          map.put(reference, name);
-        }
+      for (Reference reference : references)
+        map.put(reference, name);
   }
 
   public String toString()
   {
     String result = "Renaming: (" + _language + ")";
-    for (Enumeration walker = _variant_to_base_map.keys();
-         walker.hasMoreElements();)
+    for (Definition to : _variant_to_base_map.keySet())
       {
-        Definition to = (Definition)walker.nextElement();
         Definition from = variantToBase(to);
         if (!from.getName().equals(to.getName()))
           result += "\n " + from + " => " + to;
       }
-    for (Iterator walker = _removed.iterator(); walker.hasNext();)
-      {
-        Definition gone = (Definition)walker.next();
-        result += "\n  Removed: " + gone;
-      }
+    for (Definition gone : _removed)
+      result += "\n  Removed: " + gone;
     return result + "\ndone";
   }
 }

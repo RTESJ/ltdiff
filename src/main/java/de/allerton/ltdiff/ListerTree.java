@@ -199,20 +199,21 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     /**
      * Returns the children of the reciever as an Enumeration.
      */
-    public Enumeration children()
+    public Enumeration<Node> children()
     {
       return new NodeEnumeration(this,
                                  (_lister != null) ? _lister.expand() : null);
     }
 
-    private class NodeEnumeration implements Enumeration
+    private class NodeEnumeration implements Enumeration<Node>
     {
       private TreeNode _parent;
-      private Enumeration _listerEnumeration;
+      private Enumeration<? extends Lister> _listerEnumeration;
 
       private NodeEnumeration() {}
 
-      NodeEnumeration(TreeNode parent, Enumeration listerEnumeration)
+      NodeEnumeration(TreeNode parent,
+                      Enumeration<? extends Lister> listerEnumeration)
       {
         _parent = parent;
         _listerEnumeration = listerEnumeration;
@@ -224,12 +225,12 @@ public class ListerTree extends JTree implements Serializable, ActionListener
           (_listerEnumeration != null) && _listerEnumeration.hasMoreElements();
       }
 
-      public Object nextElement()
+      public Node nextElement()
       {
         if (!hasMoreElements())
           throw new NoSuchElementException();
         else
-          return new Node(Node.this, (Lister)_listerEnumeration.nextElement());
+          return new Node(Node.this, _listerEnumeration.nextElement());
       }
     }
 

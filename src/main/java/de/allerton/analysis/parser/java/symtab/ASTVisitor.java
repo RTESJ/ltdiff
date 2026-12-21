@@ -24,12 +24,12 @@ public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
     
   public void visit(TokenAST startNode) {
     line = column = 0;
-    refs = new Vector();
+    refs = new ArrayList<>();
     visitNode(startNode);
   }
 
   private int line, column;
-  private Vector refs;
+  private ArrayList<Reference> refs;
 
   private void print(TokenAST token) {
     int targetLine = ((de.allerton.analysis.parser.Token)token).getLine();
@@ -42,7 +42,7 @@ public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
 
     Reference ref = (Reference)table.lookupRef((Atom)token);
     if (ref != null)
-      refs.addElement(ref);
+      refs.add(ref);
 
     for (; column<targetColumn; column++)
       out.print(" ");
@@ -52,8 +52,7 @@ public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
 
   private void annotateLastLine()
   {
-    for (Enumeration elements = refs.elements(); elements.hasMoreElements(); ) {
-      Reference ref = (Reference)elements.nextElement();
+    for (Reference ref : refs) {
       out.print("\t\t> "+ ref.getName() +
                         (ref.isPureReference() ? " (TRUE)" : " (FALSE)"));
       Definition def = (ref != null ? (Definition)ref.getDefinition():null);

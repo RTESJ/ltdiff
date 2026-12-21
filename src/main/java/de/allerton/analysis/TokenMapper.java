@@ -20,7 +20,7 @@
 
 package de.allerton.analysis;
 
-import java.util.Vector;
+import java.util.ArrayList;
 
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
@@ -48,7 +48,7 @@ public class TokenMapper
     _difference = difference;
     _up_index = new int[length];
     _mapping = new ChunkList.Chunk[length][];
-    Vector[] temp = new Vector[length];
+    ArrayList<ArrayList<ChunkList.Chunk>> temp = new ArrayList<>(length);
     fillTemp(temp);
 
     for (int i=0; i<length; i++) _up_index[i] = -1;
@@ -93,17 +93,18 @@ public class TokenMapper
    * This method initializes the tempory vectors used to build the
    * mapping array.
    */
-  private void fillTemp(Vector[] temp)
+  private void fillTemp(ArrayList<ArrayList<ChunkList.Chunk>> temp)
   {
     for (int i = 0, limit = size(); i < limit; i++)
-      temp[i] = new Vector();
+      temp.add(new ArrayList<>());
   }
 
   /**
    * This method adds an entry from the difference object into the
    * mapping temporary array.
    */
-  private void addEntries(Vector[] temp, Difference.MatchBlock current)
+  private void addEntries(ArrayList<ArrayList<ChunkList.Chunk>> temp,
+                          Difference.MatchBlock current)
   {
     for (int i = 0, limit = current.getLength(); i < limit; i++)
       {
@@ -111,19 +112,16 @@ public class TokenMapper
         ChunkList.Chunk base_chunk = current.getMatchChunk(i);
         int index = base_chunk.getIndex();
         if (current.isUpBlock())
-          _up_index[index] = temp[index].size();
-        temp[index].addElement(variant_chunk);
+          _up_index[index] = temp.get(index).size();
+        temp.get(index).add(variant_chunk);
       }
   }
 
   /** This method uses the temporary to fill the mapping array. */
-  private void fillMapping(Vector[] temp)
+  private void fillMapping(ArrayList<ArrayList<ChunkList.Chunk>> temp)
   {
     for (int i = 0, limit = size(); i < limit; i++)
-      {
-        _mapping[i] = new ChunkList.Chunk[temp[i].size()];
-        temp[i].copyInto(_mapping[i]);
-      }
+      _mapping[i] = temp.get(i).toArray(new ChunkList.Chunk[0]);
   }
 
   /** This method returns the size of that mapping array. */

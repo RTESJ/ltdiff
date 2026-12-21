@@ -23,7 +23,7 @@ package de.allerton.analysis.suffix;
 import java.io.PrintStream;
 
 /**
- * Hashtable routines for the program that determines the minimal set 
+ * HashMap routines for the program that determines the minimal set 
  * of block moves of string S with respect to string T, using McCreight's
  * suffix tree construction algorithm with hashing.
  */

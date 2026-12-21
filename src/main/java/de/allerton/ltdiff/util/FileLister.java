@@ -142,7 +142,7 @@ public class FileLister extends Lister
     else throw new IndexOutOfBoundsException("FileLister has no Elements!");
   }
 
-  public Enumeration expand()
+  public Enumeration<FileLister> expand()
   {
     return _file.isDirectory() ? new FileEnumeration() : null;
   }
@@ -208,7 +208,7 @@ public class FileLister extends Lister
       }
   }
 
-  protected class FileEnumeration implements Enumeration
+  protected class FileEnumeration implements Enumeration<FileLister>
   {
     int _index;
     File[] _content;
@@ -222,7 +222,7 @@ public class FileLister extends Lister
 
     public boolean hasMoreElements() { return _index < _content.length; }
   
-    public Object nextElement()
+    public FileLister nextElement()
     {
       try
         {

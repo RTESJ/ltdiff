@@ -62,7 +62,7 @@ public abstract class Lister implements Cloneable
    * example, for FileLister a FileEnumeration should be returned that
    * traverses a list of FileListers.
    */
-  public abstract Enumeration expand();
+  public abstract Enumeration<? extends Lister> expand();
 
   public abstract String getName();
 

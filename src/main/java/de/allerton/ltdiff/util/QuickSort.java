@@ -19,7 +19,7 @@
 
 package de.allerton.ltdiff.util;
 
-import java.util.Vector;
+import java.util.ArrayList;
 
 /**
  * This class implements C.A.R Hoare's Quick Sort algorithm.  It can be
@@ -40,11 +40,11 @@ public class QuickSort
     a[j] = t;
   }
 
-  private static void swap(Vector vector, int i, int j)
+  private static <T> void swap(ArrayList<T> vector, int i, int j)
   {
-    Object temp = vector.elementAt(i);
-    vector.setElementAt(vector.elementAt(j), i);
-    vector.setElementAt(temp, j);
+    T temp = vector.get(i);
+    vector.set(i, vector.get(j));
+    vector.set(j, temp);
   }
 
   private static void quickSort(OrderedData a[], int lo0, int hi0)
@@ -156,18 +156,18 @@ public class QuickSort
     quickSort(a, 0, a.length - 1, r);
   }
 
-  private static void
-  quickSort(Vector vector, int lo0, int hi0, Comparator r)
+  private static <T> void
+  quickSort(ArrayList<T> vector, int lo0, int hi0, Comparator r)
   {
     int lo = lo0;
     int hi = hi0;
-    Object mid;
+    T mid;
     if (hi0 > lo0)
       {
         /* Arbitrarily establishing partition element as the midpoint of
          * the array.
          */
-        mid = vector.elementAt((lo0 + hi0) / 2);
+        mid = vector.get((lo0 + hi0) / 2);
 
         // loop through the array until indices cross
         while (lo <= hi)
@@ -175,12 +175,12 @@ public class QuickSort
           /* find the first element that is greater than or equal to
            * the partition element starting from the left Index.
            */
-          while((lo < hi0) && (r.isLess(vector.elementAt(lo), mid))) ++lo;
+          while((lo < hi0) && (r.isLess(vector.get(lo), mid))) ++lo;
 
           /* find an element that is smaller than or equal to
            * the partition element starting from the right Index.
            */
-          while((hi > lo0) && (r.isGreater(vector.elementAt(hi), mid))) --hi;
+          while((hi > lo0) && (r.isGreater(vector.get(hi), mid))) --hi;
 
           // if the indexes have not crossed, swap
           if (lo <= hi) { swap(vector, lo, hi); ++lo; --hi; }
@@ -204,7 +204,7 @@ public class QuickSort
    * @param vector The array to be sorted.
    * @param r The Comparator that defines an order.
    */
-  public static void sort(Vector vector, Comparator r)
+  public static <T> void sort(ArrayList<T> vector, Comparator r)
   {
     quickSort(vector, 0, vector.size() - 1, r);
   }

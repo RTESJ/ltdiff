@@ -38,8 +38,8 @@ public class DateFieldBeanInfo extends SimpleBeanInfo
 
     try
       {
-        Class classParent = javax.swing.JPanel.class;
-        Class classSelf = DateField.class;
+        Class<?> classParent = javax.swing.JPanel.class;
+        Class<?> classSelf = DateField.class;
 
         BeanInfo bi = Introspector.getBeanInfo(classParent);
         PropertyDescriptor pdParent[] = bi.getPropertyDescriptors();

@@ -24,6 +24,7 @@ import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.parser.*;
+import java.io.File;
 import java.util.*;
 import org.drools.model.codegen.ExecutableModelProject;
 import org.kie.api.KieBase;
@@ -55,10 +56,11 @@ public abstract class Renaming
   private static final java.util.regex.Pattern RULE_PACKAGE =
     java.util.regex.Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)");
 
-  private Hashtable referenceMapping; // key: definition FROM 
-                                      // value: another hashtable:
+  private HashMap<Definition, HashMap<Definition, ArrayList<Pair>>>
+    referenceMapping;                   // key: definition FROM
+                                      // value: another map:
                                          // key: definition TO
-                                         // value: Pair Vector
+                                         // value: Pair ArrayList
 
   protected abstract int numberOfBlockTypes();
 
@@ -88,11 +90,11 @@ public abstract class Renaming
    */
   protected abstract DefinitionFact createDefinitionFact(Definition def);
 
-  public Mapping find(Vector xRefFiles)
+  public Mapping find(ArrayList<File> xRefFiles)
   {
     initBlocks();
     loadXRefs(xRefFiles);
-    referenceMapping = new Hashtable();
+    referenceMapping = new HashMap<>();
     comparisons = new HashSet<>();
     java.net.URL url = getRuleFile();
     if (url == null)
@@ -104,10 +106,8 @@ public abstract class Renaming
           {
             session = kieBaseFor(url).newKieSession();
             session.setGlobal("renaming", this);
-            for (Enumeration defs = baseTable.getDefinitions().elements();
-                 defs.hasMoreElements();)
+            for (Definition def : baseTable.getDefinitions().values())
               {
-                Definition def = (Definition)defs.nextElement();
                 DefinitionFact fact = createDefinitionFact(def);
                 if (fact != null)
                   {
@@ -186,15 +186,11 @@ public abstract class Renaming
     for (int i = 0; i < types; i++)
       variantBlocks[i] = new Blocks();
     // variant...
-    for (Enumeration blocks = variantTable.enumerateBlocks();
-         blocks.hasMoreElements();)
-      {
-        Block b = (Block)blocks.nextElement();
-        variantBlocks[b.getType()].addBlock(b);
-      }
+    for (Block b : variantTable.blocks())
+      variantBlocks[b.getType()].addBlock(b);
   }
 
-  protected void loadXRefs(Vector xRefFiles)
+  protected void loadXRefs(ArrayList<File> xRefFiles)
   {
     xRefs = new ExternalReferences();
     if (xRefFiles != null)
@@ -210,18 +206,13 @@ public abstract class Renaming
     if (!from.getName().equals(to.getName()))
       System.err.println(from + " => " + to);
 
-    Hashtable fromTable = (Hashtable)referenceMapping.get(from);
+    HashMap<Definition, ArrayList<Pair>> fromTable = referenceMapping.get(from);
     if (fromTable != null)
       {
-        Vector pairs = (Vector)fromTable.get(to);
+        ArrayList<Pair> pairs = fromTable.get(to);
         if (pairs != null)
-          { 
-            for (Enumeration elements = pairs.elements(); elements.hasMoreElements();)
-              {
-                Pair pair = (Pair)elements.nextElement();
-                mapping.addMapping(pair.from, pair.to);
-              }
-          }
+          for (Pair pair : pairs)
+            mapping.addMapping(pair.from, pair.to);
       }
   }
 
@@ -265,7 +256,7 @@ public abstract class Renaming
 
 //    public Atom[] findInVariant(Atom baseAtom)
 //    {
-//      Vector collection = new Vector();
+//      ArrayList collection = new ArrayList<>();
 //      int upIndex = -1;
 
 //      //      if (baseAtom.getOwner() == null) {
@@ -285,16 +276,16 @@ public abstract class Renaming
 //            if (i == mapper.upBlockIndex(baseIndex - 1) &&
 //                j == mapper.upBlockIndex(baseIndex + 1))
 //              upIndex = collection.size();
-//            collection.addElement(variantAtomList[chunksA[i].getIndex()+1]);
+//            collection.add(variantAtomList[chunksA[i].getIndex()+1]);
 //          }
 //      }
 //      if (collection.size() == 0) return null;
 //      Atom[] result = new Atom[collection.size() + (upIndex == -1 ? 1 : 0)];
 //      result[0] = (Atom)(upIndex == -1 ? null :
-//                     collection.elementAt(upIndex));
+//                     collection.get(upIndex));
 //      for (int i = 0, pos = 1, length = collection.size(); i < length; i++)
 //        if (i != upIndex)
-//      result[pos++] = (Atom)collection.elementAt(i);
+//      result[pos++] = (Atom)collection.get(i);
 //      return result;
 //    }
     
@@ -338,17 +329,18 @@ public abstract class Renaming
 
   public void compareReferences(Definition def)
   {
-    Vector references = def.getReferences();
+    ArrayList<Reference> references = def.getReferences();
     // System.err.println("### " + def.getSignature());
     // System.err.println("  # " + references);
-    Hashtable definitions = new Hashtable(); 
-    // key: similarTo      element: vector of references
+    HashMap<Definition, ArrayList<Object>> definitions = new HashMap<>(); 
+    // key: similarTo  element: the pairs of references, and the signatures
+    // of the external references
     if (references != null && references.size() > 0)
       {
         Definition[] defs = new Definition[10];
         for (int i = 0, size = references.size(); i < size; i++)
           {
-            Reference fromRef = (Reference)references.elementAt(i);
+            Reference fromRef = references.get(i);
             Atom[] atom = findInVariant(fromRef.getAtom());
             if (atom == null) continue;
         
@@ -376,18 +368,19 @@ public abstract class Renaming
                         }
                     // System.err.println("no!");
                     Pair pair;
-                    Vector tmp = (Vector)definitions.get(defs[j]);
+                    ArrayList<Object> tmp = definitions.get(defs[j]);
                     if (tmp == null)
-                      definitions.put(defs[j], tmp = new Vector());
-                    tmp.addElement(pair = new Pair(fromRef, ref));
+                      definitions.put(defs[j], tmp = new ArrayList<>());
+                    tmp.add(pair = new Pair(fromRef, ref));
             
-                    Hashtable fromTable = (Hashtable)referenceMapping.get(def);
+                    HashMap<Definition, ArrayList<Pair>> fromTable =
+                      referenceMapping.get(def);
                     if (fromTable == null)
-                      referenceMapping.put(def, fromTable = new Hashtable());
-                    Vector pairs = (Vector)fromTable.get(defs[j]);
+                      referenceMapping.put(def, fromTable = new HashMap<>());
+                    ArrayList<Pair> pairs = fromTable.get(defs[j]);
                     if (pairs == null)
-                      fromTable.put(defs[j], pairs = new Vector());
-                    pairs.addElement(pair);
+                      fromTable.put(defs[j], pairs = new ArrayList<>());
+                    pairs.add(pair);
                   }
               }
           }
@@ -404,22 +397,21 @@ public abstract class Renaming
           Definition variant =
             (Definition)variantTable.findSignature(signatures[i]);
           if (variant == null) continue; // def. from other file
-          Vector tmp;
+          ArrayList<Object> tmp;
           if (!definitions.containsKey(variant))
-            definitions.put(variant, tmp = new Vector());
+            definitions.put(variant, tmp = new ArrayList<>());
           else
-            tmp = (Vector)definitions.get(variant);
+            tmp = definitions.get(variant);
           for (int j = 0; j < times[i]; j++)
-            tmp.addElement(signatures[i]);
+            tmp.add(signatures[i]);
         }
     }
         
-    Definition similarTo;
-    Vector foundReferences;
-    for (Enumeration keys = definitions.keys(); keys.hasMoreElements();)
+    for (Map.Entry<Definition, ArrayList<Object>> entry :
+           definitions.entrySet())
       {
-        similarTo = (Definition)keys.nextElement();
-        foundReferences = (Vector)definitions.get(similarTo);
+        Definition similarTo = entry.getKey();
+        ArrayList<Object> foundReferences = entry.getValue();
         if (foundReferences != null) 
           {
             int size = ((references == null ? 0 : references.size()) +
@@ -432,24 +424,24 @@ public abstract class Renaming
 
   public ExternalReferences calculateExternalReferences()
   {
-    Vector externalDefs = baseTable.getExternalDefinitions();
+    ArrayList<Definition> externalDefs = baseTable.getExternalDefinitions();
     ExternalReferences references =
       new ExternalReferences(/*baseTable.getFile()*/);
     
     for (int i = 0, l = externalDefs.size(); i < l; i++)
       {
-        Definition definition = (Definition)externalDefs.elementAt(i);
+        Definition definition = externalDefs.get(i);
       
-        Vector refs = definition.getReferences();
+        ArrayList<Reference> refs = definition.getReferences();
         //System.err.println("### "+definition+"  ### "+refs);
         if (refs != null && refs.size() > 0)
           {
             for (int j = 0, size = refs.size(); j < size; j++)
               {
                 Atom[] atom = 
-                  findInVariant(((Reference)refs.elementAt(j)).getAtom());
+                  findInVariant(refs.get(j).getAtom());
                 if (atom == null) continue;
-                HashSet defs = new HashSet();
+                HashSet<Definition> defs = new HashSet<>();
           
               inner:
                 for (int k=0; k<atom.length; k++)

@@ -22,7 +22,7 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
     /** The "scopes" stack is used during parsing and resolving. On the top is
      ** always the scope that is beeing processed. The top level scope is at
      ** the bottom. */
-  private Stack scopes;
+  private ArrayDeque<Scope> scopes;
 
   private TokenAST root;
 
@@ -32,7 +32,7 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
 
     topLevel = new Scope(null, null);
     topLevel.setTopLevel();
-    scopes = new Stack();
+    scopes = new ArrayDeque<>();
     pushScope(topLevel);
   }
 
@@ -115,7 +115,7 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   public Variable lookup(Reference ref) {
     Scope scope = currentScope();
     for (; scope != null; scope = scope.getParentScope()) {
-      Variable var = (Variable)scope.getDefinitions().get(ref.getName());
+      Variable var = scope.getDefinitions().get(ref.getName());
       if (var != null) {
         var.addReference(ref);
         return var;
@@ -127,10 +127,10 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   private void resolveReferences(Scope scope) {
     scope.resolveReferences(this);
 
-    Vector scopes = scope.getScopes();
+    ArrayList<Scope> scopes = scope.getScopes();
     if (scopes != null)
       for (int i=0, l=scopes.size(); i<l; i++) {
-        Scope newScope = (Scope)scopes.elementAt(i);
+        Scope newScope = scopes.get(i);
         pushScope(newScope);
         resolveReferences(newScope);
         popScope();
@@ -140,15 +140,13 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   // for testing...
   private void printFullScope(Scope scope, boolean printRefs, String space) {
     System.err.println(space+">>>>");
-    for (Enumeration e=scope.getDefinitions().elements();
-         e.hasMoreElements();)
-      System.err.println(space+e.nextElement());
+    for (Variable variable : scope.getDefinitions().values())
+      System.err.println(space+variable);
     if (printRefs)
       System.err.print(scope.getUnresolvedText(space));
     if (scope.getScopes() != null)
-      for (Enumeration e=scope.getScopes().elements();
-           e.hasMoreElements();)
-        printFullScope((Scope)e.nextElement(), printRefs, space+"   ");
+      for (Scope inner : scope.getScopes())
+        printFullScope(inner, printRefs, space+"   ");
     System.err.println(space+"<<<<");
   }
 
@@ -211,11 +209,11 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   }
     
   public void popScope() {
-    Scope scope = (Scope)scopes.pop();
+    Scope scope = scopes.pop();
   }
 
   public Scope currentScope() {
-    return (scopes.empty() ? null : (Scope)scopes.peek());
+    return (scopes.isEmpty() ? null : scopes.peek());
   }
 
   //////////////////////////////////////////////////////////////////////////
@@ -292,14 +290,14 @@ class PureFunctions {
   {"do", "set!", "set-car!", "set-cdr!", "string-fill!",
    "string-set!", "vector-fill!", "vector-set!"};  /*"define",*/
   
-  private HashSet noSideEffect, sideEffect;
+  private HashSet<String> noSideEffect, sideEffect;
   private boolean changed = false;
   
   public PureFunctions() {
-    noSideEffect = new HashSet(noSideEffectArray.length);
+    noSideEffect = new HashSet<>(noSideEffectArray.length);
     for (int i=noSideEffectArray.length-1; i>=0; i--)
       noSideEffect.add(noSideEffectArray[i]);
-    sideEffect = new HashSet(sideEffectArray.length);
+    sideEffect = new HashSet<>(sideEffectArray.length);
     for (int i=sideEffectArray.length-1; i>=0; i--)
       sideEffect.add(sideEffectArray[i]);
   }

@@ -44,8 +44,8 @@ public class ListerTreeBeanInfo extends SimpleBeanInfo
 
     try
       {
-        Class classParent = javax.swing.JTree.class;
-        Class classSelf = ListerTree.class;
+        Class<?> classParent = javax.swing.JTree.class;
+        Class<?> classSelf = ListerTree.class;
 
         BeanInfo info = Introspector.getBeanInfo(classParent);
         PropertyDescriptor parent_descriptor[] = info.getPropertyDescriptors();

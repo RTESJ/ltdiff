@@ -9,9 +9,6 @@ package de.allerton.analysis.parser.java.symtab;
  */
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.parser.*;
-import java.util.Vector;
-import java.util.Enumeration;
-import java.util.Hashtable;
 import java.io.*;
 
 /** A Reference is used to wrap a Atom object.

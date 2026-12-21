@@ -17,27 +17,27 @@ import de.allerton.analysis.suffix.Atom;
 class Scope implements Serializable, de.allerton.analysis.parser.Scope
 {
   /** The keys of this hashtable are the names of the definitions. */
-  private Hashtable definitions;
+  private HashMap<String, Variable> definitions;
     
   private Atom start;
   private Atom end;
 
   private Scope parentScope;
   /** */
-  private Vector scopes = null;  // lazy init
+  private ArrayList<Scope> scopes = null;  // lazy init
 
     /** Is this the top level scope? */
   private boolean topLevel;
 
   /** All identifiers are stored in this data structure. */
-  private /*transient*/ Vector unresolved = null;
+  private /*transient*/ ArrayList<Reference> unresolved = null;
 
   Scope(Atom start, Scope parentScope) {
     this.start = start;
     this.parentScope = parentScope;
     topLevel = false;
-    definitions = new Hashtable();
-    //scopes = new Vector();    
+    definitions = new HashMap<>();
+    //scopes = new ArrayList<>();    
   }
 
   public de.allerton.analysis.parser.Scope getScope() { return parentScope; }
@@ -66,14 +66,14 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
   void setParentScope(Scope scope) { parentScope=scope; }
 
   /** Returns all scopes contained in this scope. */
-  Vector getScopes() { return scopes; }
+  ArrayList<Scope> getScopes() { return scopes; }
  
   /** */
   void resolveReferences(SymbolTable sym) {
     //System.err.println("\nIn: "+getQualifiedName());
     if (unresolved!=null) {
       for (int i=0, l=unresolved.size(); i<l; i++) {
-        Reference ref = (Reference)unresolved.elementAt(i);
+        Reference ref = unresolved.get(i);
         Variable def = sym.lookup(ref);
         //              if (def!=null) {
         //                  System.err.println("  Resolved: "+ref+" to: "+def);
@@ -86,7 +86,7 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
 
   /** Add a definition to this scope. */
   void add(Variable def) {
-    Variable oldDef = (Variable)definitions.get(def.getName());
+    Variable oldDef = definitions.get(def.getName());
     if (oldDef == null) {
       definitions.put(def.getName(),def);
       def.setParentScope(this);
@@ -95,28 +95,26 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
 
   /** Add a scope to this scope. */
   void add(Scope scope) {
-    if (scopes == null) scopes = new Vector();
-    scopes.addElement(scope);
+    if (scopes == null) scopes = new ArrayList<>();
+    scopes.add(scope);
     scope.setParentScope(this);
   }
 
   /** Returns all definitions defined within this scope. */
-  Hashtable getDefinitions() { return definitions; }
+  HashMap<String, Variable> getDefinitions() { return definitions; }
 
   void addUnresolved(Reference ref) {
     if (unresolved==null)    // lazy initialisation
-      unresolved = new Vector();
-    unresolved.addElement(ref);
+      unresolved = new ArrayList<>();
+    unresolved.add(ref);
   }
 
   /** Debug method. */
   String getUnresolvedText(String space) {
     String erg="";
     if (unresolved!=null)
-      for (Enumeration e=unresolved.elements(); e.hasMoreElements(); ) {
-        Reference ref = (Reference)e.nextElement();
+      for (Reference ref : unresolved)
         erg += "   "+space+ref+"\n";
-      }
     return erg;
   }
 
@@ -152,7 +150,9 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
     throws IOException, ClassNotFoundException {
     boolean loadSummary = in.readBoolean();
     if (loadSummary) {
-      definitions = (Hashtable)in.readObject();
+      @SuppressWarnings("unchecked")
+      HashMap<String, Variable> saved = (HashMap<String, Variable>)in.readObject();
+      definitions = saved;
       start = null;
       parentScope = null;
       scopes = null;

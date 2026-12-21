@@ -8,7 +8,7 @@ package de.allerton.analysis.parser;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import java.util.Vector;
+import java.util.ArrayList;
 
 public interface Definition extends Symbol
 {
@@ -23,6 +23,6 @@ public interface Definition extends Symbol
   public void addReference(Reference ref);
 
   /** Returns all references that are made to the definition. */
-  public Vector getReferences();
+  public ArrayList<Reference> getReferences();
 }
 

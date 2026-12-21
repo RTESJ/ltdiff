@@ -25,7 +25,7 @@ public class Modifiers implements java.io.Serializable, Constants {
     }
 
     /** This contructor is used by the DummyClass class */
-    public Modifiers(Class cl) {
+    public Modifiers(Class<?> cl) {
         int mods = cl.getModifiers();
         if (Modifier.isStatic(mods))    setModifier(MOD_STATIC);
         if (Modifier.isProtected(mods)) setModifier(MOD_PROTECTED);

@@ -43,7 +43,7 @@ options
   import de.allerton.analysis.parser.TokenParser;
   import de.allerton.analysis.suffix.Atom;
 
-  import java.util.Vector;
+  import java.util.ArrayList;
   import java.io.InputStream;
   import java.io.IOException;
 }
@@ -89,10 +89,10 @@ options
     //System.err.println("Variable: " + token.getText());
   }
 
-  private Vector definesForNextScope = new Vector();
+  private ArrayList<Token> definesForNextScope = new ArrayList<>();
   protected void defineInNextScope(Token token)
   {
-    definesForNextScope.addElement(token);
+    definesForNextScope.add(token);
   }
 
   protected void pushScope(Token token)
@@ -103,8 +103,8 @@ options
       {
         // System.err.println("Variables:");
         for (int i = 0, l = definesForNextScope.size(); i < l; i++)
-          defineVariable((Token)definesForNextScope.elementAt(i));
-        definesForNextScope.removeAllElements();
+          defineVariable(definesForNextScope.get(i));
+        definesForNextScope.clear();
       }
   }
 

@@ -22,8 +22,8 @@ package de.allerton.analysis;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Hashtable;
-import java.util.Vector;
+import java.util.HashMap;
+import java.util.ArrayList;
 
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.TokenAST;
@@ -34,24 +34,24 @@ import de.allerton.analysis.suffix.Difference;
 
 public abstract class Language
 {
-  static private Hashtable languages;   // key: name (String)
+  static private HashMap<String, Language> languages;   // key: name
   // element: Language object
   static public String DEFAULT = "Word";
 
   static
   {
-    languages = new Hashtable();
+    languages = new HashMap<>();
     getLanguage(DEFAULT);
   }
 
-  static public Language getLanguage(String name)
+  static public synchronized Language getLanguage(String name)
   {
     Language result = null;
 
     if (name == null || name.equals("")) name = DEFAULT;
     else name = capitalize(name);
 
-    if ((result = (Language)languages.get(name)) == null)
+    if ((result = languages.get(name)) == null)
       {
         String className = "de.allerton.analysis.language."+name;
         try
@@ -61,15 +61,15 @@ public abstract class Language
           }
         catch (ClassNotFoundException e)
           {
-            result = (Language)languages.get(DEFAULT);
+            result = languages.get(DEFAULT);
           }
         catch (IllegalAccessException e)
           {
-            result = (Language)languages.get(DEFAULT);
+            result = languages.get(DEFAULT);
           }
         catch (InstantiationException e)
           {
-            result = (Language)languages.get(DEFAULT);
+            result = languages.get(DEFAULT);
           }
       }
     return result;
@@ -111,20 +111,21 @@ public abstract class Language
   public abstract Mapping findRenaming(Difference diff,
                                        ParserResult base_parse,
                                        ParserResult variant_parse,
-                                       Vector xRefs);
+                                       ArrayList<File> xRefs);
 
-  public int compatibility(Vector left_node_list, Vector right_node_list)
+  public int compatibility(ArrayList<Atom> left_node_list,
+                           ArrayList<Atom> right_node_list)
   {
     int left_compatibility = COMPATIBLE;
     int right_compatibility = COMPATIBLE;
     for (int index = 0, limit = left_node_list.size(); index < limit; index++)
       left_compatibility =
         Math.min(left_compatibility,
-                 compatibility((Atom)left_node_list.get(index)));
+                 compatibility(left_node_list.get(index)));
     for (int index = 0, limit = right_node_list.size(); index < limit; index++)
       right_compatibility =
         Math.min(right_compatibility,
-                 compatibility((Atom)right_node_list.get(index)));
+                 compatibility(right_node_list.get(index)));
     
     if ((left_compatibility == COMPATIBLE) ||
         (right_compatibility == COMPATIBLE))

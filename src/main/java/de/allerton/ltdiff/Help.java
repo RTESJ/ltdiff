@@ -34,7 +34,7 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ResourceBundle;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import javax.swing.AbstractAction;
 import javax.swing.ImageIcon;
@@ -967,8 +967,8 @@ public class Help extends JDialog
    */
   private class History
   {
-    private Vector references = new Vector();
-    private Vector contents = new Vector();
+    private ArrayList<Object> references = new ArrayList<>();
+    private ArrayList<Object> contents = new ArrayList<>();
     private int index = 0; // index of current + 1
     JMenu menu;
 
@@ -1008,10 +1008,11 @@ public class Help extends JDialog
      */
     void add(Object reference, Object content)
     {
-      contents.setSize(index + 1);
-      contents.setElementAt(content, index);
-      references.setSize(index + 1);
-      references.setElementAt(reference, index);
+      // the entries after the current one are lost
+      contents.subList(index, contents.size()).clear();
+      contents.add(content);
+      references.subList(index, references.size()).clear();
+      references.add(reference);
       index++;
       //if (menu != null)
       //menu.add(new Action(reference));
@@ -1045,14 +1046,14 @@ public class Help extends JDialog
      */
     void setReference(Object reference)
     {
-      references.setElementAt(reference, index - 1);
+      references.set(index - 1, reference);
     }
 
     /**
      * Returns the reference at the current position in the history.
      * @exception IndexOutOfBoundsException If the history is empty.
      */
-    Object getReference() { return references.elementAt(index - 1); }
+    Object getReference() { return references.get(index - 1); }
 
     /**
      * Sets the content for the current position in the history.
@@ -1060,14 +1061,14 @@ public class Help extends JDialog
      */
     void setContent(Object content)
     {
-      contents.setElementAt(content, index - 1);
+      contents.set(index - 1, content);
     }
 
     /**
      * Returns the content at the current position in the history.
      * @exception IndexOutOfBoundsException If the history is empty.
      */
-    Object getContent() { return contents.elementAt(index - 1); }
+    Object getContent() { return contents.get(index - 1); }
   }
 
   /**

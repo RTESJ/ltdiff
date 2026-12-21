@@ -7,8 +7,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:25 2009 $
  * $State: Released $
  */
-import java.util.Vector;
-import java.util.Enumeration;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.parser.Type;
 import de.allerton.analysis.parser.Callable;

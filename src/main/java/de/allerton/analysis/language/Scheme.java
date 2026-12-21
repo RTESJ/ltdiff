@@ -22,7 +22,7 @@ package de.allerton.analysis.language;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.Vector;
+import java.util.ArrayList;
 import de.allerton.analysis.Language;
 import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.ParserResult;
@@ -66,7 +66,8 @@ public class Scheme extends Language
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
-                              ParserResult variant_parse, Vector xRefs)
+                              ParserResult variant_parse,
+                              ArrayList<File> xRefs)
   {
     Renaming scheme = new Renaming(diff, base_parse, variant_parse);
     return scheme.find(xRefs);

@@ -22,8 +22,7 @@ package de.allerton.analysis;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Enumeration;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.SymbolTable;
@@ -40,7 +39,7 @@ public class DifferencerEngine
   private VersionSet _variant_set;
   private Language _language;
   private boolean _is_initialized = false;
-  private Vector _externalRefs = new Vector();
+  private ArrayList<File> _externalRefs = new ArrayList<>();
   private boolean _do_renaming;
 
   /**
@@ -85,11 +84,10 @@ public class DifferencerEngine
 
   private void pass1(VersionSet set) throws IOException
   {
-    for (Enumeration e = set.elements(); e.hasMoreElements();)
+    for (VersionEntry file : set)
       {
         long begin = System.currentTimeMillis();
 
-        VersionEntry file = (VersionEntry)e.nextElement();
         ParserResult result = _language.parse(file.getAlias(), set);
         SymbolTable table = result.getTable();
         if (table != null) table.saveSummary();
@@ -104,9 +102,9 @@ public class DifferencerEngine
 
   private void pass2() throws IOException
   {
-    for (Enumeration e = _base_set.elements(); e.hasMoreElements();)
+    for (VersionEntry entry : _base_set)
       {
-        File file = ((VersionEntry)e.nextElement()).getName();
+        File file = entry.getName();
         File baseFile = _base_set.getEntry(file).getAlias();
         File variantFile = _variant_set.getEntry(file).getAlias();
         long t0 = System.currentTimeMillis();
@@ -132,7 +130,7 @@ public class DifferencerEngine
                                                ".ext");
         _language.saveXReferences(difference, baseParse, variantParse,
                                   externalRef);
-        _externalRefs.addElement(externalRef);
+        _externalRefs.add(externalRef);
         long t4 = System.currentTimeMillis();
 
         Atom[] base_atoms = baseParse.getChunks().getAtoms();
@@ -247,11 +245,8 @@ public class DifferencerEngine
     engine.initialize(language, base_set, variant_set);
 
     System.err.println("pass3");
-    for (Enumeration e = base_set.elements(); e.hasMoreElements();)
-      {
-        VersionEntry file = (VersionEntry)e.nextElement();
-        engine.difference(file.getName());
-      }
+    for (VersionEntry file : base_set)
+      engine.difference(file.getName());
     System.err.println("Definitions: " + definitions);
     System.err.println("Facts: " + facts);
   }

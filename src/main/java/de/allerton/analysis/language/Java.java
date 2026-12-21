@@ -21,7 +21,7 @@ package de.allerton.analysis.language;
 import static de.allerton.analysis.parser.java.JavaLexer.*;
 
 import java.io.*;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import de.allerton.analysis.*;
 import de.allerton.analysis.parser.*;
@@ -67,7 +67,8 @@ public class Java extends Language
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
-                              ParserResult variant_parse, Vector xRefs)
+                              ParserResult variant_parse,
+                              ArrayList<File> xRefs)
   {
     Renaming java = new Renaming(diff, base_parse, variant_parse);
     Mapping mapping = java.find(xRefs);

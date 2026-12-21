@@ -1,7 +1,7 @@
 package de.allerton.analysis.language;
 
 import java.io.*;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import de.allerton.analysis.*;
 import de.allerton.analysis.parser.*;
@@ -46,7 +46,8 @@ public class C extends Language
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
-                              ParserResult variant_parse, Vector xRefs)
+                              ParserResult variant_parse,
+                              ArrayList<File> xRefs)
   {
     return TokenRenaming.find(diff, base_parse, variant_parse,
                               (Atom atom) -> atom.getType() == CLexer.IDENT,

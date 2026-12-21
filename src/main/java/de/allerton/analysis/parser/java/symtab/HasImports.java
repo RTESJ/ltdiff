@@ -7,9 +7,10 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:25 2009 $
  * $State: Released $
  */
-import java.util.Vector;
-import java.util.Hashtable;
-import java.util.Enumeration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.parser.Type;
 import java.io.File;
@@ -19,11 +20,11 @@ import java.io.File;
 public abstract class HasImports extends ScopeDef implements Type {
 
   /** This hashtable contains classes that have been explicitly imported. */
-  Hashtable importedClasses;
+  HashMap<String, Object> importedClasses;
 
   /** This hashtable contains packages that have been imported using the
    ** "imports package.*;"  statement */
-  Hashtable importedPackages;
+  HashMap<String, PackageDef> importedPackages;
 
   static PackageDef javaLang;    
   static {
@@ -34,8 +35,8 @@ public abstract class HasImports extends ScopeDef implements Type {
   HasImports(String name, ScopeDef parentScope, Atom atom,
              SymbolTable table) {
     super(name, parentScope, atom, table);
-    //importedClasses = new Hashtable();
-    //importedPackages = new Hashtable();
+    //importedClasses = new HashMap<>();
+    //importedPackages = new HashMap<>();
     //importedPackages.put("java.lang", javaLang);
   }
 
@@ -45,8 +46,8 @@ public abstract class HasImports extends ScopeDef implements Type {
    ** interfaces which are both represented by a DummyClass */
   abstract public boolean isInterface();
 
-  //void setImports(Vector imports) { this.imports = imports; }
-  //Vector getImports() { return imports; }
+  //void setImports(ArrayList imports) { this.imports = imports; }
+  //ArrayList getImports() { return imports; }
 
   /** Returns an unique signature of the Definition as String. */
   public String getSignature() {
@@ -74,19 +75,20 @@ public abstract class HasImports extends ScopeDef implements Type {
   public abstract Modifiers getModifiers();
 
   void resolveTypes(SymbolTable sym) {
-    for (Enumeration keys = importedClasses.keys();
-         keys.hasMoreElements();) {
-      Object key = keys.nextElement();
+    for (Iterator<Map.Entry<String, Object>> entries =
+           importedClasses.entrySet().iterator();
+         entries.hasNext();) {
+      Map.Entry<String, Object> entry = entries.next();
             
-      if (importedClasses.get(key) instanceof String) {
-        String className = (String)importedClasses.get(key);
+      if (entry.getValue() instanceof String) {
+        String className = (String)entry.getValue();
         HasImports cl = sym.loadClass(className);
         if (cl!=null) {
           //System.err.println("  put in: "+className);
-          importedClasses.put(key, cl);
+          entry.setValue(cl);
         } else {
           //System.err.println("  put out: "+className);
-          importedClasses.remove(key);
+          entries.remove();
         }
       }
     }

@@ -34,7 +34,7 @@ import java.beans.VetoableChangeListener;
 
 public class DifferencerBeanInfo extends SimpleBeanInfo
 {
-  private final static Class
+  private final static Class<?>
     beanClass = de.allerton.ltdiff.compare.Differencer.class,
     customizerClass = de.allerton.ltdiff.compare.DifferencerCustomizer.class;
 

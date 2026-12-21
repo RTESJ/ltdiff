@@ -7,9 +7,6 @@ package de.allerton.analysis.parser;
  * $Date: Sun Oct  4 00:04:22 2009 $
  * $State: Released $
  */
-import java.util.Vector;
-import java.util.Enumeration;
-import java.util.Hashtable;
 import de.allerton.analysis.suffix.Atom;
 
 public interface Reference extends Symbol

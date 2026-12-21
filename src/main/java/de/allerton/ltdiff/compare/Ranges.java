@@ -20,14 +20,25 @@
 
 package de.allerton.ltdiff.compare;
 
-import java.util.Vector;
+import java.util.ArrayList;
+import java.util.NoSuchElementException;
 
-public class Ranges extends Vector
+public class Ranges extends ArrayList<Ranges.Transition>
 {
   public Ranges(int point, Object property)
   {
     super();
-    addElement(new Transition(point, -1, property));
+    add(new Transition(point, -1, property));
+  }
+
+  /**
+   * The last transition; NoSuchElementException if there is none, which
+   * the bars that paint ranges catch.
+   */
+  private Transition last()
+  {
+    if (isEmpty()) throw new NoSuchElementException();
+    return get(size() - 1);
   }
 
   protected int find_transition(int point)
@@ -39,10 +50,10 @@ public class Ranges extends Vector
       {
         while (upper > lower)
           {
-            int upper_value = ((Transition)elementAt(upper)).point;
-            int lower_value = ((Transition)elementAt(lower)).point;
+            int upper_value = get(upper).point;
+            int lower_value = get(lower).point;
             int middle = (upper + lower) / 2;
-            int middle_value = ((Transition)elementAt(middle)).point;
+            int middle_value = get(middle).point;
 
             if (point >= upper_value)           lower = upper;
             else if (point <= lower_value)      upper = lower;
@@ -51,7 +62,7 @@ public class Ranges extends Vector
             else                                upper = lower = middle;
           }
 
-        if (point > ((Transition)elementAt(upper)).point)
+        if (point > get(upper).point)
           return upper + 1;
         else return upper;
       }
@@ -63,7 +74,7 @@ public class Ranges extends Vector
     int index = find_transition(position);
     if (index >= size())
       return size() - 1;
-    else if (((Transition)elementAt(index)).point == position)
+    else if (get(index).point == position)
       return index + 1;
     else
       return index;
@@ -78,14 +89,14 @@ public class Ranges extends Vector
         if (position == size())
           {
             Transition transition = new Transition(point, -1, null);
-            addElement(transition);
+            add(transition);
           }
-        else if (point != ((Transition)elementAt(position)).point)
+        else if (point != get(position).point)
           {
             Transition
-              old = ((Transition)elementAt(position)),
+              old = get(position),
               transition = new Transition(point, old.level, old.property);
-            insertElementAt(transition, position);
+            add(position, transition);
           }
 
         return position;
@@ -100,7 +111,7 @@ public class Ranges extends Vector
 
     for (int i = upper_position; i > lower_position; i--)
       {
-        Transition target = ((Transition)elementAt(i));
+        Transition target = get(i);
         if (target.level <= level)
           {
             target.property = property;
@@ -112,30 +123,30 @@ public class Ranges extends Vector
   public Object getPropertyAt(int index)
   {
     if (index >= size())
-      return ((Ranges.Transition)lastElement()).property;
+      return last().property;
     else
-      return ((Ranges.Transition)elementAt(index)).property;
+      return get(index).property;
   }
 
   public int getPointAt(int index)
   {
     if (index >= size())
-      return ((Ranges.Transition)lastElement()).point;
+      return last().point;
     else
-      return ((Ranges.Transition)elementAt(index)).point;
+      return get(index).point;
   }
 
   public int getLevelAt(int index)
   {
     if (index >= size())
-      return ((Ranges.Transition)lastElement()).level;
+      return last().level;
     else
-      return ((Ranges.Transition)elementAt(index)).level;
+      return get(index).level;
   }
 
   public int getLengthOf()
   {
-    return ((Ranges.Transition)lastElement()).point;
+    return last().point;
   }
 
   public int getSizeOf() { return size(); }

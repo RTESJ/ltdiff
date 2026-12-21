@@ -12,7 +12,7 @@ import java.io.File;
 import java.io.ObjectOutputStream;
 import java.io.ObjectInputStream;
 import java.io.IOException;
-import java.util.Vector;
+import java.util.ArrayList;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.parser.Definition;
 
@@ -29,7 +29,7 @@ public class Variable implements java.io.Serializable, Definition {
   private Scope parentScope;
 
   /** All references that are made to this definition are collected here. */
-  private Vector references;
+  private ArrayList<de.allerton.analysis.parser.Reference> references;
 
   Variable(Atom atom, Scope parentScope, File file) {
     this.atom = atom;
@@ -56,7 +56,9 @@ public class Variable implements java.io.Serializable, Definition {
   public boolean isLocal() { return (file != null); }
 
   /** Returns all references that are made to the definition. */
-  public Vector getReferences() { return references; }
+  public ArrayList<de.allerton.analysis.parser.Reference> getReferences() {
+    return references;
+  }
 
   public String toString() {
     return "(VAR:"+getName()+"|"+(getAtom()!=null? ""+getAtom().getLine()
@@ -66,8 +68,8 @@ public class Variable implements java.io.Serializable, Definition {
   /** This method is called every time a refernce to this Definition was
    ** found. The returned value is the object itself. */
   public void addReference(de.allerton.analysis.parser.Reference ref) {
-    if (references == null) references = new Vector();
-    references.addElement(ref);
+    if (references == null) references = new ArrayList<>();
+    references.add(ref);
     ref.setDefinition(this);
   }
 

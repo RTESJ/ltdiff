@@ -22,7 +22,7 @@ import de.allerton.analysis.parser.*;
 abstract class ScopeDef extends Definition implements Scope
 {
   /** The keys of this hashtable are the names of the definitions. */
-  private Hashtable children;
+  private HashMap<String, Definition> children;
     
   /** dOrBScope means: Default or Base scope
    ** Base scope: the scope that contains primitive types
@@ -33,12 +33,12 @@ abstract class ScopeDef extends Definition implements Scope
 
   /** All expressions used in this scope which contain an identfier are
    ** stored in this data structure. */
-  private /*transient*/ Vector unresolved = null;
+  private /*transient*/ ArrayList<Object> unresolved = null;
 
   ScopeDef(String name, ScopeDef parentScope, Atom atom,
            SymbolTable table) {
     super(name, parentScope, atom, table);
-    children = new Hashtable();
+    children = new HashMap<>();
   }
   /*
   public boolean equals(Object other)
@@ -62,7 +62,7 @@ abstract class ScopeDef extends Definition implements Scope
     //System.err.println("\nIn: "+getQualifiedName());
     if (unresolved!=null) {
       for (int i=0, l=unresolved.size(); i<l; i++) {
-        Object o = unresolved.elementAt(i);
+        Object o = unresolved.get(i);
         Definition def;
         if (o instanceof TokenAST) {
           TokenAST ref = (TokenAST)o;
@@ -95,7 +95,7 @@ abstract class ScopeDef extends Definition implements Scope
    ** with the same name (==MultiDef already exists) just add this
    ** definition to the MultiDef.  */
   void add(Definition def) {
-    Definition oldDef = (Definition)children.get(def.getName());
+    Definition oldDef = children.get(def.getName());
     if (oldDef == null) {
       children.put(def.getName(),def);
     } else {
@@ -112,7 +112,7 @@ abstract class ScopeDef extends Definition implements Scope
   }
 
   /** Returns all definitions defined within this scope. */
-  Hashtable getChildren() { return children; }
+  HashMap<String, Definition> getChildren() { return children; }
 
   /** Set or clear the setDorBScope flag */
   void setDorBScope(boolean DorB) { DorBScope = DorB; }
@@ -123,16 +123,15 @@ abstract class ScopeDef extends Definition implements Scope
    ** expressions or Reference object (in case of labels) */
   void addUnresolved(Object ref) {
     if (unresolved==null)    // lazy initialisation
-      unresolved = new Vector();
-    unresolved.addElement(ref);
+      unresolved = new ArrayList<>();
+    unresolved.add(ref);
   }
 
   /** Debug method. */
   String getUnresolvedText() {
     String erg="";
     if (unresolved!=null)
-      for (Enumeration e=unresolved.elements(); e.hasMoreElements(); ) {
-        Object o = e.nextElement();
+      for (Object o : unresolved) {
         if (o instanceof Reference)
           erg += "   "+((Reference)o).getText()+"\n";
         else
@@ -158,13 +157,11 @@ abstract class ScopeDef extends Definition implements Scope
     if (saveSummary) {
       out.writeBoolean(DorBScope);
       int i=0;
-      for (Enumeration e=children.elements(); e.hasMoreElements(); ) {
-        Definition child = (Definition)e.nextElement();
+      for (Definition child : children.values()) {
         if (child.save_me()) i++;
       }
       out.writeInt(i);
-      for (Enumeration e=children.elements(); e.hasMoreElements(); ) {
-        Definition child = (Definition)e.nextElement();
+      for (Definition child : children.values()) {
         if (child.save_me()) {
           //System.err.println("SPEICHER: "+getQualifiedName()+" - "+
           //               ((Definition)child).getQualifiedName());
@@ -185,7 +182,7 @@ abstract class ScopeDef extends Definition implements Scope
     if (loadSummary) {
       DorBScope = in.readBoolean();
       int anz = in.readInt();
-      children = new Hashtable();
+      children = new HashMap<>();
       for (int i=0; i<anz; i++) {
         Definition child = (Definition)in.readObject();
         children.put(child.getName(),child);

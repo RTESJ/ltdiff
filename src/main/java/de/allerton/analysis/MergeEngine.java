@@ -22,8 +22,7 @@ package de.allerton.analysis;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Enumeration;
-import java.util.Vector;
+import java.util.ArrayList;
 
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.SymbolTable;
@@ -79,14 +78,14 @@ public class MergeEngine
     Difference difference_2 = tree.difference(variant_2_chunks);
     long t6 = System.currentTimeMillis();
 
-    Vector references_1 = new Vector();
+    ArrayList<File> references_1 = new ArrayList<>();
     Mapping map_1 = language.findRenaming(difference_1,
                                           base_parse, variant_1_parse,
                                           references_1);
     if (map_1 != null) map_1.insertRenamed(difference_1);
     long t7 = System.currentTimeMillis();
 
-    Vector references_2 = new Vector();
+    ArrayList<File> references_2 = new ArrayList<>();
     Mapping map_2 = language.findRenaming(difference_2,
                                           base_parse, variant_2_parse,
                                           references_2);
@@ -138,9 +137,8 @@ public class MergeEngine
         variant_2_set.addEntry(base, variant_2);
       }
 
-    for (Enumeration e = base_set.elements(); e.hasMoreElements();)
+    for (VersionEntry entry : base_set)
       {
-        VersionEntry entry = (VersionEntry)e.nextElement();
         File alias = entry.getAlias();
         Merge result = merge(language, alias, base_set,
                              variant_1_set, variant_2_set);

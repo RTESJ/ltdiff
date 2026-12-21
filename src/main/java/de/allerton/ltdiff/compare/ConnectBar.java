@@ -24,11 +24,11 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.util.NoSuchElementException;
-import java.util.Vector;
+import java.util.ArrayList;
 
 public class ConnectBar extends DifferencePanel
 {
-  private Vector connections = new Vector();
+  private ArrayList<Connection> connections = new ArrayList<>();
   private int _extent = 1;
 
   /* 
@@ -46,7 +46,7 @@ public class ConnectBar extends DifferencePanel
                          int extent)
   {
     _extent = extent;
-    connections.setSize(0);
+    connections.clear();
 
     for (int i = 0, start = 0, size = variant.getSizeOf(); i < size; i++)
       {
@@ -109,7 +109,7 @@ public class ConnectBar extends DifferencePanel
 
         for (int i = 0; i < connections.size(); i++)
           {
-            Connection current = (Connection)connections.elementAt(i);
+            Connection current = connections.get(i);
 
             g.setColor(current.color);
             g.drawLine(0, (int)(current.left * ratio),
@@ -124,10 +124,10 @@ public class ConnectBar extends DifferencePanel
    */
   void addConnection(int left, int right, Color color)
   {
-    connections.addElement(new Connection(left, right, color));
+    connections.add(new Connection(left, right, color));
   }
 
-  public void clear() { connections.setSize(0); }
+  public void clear() { connections.clear(); }
 
   class Connection
   {

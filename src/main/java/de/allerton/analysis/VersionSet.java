@@ -23,14 +23,15 @@ package de.allerton.analysis;
 import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
-import java.util.Enumeration;
-import java.util.Hashtable;
-import java.util.Vector;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 
-public class VersionSet implements Serializable
+/** Files, by their names and aliases, in the order they were added. */
+public class VersionSet implements Serializable, Iterable<VersionEntry>
 {
-  private Hashtable table = new Hashtable();
-  private Vector content = new Vector();
+  private HashMap<File, VersionEntry> table = new HashMap<>();
+  private ArrayList<VersionEntry> content = new ArrayList<>();
 
   public void addEntry(File name) throws IOException
   {
@@ -51,38 +52,40 @@ public class VersionSet implements Serializable
   {
     table.put(entry.getName(), entry);
     table.put(entry.getAlias(), entry);
-    content.addElement(entry);
+    content.add(entry);
   }
 
   public void removeEntry(File name)
   {
     VersionEntry entry = getEntry(name);
-    table.remove(entry);
-    content.removeElement(entry);
+    table.remove(entry.getName());
+    table.remove(entry.getAlias());
+    content.remove(entry);
   }
 
   public VersionEntry getEntry(File name)
   {
     if (name.isAbsolute())
-      return (VersionEntry)table.get(name);
+      return table.get(name);
     else
-      return (VersionEntry)table.get(name.getAbsoluteFile());
+      return table.get(name.getAbsoluteFile());
   }
 
   public VersionEntry getEntry(int index)
   {
-    return (VersionEntry)content.get(index);
+    return content.get(index);
   }
 
-  public Enumeration elements() { return content.elements(); }
+  /** The entries, in the order they were added. */
+  public Iterator<VersionEntry> iterator() { return content.iterator(); }
 
   public int size() { return content.size(); }
 
   public String toString()
   {
     String result = "VersionSet:\n";
-    for (Enumeration walk = elements(); walk.hasMoreElements();)
-      result += "  " + walk.nextElement() + "\n";
+    for (VersionEntry entry : this)
+      result += "  " + entry + "\n";
     return result;
   }
 }

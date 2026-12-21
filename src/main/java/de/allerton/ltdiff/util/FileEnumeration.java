@@ -24,7 +24,7 @@ import java.util.NoSuchElementException;
 import java.io.File;
 import java.io.FilenameFilter;
 
-public class FileEnumeration implements Enumeration
+public class FileEnumeration implements Enumeration<FileLister>
 {
   int _index;
   File _content[];
@@ -60,7 +60,7 @@ public class FileEnumeration implements Enumeration
 
   public boolean hasMoreElements() { return _index < _content.length; }
   
-  public Object nextElement()
+  public FileLister nextElement()
   {
     try { return new FileLister(_content[_index++]); }
     catch (ArrayIndexOutOfBoundsException e)

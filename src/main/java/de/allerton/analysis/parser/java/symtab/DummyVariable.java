@@ -18,7 +18,7 @@ class DummyVariable extends VariableDef {
     DummyVariable(Field field, HasImports parent, SymbolTable symtab) {
         super(field.getName(), parent, null, symtab, new Modifiers(field));
         //System.err.println("  CONST: "+this);
-        Class type = field.getType();
+        Class<?> type = field.getType();
         int dimension = 0;
         while (type.isArray()) {
             type = type.getComponentType();

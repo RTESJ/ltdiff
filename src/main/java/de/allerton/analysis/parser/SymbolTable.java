@@ -8,9 +8,9 @@ package de.allerton.analysis.parser;
  * $State: Released $
  */
 import java.io.File;
-import java.util.Vector;
-import java.util.Hashtable;
-import java.util.Enumeration;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.suffix.Atom;
@@ -21,18 +21,18 @@ public abstract class SymbolTable {
 
     /** A list of all References is maintained. The key to this hashtable is
      ** the Atom. */
-    private Hashtable references = new Hashtable();
+    private HashMap<Atom, Reference> references = new HashMap<>();
 
     /** (key: atom      element: Block) */
-    private Hashtable blocks = new Hashtable();
+    private HashMap<Atom, Block> blocks = new HashMap<>();
 
     /** An additional data structure that collects all the definitions from the
      ** compilation unit. */
-    private Hashtable definitions = new Hashtable();
+    private HashMap<Atom, Definition> definitions = new HashMap<>();
                                        // (key: atom,     element: Definition)
-    private Hashtable table = new Hashtable();
+    private HashMap<String, Definition> table = new HashMap<>();
                                        // (key: signature, element: Definition)
-    private Vector externalDefs = new Vector();
+    private ArrayList<Definition> externalDefs = new ArrayList<>();
 
     //////////////////////////////////////////////////////////////////////////
     // Access Routines ///////////////////////////////////////////////////////
@@ -54,17 +54,17 @@ public abstract class SymbolTable {
 
     // BLOCKS
     public Block findBlock(Atom atom) {
-        return (atom != null ? (Block)blocks.get(atom) : null);
+        return (atom != null ? blocks.get(atom) : null);
     }
 
     public void saveBlock(Block block) {
         blocks.put(block.getAtom(), block);
     }
 
-    public Enumeration enumerateBlocks() { return blocks.elements(); }
+    public Collection<Block> blocks() { return blocks.values(); }
 
     // SIGNATURE
-    public Object findSignature(String sig) {
+    public Definition findSignature(String sig) {
         return table.get(sig);
     }
 
@@ -77,25 +77,25 @@ public abstract class SymbolTable {
 
     // DEFINITIONS
     public Definition findDefinition(Atom atom) {
-        return (atom != null ? (Definition)definitions.get(atom) : null);
+        return (atom != null ? definitions.get(atom) : null);
     }
 
     public void saveDefinition(Atom atom, Definition def) {
         definitions.put(atom, def);
     }
 
-    public Hashtable getDefinitions() {
+    public HashMap<Atom, Definition> getDefinitions() {
         return definitions;
     }
 
     // EXTERNAL DEFINITIONS
-    public Vector getExternalDefinitions() {
+    public ArrayList<Definition> getExternalDefinitions() {
         return externalDefs;
     }
 
     public void saveExternalDefinition(Definition def) {
         if (externalDefs.contains(def)) return;
-        externalDefs.addElement(def);
+        externalDefs.add(def);
     }
 
     //////////////////////////////////////////////////////////////////////////
@@ -115,7 +115,7 @@ public abstract class SymbolTable {
     /** Returns the corresponding Reference to a Atom.
      ** It only creates a Reference if it does not already exist. */
     public Reference getRef(Atom atom) {
-        Reference ref = (Reference)references.get(atom);
+        Reference ref = references.get(atom);
         if (ref == null) {
             ref = createReference(atom);
             references.put(atom, ref);
@@ -127,12 +127,12 @@ public abstract class SymbolTable {
      **/
     public Reference lookupRef(Atom atom) {
         return (atom != null && atom.getText() != null ?
-                (Reference)references.get(atom) : null);
+                references.get(atom) : null);
     }
 
-    /** Returns an Enumeration of all References. */
-    public Enumeration references() {
-        return references.elements();
+    /** Returns all References. */
+    public Collection<Reference> references() {
+        return references.values();
     }
 
 }

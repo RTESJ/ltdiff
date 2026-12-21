@@ -23,9 +23,9 @@ package de.allerton.analysis.suffix;
 import java.io.Serializable;
 import de.allerton.util.Chain;
 import java.io.PrintStream;
-import java.util.Hashtable;
-import java.util.Enumeration;
-import java.util.Vector;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 import de.allerton.analysis.Language;
@@ -319,7 +319,7 @@ public class Merge extends Chain implements Serializable
     }
   }
 
-  public class BlockList extends Vector
+  public class BlockList extends ArrayList<Block>
   {
     private boolean _which;
     private int _start_index;
@@ -410,22 +410,22 @@ public class Merge extends Chain implements Serializable
     
     public ChunkList.Chunk getStart()
     {
-      return ((Block)firstElement()).getStart();
+      return first(this).getStart();
     }
 
     public ChunkList.Chunk getEnd()
     {
-      return ((Block)lastElement()).getEnd();
+      return last(this).getEnd();
     }
 
     public int getStartPosition(boolean is_fat)
     {
-      return ((Block)firstElement()).getStartPosition(is_fat);
+      return first(this).getStartPosition(is_fat);
     }
 
     public int getEndPosition(boolean is_fat)
     {
-      return ((Block)lastElement()).getEndPosition(is_fat);
+      return last(this).getEndPosition(is_fat);
     }
 
     public int print(PrintStream stream, int column)
@@ -1111,15 +1111,30 @@ public class Merge extends Chain implements Serializable
     }
   }
 
+  /** The first element of list; NoSuchElementException if it is empty. */
+  private static <T> T first(List<T> list)
+  {
+    if (list.isEmpty()) throw new NoSuchElementException();
+    return list.get(0);
+  }
+
+  /** The last element of list; NoSuchElementException if it is empty. */
+  private static <T> T last(List<T> list)
+  {
+    if (list.isEmpty()) throw new NoSuchElementException();
+    return list.get(list.size() - 1);
+  }
+
   private void  replaceConflict(ConflictBlock block,
-                                Vector left_node_list, Vector right_node_list)
+                                ArrayList<Atom> left_node_list,
+                                ArrayList<Atom> right_node_list)
   {
     try
       {
-        if ((((Atom)left_node_list.lastElement()).getDepth() >
-             ((Atom)right_node_list.lastElement()).getDepth()) ||
-            (((Atom)left_node_list.firstElement()).getDepth() <
-             ((Atom)right_node_list.firstElement()).getDepth()))
+        if ((last(left_node_list).getDepth() >
+             last(right_node_list).getDepth()) ||
+            (first(left_node_list).getDepth() <
+             first(right_node_list).getDepth()))
           replaceConflictRL(block);
         else
           replaceConflictLR(block);
@@ -1132,9 +1147,9 @@ public class Merge extends Chain implements Serializable
     BlockList left = block.getLeftBlockList();
     BlockList right = block.getRightBlockList();
     for (int index = 0, limit = left.size(); index < limit; index++)
-      block.prepend((Block)left.get(index));
+      block.prepend(left.get(index));
     for (int index = 0, limit = right.size(); index < limit; index++)
-      block.prepend((Block)right.get(index));
+      block.prepend(right.get(index));
     block.delete();
   }
 
@@ -1143,13 +1158,13 @@ public class Merge extends Chain implements Serializable
     BlockList left = block.getLeftBlockList();
     BlockList right = block.getRightBlockList();
     for (int index = 0, limit = right.size(); index < limit; index++)
-      block.prepend((Block)right.get(index));
+      block.prepend(right.get(index));
     for (int index = 0, limit = left.size(); index < limit; index++)
-      block.prepend((Block)left.get(index));
+      block.prepend(left.get(index));
     block.delete();
   }
 
-  private class NodeList extends Vector
+  private class NodeList extends ArrayList<Atom>
   {
     private Atom _start;
     private Atom _end;
@@ -1263,8 +1278,8 @@ public class Merge extends Chain implements Serializable
                                         ChunkList.Chunk right_start,
                                         ChunkList.Chunk right_end)
   {
-    Hashtable left_references = new Hashtable();
-    Hashtable right_references = new Hashtable();
+    HashMap<String, Reference> left_references = new HashMap<>();
+    HashMap<String, Reference> right_references = new HashMap<>();
     Reference reference = null;
     for (ChunkList.Chunk current = left_start;
          current != left_end;
@@ -1276,14 +1291,12 @@ public class Merge extends Chain implements Serializable
          current = (ChunkList.Chunk)current.getNext())
       if (null != (reference = right_table.lookupRef(current.getValue())))
         right_references.put(reference.getName(), reference);
-    Enumeration keys = left_references.keys();
-    while (keys.hasMoreElements())
+    for (String key : left_references.keySet())
       {
-        Object key = keys.nextElement();
         if (key == null);
-        else if (null == (reference = (Reference)right_references.get(key)));
+        else if (null == (reference = right_references.get(key)));
         else if ((!reference.isPureReference()) ||
-                 (!((Reference)left_references.get(key)).isPureReference()))
+                 (!left_references.get(key).isPureReference()))
           return false;
       }
     return true;
@@ -1296,12 +1309,12 @@ public class Merge extends Chain implements Serializable
                                    ChunkList.Chunk left_end,
                                    ChunkList.Chunk right_start,
                                    ChunkList.Chunk right_end,
-                                   Vector left_node_list,
-                                   Vector right_node_list)
+                                   ArrayList<Atom> left_node_list,
+                                   ArrayList<Atom> right_node_list)
 
   {
-    Hashtable left_definitions = new Hashtable();
-    Hashtable right_definitions = new Hashtable();
+    HashMap<String, Definition> left_definitions = new HashMap<>();
+    HashMap<String, Definition> right_definitions = new HashMap<>();
     Definition definition;
     for (ChunkList.Chunk current = left_start;
          current != left_end;
@@ -1313,10 +1326,8 @@ public class Merge extends Chain implements Serializable
          current = (ChunkList.Chunk)current.getNext())
       if (null != (definition = right_table.findDefinition(current.getValue())))
         right_definitions.put(definition.getName(), definition);
-    Enumeration keys = left_definitions.keys();
-    while (keys.hasMoreElements())
+    for (String key : left_definitions.keySet())
       {
-        Object key = keys.nextElement();
         if (key == null);
         else if (null != right_definitions.get(key))
           return false;
@@ -1330,8 +1341,8 @@ public class Merge extends Chain implements Serializable
                                         ChunkList.Chunk left_end,
                                         ChunkList.Chunk right_start,
                                         ChunkList.Chunk right_end,
-                                        Vector left_node_list,
-                                        Vector right_node_list)
+                                        ArrayList<Atom> left_node_list,
+                                        ArrayList<Atom> right_node_list)
 
   {
     return false;
@@ -1353,10 +1364,10 @@ public class Merge extends Chain implements Serializable
     ChunkList.Chunk left_end = _left_variant[block.getLeftEndIndex() - 1];
     ChunkList.Chunk right_start = _right_variant[block.getRightStartIndex()];
     ChunkList.Chunk right_end = _right_variant[block.getRightEndIndex() - 1];
-    Vector left_node_list = new NodeList(left_start.getValue(),
-                                         left_end.getValue());
-    Vector right_node_list = new NodeList(right_start.getValue(),
-                                          right_end.getValue());
+    ArrayList<Atom> left_node_list = new NodeList(left_start.getValue(),
+                                                  left_end.getValue());
+    ArrayList<Atom> right_node_list = new NodeList(right_start.getValue(),
+                                                   right_end.getValue());
     /*
     System.err.println("nodes " + left_start.getText() +
                        " " + left_end.getText() +
