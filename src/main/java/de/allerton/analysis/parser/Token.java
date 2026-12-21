@@ -24,7 +24,8 @@ import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
 import java.io.Serializable;
 
-public class Token extends antlr.Token implements Serializable
+public class Token extends antlr.Token
+  implements org.antlr.runtime.Token, Serializable
 {
   /**
    * This variable holds the position of the current token.
@@ -42,9 +43,11 @@ public class Token extends antlr.Token implements Serializable
   protected int _column = -1;
 
   /**
-   * This variable holds the label of the current token.
+   * This variable holds the label of the current token.  It has no
+   * initializer, which would clear the text the constructor of the
+   * superclass sets.
    */
-  protected String _text = null;
+  protected String _text;
 
   /**
    * This is a boolean that is true when the token is the last token
@@ -118,6 +121,20 @@ public class Token extends antlr.Token implements Serializable
 
   public boolean isComment() { return _comment; }
   public void setComment(boolean value) { _comment = value; }
+
+  // ANTLR 3 token interface.  Lines count from 0 here, from 1 in ANTLR 3.
+
+  private int _channel = DEFAULT_CHANNEL;
+  private int _index = -1;
+
+  public int getCharPositionInLine() { return _column; }
+  public void setCharPositionInLine(int column) { _column = column; }
+  public int getChannel() { return _channel; }
+  public void setChannel(int channel) { _channel = channel; }
+  public int getTokenIndex() { return _index; }
+  public void setTokenIndex(int index) { _index = index; }
+  public org.antlr.runtime.CharStream getInputStream() { return null; }
+  public void setInputStream(org.antlr.runtime.CharStream input) { }
 
   public String toString()
   {

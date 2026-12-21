@@ -9,18 +9,25 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <drools.version>10.2.0</drools.version>
     <antlr.version>2.7.7</antlr.version>
+    <antlr3.version>3.5.2</antlr3.version>
     <ant.version>1.10.15</ant.version>
     <!-- Grammars and the lexers, parsers and token types made from them. -->
     <antlr.grammars>${project.basedir}/src/main/antlr/de/allerton/analysis/parser</antlr.grammars>
     <antlr.generated>${project.build.directory}/generated-sources/antlr</antlr.generated>
+    <antlr3.generated>${project.build.directory}/generated-sources/antlr3</antlr3.generated>
   </properties>
 
   <dependencies>
-    <!-- Parsers are generated with ANTLR 2. -->
+    <!-- Parsers are generated with ANTLR 2, or already ANTLR 3. -->
     <dependency>
       <groupId>antlr</groupId>
       <artifactId>antlr</artifactId>
       <version>${antlr.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.antlr</groupId>
+      <artifactId>antlr-runtime</artifactId>
+      <version>${antlr3.version}</version>
     </dependency>
     <!-- Rule engine for renaming detection (replaces Jess). -->
     <dependency>
@@ -104,12 +111,31 @@
                 <grammar package="scheme" file="comment.g"/>
                 <grammar package="c" file="c.g"/>
                 <grammar package="c" file="comment.g"/>
-                <grammar package="word" file="word.g"/>
 
                 <!-- ANTLR 2 writes new Integer(n), which is deprecated
                      for removal. -->
                 <replace dir="${antlr.generated}" includes="**/*.java"
                          token="new Integer(" value="Integer.valueOf("/>
+
+                <!--
+                  ANTLR 3 writes the lexers and parsers to a directory per
+                  package, but the token types, which later grammars of the
+                  list read, to its top directory, so the names of the
+                  grammars must differ across packages.  With -make, it
+                  only runs when a grammar is newer than its output.  It
+                  runs in a JVM of its own: in Eclipse, it does not find
+                  its message templates otherwise.
+                -->
+                <mkdir dir="${antlr3.generated}"/>
+                <java classname="org.antlr.Tool" fork="true" failonerror="true"
+                      dir="${project.basedir}/src/main/antlr"
+                      classpathref="maven.plugin.classpath">
+                  <arg value="-make"/>
+                  <arg value="-o"/>
+                  <arg value="${antlr3.generated}"/>
+                  <arg value="de/allerton/analysis/parser/word/WordLexer.g"/>
+                  <arg value="de/allerton/analysis/parser/word/WordParser.g"/>
+                </java>
               </target>
             </configuration>
           </execution>
@@ -130,6 +156,11 @@
             <artifactId>antlr</artifactId>
             <version>${antlr.version}</version>
           </dependency>
+          <dependency>
+            <groupId>org.antlr</groupId>
+            <artifactId>antlr</artifactId>
+            <version>${antlr3.version}</version>
+          </dependency>
         </dependencies>
       </plugin>
 
@@ -149,6 +180,7 @@
             <configuration>
               <sources>
                 <source>${antlr.generated}</source>
+                <source>${antlr3.generated}</source>
               </sources>
             </configuration>
           </execution>

@@ -86,6 +86,72 @@ public class TokenAST extends Token implements Atom, AST
     initialize(token.getType(), token.getText());
   }
 
+  /** The last child, if known; see lastChild(). */
+  private TokenAST _last = null;
+
+  /**
+   * A list without a root: ANTLR 3 builds the trees of rules from such
+   * lists and adds their children, not them, to other trees.
+   */
+  private static final class Nil extends TokenAST
+  {
+    Nil() { super(org.antlr.runtime.Token.INVALID_TOKEN_TYPE); }
+    public boolean isNil() { return true; }
+  }
+
+  /** A new empty list. */
+  public static TokenAST nil() { return new Nil(); }
+
+  /** Whether this node is only a list of its children. */
+  public boolean isNil() { return false; }
+
+  /**
+   * The tree of root with children, which may be null, nodes or lists.  Like
+   * #(root, child, ...) in ANTLR 2, it drops any children root had, and a
+   * child brings the siblings that follow it along.
+   */
+  public static TokenAST tree(TokenAST root, TokenAST... children)
+  {
+    root.setFirstChild(null);
+    for (TokenAST child : children) root.append(child);
+    return root;
+  }
+
+  /** The tree of a new node of type and text with children. */
+  public static TokenAST tree(int type, String text, TokenAST... children)
+  {
+    return tree(new TokenAST(type, text), children);
+  }
+
+  /** The last child, comments included, or null without children. */
+  TokenAST lastChild()
+  {
+    TokenAST last = _last;
+    if (last == null || last._parent != this) last = _down;
+    if (last != null)
+      while (last._right != null) last = last._right;
+    return _last = last;
+  }
+
+  /**
+   * Add node and the siblings following it, or for a list its children,
+   * to the end of the children of this node.
+   */
+  public void append(TokenAST node)
+  {
+    if (node != null && node.isNil()) node = node._down;
+    if (node == null) return;
+    TokenAST last = lastChild();
+    if (last == null) _down = node;
+    else last._right = node;
+    for (;; node = node._right)
+      {
+	node._parent = this;
+	if (node._right == null) break;
+      }
+    _last = node;
+  }
+
   public void setParent(TokenAST parent)
   {
     _parent = parent;
@@ -352,9 +418,9 @@ public class TokenAST extends Token implements Atom, AST
   public AST getNextSiblingOrComment() { return _right; }
 
   /** Remove all children */
-  public void removeChildren() { _down = null; }
+  public void removeChildren() { _down = null; _last = null; }
 
-  public void setFirstChild(AST child) { _down = (TokenAST)child; }
+  public void setFirstChild(AST child) { _down = (TokenAST)child; _last = null; }
 
   public void setNextSibling(AST next) { _right = (TokenAST)next; }
 

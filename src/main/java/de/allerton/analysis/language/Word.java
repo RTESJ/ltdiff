@@ -44,12 +44,7 @@ public class Word extends Language
 	result.setTree(ast);
 	return result;
       }
-    catch (antlr.RecognitionException e)
-      {
-	System.err.println("Parser Exception: " + e);
-	return null;
-      }
-    catch (antlr.TokenStreamException e)
+    catch (org.antlr.runtime.RecognitionException e)
       {
 	System.err.println("Parser Exception: " + e);
 	return null;

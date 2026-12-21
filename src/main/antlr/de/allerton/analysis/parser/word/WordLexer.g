@@ -1,6 +1,4 @@
-header
-{
-  /************************************************************************
+/************************************************************************
  *									*
  * This file is part of James J. Hunt's Doctoral Thesis.		*
  *									*
@@ -10,7 +8,7 @@ header
  * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
  *									*
  ************************************************************************/
-  /*
+/*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/word/word.g.rca $
  * $Revision: 1.17 $
  * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
@@ -19,143 +17,27 @@ header
  * $State: Released $
  */
 
+//----------------------------------------------------------------------------
+// The Word scanner, for languages without a parser of their own
+//----------------------------------------------------------------------------
+
+lexer grammar WordLexer;
+
+options
+{
+  superClass = TokenLexer;
+}
+
+@header
+{
   package de.allerton.analysis.parser.word;
 
-  // Include classes used by all parsers and lexers in this file.
-
-  import de.allerton.analysis.parser.InputState;
-  import de.allerton.analysis.parser.TokenAST;
-  import java.io.InputStream;
-  import java.io.InputStreamReader;
-  import java.io.FileInputStream;
-  import java.io.IOException;
-}
-
-// tell ANTLR that we want to generate Java source code
-options
-{
-  language="Java";
-}
-
-//-----------------------------------------------------------------------------
-// Define a Parser, calling it WordParser
-//-----------------------------------------------------------------------------
-
-// Import the necessary classes
-{
-  import antlr.CharBuffer;
-  import antlr.collections.AST;
-  import de.allerton.analysis.parser.ASTVisitor;
-  import de.allerton.analysis.parser.SymbolTable;
-
-  /**
- * This is a class for parsing unsupported programming languages.
- * @author James J. Hunt (jjh@ira.uka.de), Guido Malpohl (malpohl@gmx.de)
- */
-}
-
-class WordParser extends Parser;
-options
-{
-  k = 2;			  // two token lookahead
-  exportVocab=Word;	          // Call its vocabulary "Word"
-  codeGenMakeSwitchThreshold = 2; // Some optimizations
-  codeGenBitsetTestThreshold = 3;
-  defaultErrorHandler = true;
-  buildAST = true;
-  //classHeaderSuffix = DifferenceParser;
-}
-
-// Define some methods and variables to use in the generated parser.
-
-{
-  /**
-   * This routine parses an input stream and returns the created AST.
-   */
-  public static TokenAST makeAST(InputStream s, SymbolTable sym)
-  throws IOException, antlr.TokenStreamException, antlr.RecognitionException
-  {
-    InputState inputState =
-      new InputState(new java.io.InputStreamReader(s,
-                       java.nio.charset.StandardCharsets.UTF_8));
-    WordLexer lexer = new WordLexer(inputState);
-    lexer.setTokenObjectClass("de.allerton.analysis.parser.TokenAST");
-	
-    // Create a parser that reads from the scanner
-    WordParser parser = new WordParser(lexer);
-    parser.setASTFactory(new de.allerton.analysis.parser.TokenASTFactory(parser));
-    parser.setASTNodeType("de.allerton.analysis.parser.TokenAST");    
-    // parser.setSymbolTable(sym);
-    // start parsing at the compilationUnit rule
-    parser.file();
-	
-    return (TokenAST)parser.getAST();
-  }
-
-  /**
-   * The main routine is just for testing.
-   */
-  /*
-  public static void main(String[] args) throws Exception
-  {
-    try
-      {
-	InputStream in = new FileInputStream(args[0]);
-	WordParser parser = new WordParser(in);
-	AST ast = parser.makeAST();
-	ASTVisitor visitor = new ASTVisitor(System.err);
-	visitor.visit(ast);
-      }
-    catch(Exception e)
-      {
-	System.err.println("exception: " + e);
-	throw e;   // so we can get stack trace
-      }      
-  }
-  */
-}
-
-file : ( WORD | PUNCTUATION | SPECIALS )* EOF ;
-
-//----------------------------------------------------------------------------
-// The Word scanner
-//----------------------------------------------------------------------------
-
-class WordLexer extends Lexer;
-options
-{
-  exportVocab = Word;        // call the vocabulary "Word"
-  testLiterals = false;    // don't automatically test for literals
-  k = 2;                   // two characters of lookahead
-  charVocabulary = '\u0003'..'\uFFFE';  // all of UTF-16 but EOF
-}
-
-{
-  public void newline()
-  {
-    super.newline();
-    ((InputState)inputState).newline();
-    ((InputState)inputState).makeLastTokenTerminator();
-  }
-
-  public void consume() throws antlr.CharStreamException
-  {
-    ((InputState)inputState).consume(text);
-    super.consume();
-  }
-
-  protected Token makeToken(int t)
-  {
-    TokenAST tok = (TokenAST)super.makeToken(t);
-    ((InputState)inputState).processToken(tok);
-    return tok;
-  }
+  import de.allerton.analysis.parser.TokenLexer;
 }
 
 // Every character belongs to one of the rules below.
 WORD
-options { paraphrase = "an identifier"; }
-  : (( '0'..'9') | ('A'..'Z') | ('a'..'z') | U_LETTER | U_MARK)+
+  : ( '0'..'9' | 'A'..'Z' | 'a'..'z' | U_LETTER | U_MARK )+
   ;
 
 PUNCTUATION
@@ -171,30 +53,21 @@ SPECIALS
 	)
   ;
 
-// Whitespace -- ignored
-WS	:	(	' '
-		|	'\t'
-			{ ((InputState)inputState).column +=
-		               7 - ((((InputState)inputState).column-1) % 8);
-			}
-		|	'\f'
-		|	U_SPACE
-			// handle newlines
-		|	(	options {generateAmbigWarnings=false;}
-			:	"\r\n"  // Evil DOS
-			{ ((InputState)inputState).position--; }
-			|	'\r'    // Macintosh
-			|	'\n'    // Unix (the right way)
-			)
-			{ newline(); }
-		)+
-		{ _ttype = Token.SKIP; }
-	;
+// Whitespace -- ignored; the SourceStream ends every line in '\n'.
+WS
+  : ( ' '
+    | '\t'
+    | '\f'
+    | U_SPACE
+    | '\n' { newline(); }
+    )+
+    { skip(); }
+  ;
 
 // BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.
 
-protected
+fragment
 U_LETTER
   : '\u00AA' | '\u00B5' | '\u00BA' | '\u00C0'..'\u00D6' | '\u00D8'..'\u00F6'
    | '\u00F8'..'\u02C1' | '\u02C6'..'\u02D1' | '\u02E0'..'\u02E4' | '\u02EC'
@@ -306,7 +179,7 @@ U_LETTER
    | '\uFFDA'..'\uFFDC'
   ;
 
-protected
+fragment
 U_MARK
   : '\u0300'..'\u036F' | '\u0483'..'\u0489' | '\u0591'..'\u05BD' | '\u05BF'
    | '\u05C1'..'\u05C2' | '\u05C4'..'\u05C5' | '\u05C7' | '\u0610'..'\u061A'
@@ -371,7 +244,7 @@ U_MARK
    | '\uFE20'..'\uFE2F' | '\uFF10'..'\uFF19'
   ;
 
-protected
+fragment
 U_PUNCT
   : '\u00A1' | '\u00A7' | '\u00AB' | '\u00B6'..'\u00B7' | '\u00BB'
    | '\u00BF' | '\u037E' | '\u0387' | '\u055A'..'\u055F'
@@ -408,13 +281,13 @@ U_PUNCT
    | '\uFF5B' | '\uFF5D' | '\uFF5F'..'\uFF65'
   ;
 
-protected
+fragment
 U_SPACE
   : '\u00A0' | '\u1680' | '\u2000'..'\u200A' | '\u2028'..'\u2029' | '\u202F'
    | '\u205F' | '\u3000'
   ;
 
-protected
+fragment
 U_OTHER
   : '\u0080'..'\u009F' | '\u00A2'..'\u00A6' | '\u00A8'..'\u00A9'
    | '\u00AC'..'\u00B4' | '\u00B8'..'\u00B9' | '\u00BC'..'\u00BE' | '\u00D7'
