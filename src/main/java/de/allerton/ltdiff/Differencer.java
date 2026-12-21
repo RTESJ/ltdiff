@@ -38,6 +38,7 @@ import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Shape;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.InputEvent;
@@ -53,9 +54,15 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
+import java.util.TreeSet;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 
 import javax.accessibility.AccessibleText;
 import javax.swing.AbstractAction;
@@ -75,7 +82,9 @@ import javax.swing.JTextField;
 import javax.swing.JViewport;
 import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.WindowConstants;
 import javax.swing.border.BevelBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.CaretEvent;
@@ -166,6 +175,9 @@ public class Differencer extends DifferencePanel
   private File _right;
   private boolean _do_renaming;
 
+  /** The name shown in the window title instead of the file names, or null. */
+  private String _title;
+
   /**
    *  Constructor
    */
@@ -218,7 +230,22 @@ public class Differencer extends DifferencePanel
     _left = left;
     _right = right;
     _do_renaming = do_renaming;
+    updateTitle();
     showDifference();
+  }
+
+  /** Shows _title, or else the names of the compared files, in the window title. */
+  private void updateTitle()
+  {
+    Window window = SwingUtilities.getWindowAncestor(this);
+    if (!(window instanceof Frame)) return;
+    String name = _title;
+    if (name == null || name.isEmpty())
+      {
+        String left = _left.getName(), right = _right.getName();
+        name = left.equals(right) ? left : left + " ↔ " + right;
+      }
+    ((Frame)window).setTitle("ltdiff: " + name);
   }
 
   public synchronized void showDifference()
@@ -1065,6 +1092,26 @@ public class Differencer extends DifferencePanel
     public Object calculate()
     {
       try
+        {
+          COMPUTING.acquire();
+        }
+      catch (InterruptedException interrupted)
+        {
+          return null;
+        }
+      try
+        {
+          return compute();
+        }
+      finally
+        {
+          COMPUTING.release();
+        }
+    }
+
+    private Object compute()
+    {
+      try
 	{
 	  long last = System.currentTimeMillis();
 	  VersionSet base = new VersionSet();
@@ -1094,42 +1141,135 @@ public class Differencer extends DifferencePanel
     public void update(Object value) { display((DifferenceMapper)value); }
   }
 
+  /**
+   * Limits how many differences are computed at the same time, for when
+   * a directory comparison opens many windows at once.
+   */
+  private static final Semaphore COMPUTING =
+    new Semaphore(Runtime.getRuntime().availableProcessors());
+
+  /** The number of open windows; ltdiff ends when the last one is closed. */
+  private static final AtomicInteger WINDOWS = new AtomicInteger();
+
   static class Window_Listener extends WindowAdapter
   {
-    public void windowClosing(WindowEvent event) { System.exit(0); }
+    public void windowClosed(WindowEvent event)
+    {
+      if (WINDOWS.decrementAndGet() == 0) System.exit(0);
+    }
   }
 
-  private void test(String[] args)
+  private static void usage()
   {
-    String language = null;
+    System.err.println("usage: ltdiff [-language] [--title name] [base variant]");
+    System.err.println("  base and variant are two files, or two directories: then a window");
+    System.err.println("  opens for each file that differs (as for git difftool --dir-diff);");
+    System.err.println("  a file on one side only is compared with an empty file.");
+    System.err.println("  language: java, scheme, word, byte; default: " +
+                       "from the .java/.scm extension, else word");
+    System.err.println("  --title: the name for the window title, e.g. git's $MERGED;");
+    System.err.println("  by default the file names.");
+    System.err.println("  Without files, ltdiff asks for them.");
+    System.exit(1);
+  }
 
-    if (args.length == 0)
-      {
-	File[] files = chooseFiles();
-	if (files == null) System.exit(0);	// cancelled
-	args = new String[] { files[0].getPath(), files[1].getPath() };
-      }
+  /**
+   * Opens a window comparing base with variant.  The window title shows
+   * title, or the file names if title is null or empty.  Without a
+   * language, it is taken from the file names.
+   */
+  private static void openWindow(String language, File base, File variant,
+                                 String title)
+  {
+    Differencer panel = new Differencer();
+    JFrame window = new JFrame("Difference Visualizer");
+    window.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    window.addWindowListener(new Window_Listener());
+    window.getContentPane().add("Center", panel);
+    window.getContentPane().add(new ToolBar(panel), BorderLayout.NORTH);
+    window.pack();
+    limitSize(window);          // This is a hack, so should be fixed.
+    window.setLocationByPlatform(true);
+    WINDOWS.incrementAndGet();
 
-    if (args.length == 2)
+    if (language == null) language = languageOf(base, variant);
+    panel._title = title;
+    panel.setLanguage(language);
+    panel.showDifference(language, base, variant, true);
+    window.setVisible(true);
+  }
+
+  /**
+   * Opens a window for each file that differs between the directory trees
+   * base_dir and variant_dir, in name order.  A file on one side only is
+   * compared with an empty file.  Returns the number of windows opened.
+   */
+  private static int compareDirectories(String language,
+                                        File base_dir, File variant_dir)
+  {
+    TreeSet<String> names = new TreeSet<>();
+    addFiles(base_dir.toPath(), names);
+    addFiles(variant_dir.toPath(), names);
+
+    int count = 0;
+    for (String name : names)
       {
-	language = languageOf(new File(args[0]), new File(args[1]));
-	setLanguage(language);
-	showDifference(language, new File(args[0]), new File(args[1]), true);
+        File base = new File(base_dir, name);
+        File variant = new File(variant_dir, name);
+        try
+          {
+            if (base.isFile() && variant.isFile() &&
+                Files.mismatch(base.toPath(), variant.toPath()) == -1)
+              continue;                 // the same
+            if (!base.isFile()) base = emptyFile(variant);
+            if (!variant.isFile()) variant = emptyFile(base);
+          }
+        catch (IOException e)
+          {
+            System.err.println("ltdiff: " + name + ": " + e);
+            continue;
+          }
+        openWindow(language, base, variant, name);
+        count++;
       }
-    else if ((args.length == 3) && args[0].startsWith("-"))
+    return count;
+  }
+
+  /**
+   * Adds the names of the files below root, relative to root.  Links to
+   * files count as files; git difftool links to work tree files.
+   */
+  private static void addFiles(Path root, TreeSet<String> names)
+  {
+    try (Stream<Path> paths = Files.walk(root))
       {
-	language = args[0].substring(1);
-	setLanguage(language);
-	showDifference(language, new File(args[1]), new File(args[2]), true);
+        paths.filter(Files::isRegularFile).
+          forEach(path -> names.add(root.relativize(path).toString()));
       }
-    else
+    catch (IOException e)
       {
-	System.err.println("usage: ltdiff [[-language] base-file variant-file]");
-	System.err.println("  language: java, scheme, word, byte; default: "
-			   + "from the .java/.scm extension, else word");
-	System.err.println("  Without files, ltdiff asks for them.");
-	System.exit(1);
+        System.err.println("ltdiff: " + root + ": " + e);
       }
+  }
+
+  /** Whether file exists but is neither a file nor a directory, as /dev/null. */
+  private static boolean isDevice(File file)
+  {
+    return file.exists() && !file.isFile() && !file.isDirectory();
+  }
+
+  /**
+   * An empty temporary file with the same name as other, so that both
+   * sides show the same name and get the same language.
+   */
+  private static File emptyFile(File other) throws IOException
+  {
+    File folder = Files.createTempDirectory("ltdiff-empty-").toFile();
+    File empty = new File(folder, other.getName());
+    folder.deleteOnExit();      // runs after the file's, which is registered later
+    empty.createNewFile();
+    empty.deleteOnExit();
+    return empty;
   }
 
   /**
@@ -1188,16 +1328,64 @@ public class Differencer extends DifferencePanel
 
   public static void main(String[] args)
   {
-    Differencer panel = new Differencer();
-    JFrame window = new JFrame("Difference Visualizer");
-    JToolBar bar = new ToolBar(panel);
-    window.addWindowListener(new Window_Listener());
-    window.getContentPane().add("Center", panel);
-    window.getContentPane().add(bar, BorderLayout.NORTH);
-    window.pack();
-    limitSize(window);		// This is a hack, so should be fixed.
-    panel.test(args);
-    window.show();
+    String language = null;
+    String title = null;
+    int next = 0;
+
+    while (next < args.length && args[next].startsWith("-"))
+      {
+        String option = args[next++];
+        if (option.equals("--title") && next < args.length)
+          title = args[next++];
+        else if (option.startsWith("--title="))
+          title = option.substring("--title=".length());
+        else if (!option.startsWith("--") && option.length() > 1)
+          language = option.substring(1);
+        else
+          usage();
+      }
+
+    if (next == args.length)
+      {
+        File[] files = chooseFiles();
+        if (files == null) System.exit(0);      // cancelled
+        openWindow(language, files[0], files[1], title);
+      }
+    else if (next + 2 == args.length)
+      {
+        File base = new File(args[next]);
+        File variant = new File(args[next + 1]);
+        if (base.isDirectory() && variant.isDirectory())
+          {
+            if (compareDirectories(language, base, variant) == 0)
+              {
+                System.err.println("ltdiff: no files differ");
+                System.exit(0);
+              }
+          }
+        else if (base.isDirectory() || variant.isDirectory())
+          {
+            System.err.println("ltdiff: compare two files or two directories");
+            usage();
+          }
+        else
+          {
+            // git difftool passes /dev/null for an added or deleted file.
+            try
+              {
+                if (isDevice(base)) base = emptyFile(variant);
+                if (isDevice(variant)) variant = emptyFile(base);
+              }
+            catch (IOException e)
+              {
+                System.err.println("ltdiff: " + e);
+                System.exit(1);
+              }
+            openWindow(language, base, variant, title);
+          }
+      }
+    else
+      usage();
   }
 
   static class ToolBar extends JToolBar
@@ -1239,6 +1427,7 @@ public class Differencer extends DifferencePanel
     File[] files = chooseFiles(this, _left);
     if (files == null) return;
     String language = languageOf(files[0], files[1]);
+    _title = null;                      // name the new files instead
     setLanguage(language);
     showDifference(language, files[0], files[1], true);
   }
