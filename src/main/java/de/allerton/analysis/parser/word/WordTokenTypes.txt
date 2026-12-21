@@ -1,6 +1,0 @@
-// $ANTLR 2.7.1: word.g -> WordTokenTypes.txt$
-Word    // output token vocab name
-WORD("an identifier")=4
-PUNCTUATION=5
-SPECIALS=6
-WS=7

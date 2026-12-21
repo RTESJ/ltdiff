@@ -154,7 +154,7 @@ tokens
     // Create a parser that reads from the scanner
     SchemeParser parser = new SchemeParser(lexer);
     lexer.setParser(parser);
-    parser.setASTFactory(new de.allerton.analysis.parser.TokenASTFactory());
+    parser.setASTFactory(new de.allerton.analysis.parser.TokenASTFactory(parser));
     parser.setASTNodeType("de.allerton.analysis.parser.TokenAST");    
     parser.setSymbolTable(sym);
 

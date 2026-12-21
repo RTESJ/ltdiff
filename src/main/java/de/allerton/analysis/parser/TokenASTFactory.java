@@ -22,6 +22,7 @@ package de.allerton.analysis.parser;
 
 import antlr.ASTPair;
 import antlr.ASTFactory;
+import antlr.Parser;
 import antlr.collections.AST;
 import antlr.collections.impl.ASTArray;
 import java.util.Vector;
@@ -31,6 +32,26 @@ import java.util.Vector;
  */
 public class TokenASTFactory extends ASTFactory
 {
+  /** The parser using this factory, or null if it never guesses. */
+  private final Parser _parser;
+
+  /** A factory for a parser without syntactic predicates. */
+  public TokenASTFactory() { this(null); }
+
+  /**
+   * A factory for parser, which may guess with syntactic predicates.
+   * While it guesses, no tree is built: the nodes are the tokens
+   * themselves (see create(Token)), so linking them in while guessing
+   * and again after rewinding would make a cycle.  ANTLR 2.7.1 guarded
+   * tree building itself; since 2.7.2 the generated code does not.
+   */
+  public TokenASTFactory(Parser parser) { _parser = parser; }
+
+  private boolean guessing()
+  {
+    return (_parser != null) && (_parser.getInputState().guessing > 0);
+  }
+
   /** Create a new empty AST node */
   public AST create() { return new TokenAST(); }
     
@@ -56,7 +77,7 @@ public class TokenASTFactory extends ASTFactory
   private int lastPosition = -1;
   public void addASTChild(ASTPair currentAST, AST child)
   {
-    if (child == null)
+    if (child == null || guessing())
       {
 	//super_addASTChild(currentAST, child);
 	return;

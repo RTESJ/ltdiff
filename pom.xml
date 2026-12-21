@@ -8,6 +8,11 @@
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <drools.version>10.2.0</drools.version>
+    <antlr.version>2.7.7</antlr.version>
+    <ant.version>1.10.15</ant.version>
+    <!-- Grammars and the lexers, parsers and token types made from them. -->
+    <antlr.grammars>${project.basedir}/src/main/antlr/de/allerton/analysis/parser</antlr.grammars>
+    <antlr.generated>${project.build.directory}/generated-sources/antlr</antlr.generated>
   </properties>
 
   <dependencies>
@@ -15,7 +20,7 @@
     <dependency>
       <groupId>antlr</groupId>
       <artifactId>antlr</artifactId>
-      <version>2.7.7</version>
+      <version>${antlr.version}</version>
     </dependency>
     <!-- Rule engine for renaming detection (replaces Jess). -->
     <dependency>
@@ -45,6 +50,111 @@
     </resources>
 
     <plugins>
+      <!--
+        Generates the lexers, parsers and token types from the ANTLR 2
+        grammars in src/main/antlr, a directory per package, into
+        target/generated-sources/antlr.  A grammar is only run again when
+        it is newer than its output.  ANTLR 2 knows nothing of packages, so
+        each grammar gets its package's output directory, and the grammars
+        are listed in dependency order: a grammar that imports a vocabulary
+        comes after the one that exports it.  The Common vocabularies are
+        written by hand, so they are copied to where ANTLR looks for them.
+        Not generated, in java: expandedjava.g and commentLexer.g, another
+        design of the Java lexer that would define the same classes as
+        java.g and comment.g, and test.g, an experiment nothing uses.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <?m2e execute onConfiguration,onIncremental?>
+            <id>antlr</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <taskdef name="antlr"
+                         classname="org.apache.tools.ant.taskdefs.optional.ANTLR"
+                         classpathref="maven.plugin.classpath"/>
+                <macrodef name="grammar">
+                  <attribute name="package"/>
+                  <attribute name="file"/>
+                  <sequential>
+                    <mkdir dir="${antlr.generated}/de/allerton/analysis/parser/@{package}"/>
+                    <antlr target="${antlr.grammars}/@{package}/@{file}"
+                           outputdirectory="${antlr.generated}/de/allerton/analysis/parser/@{package}"
+                           fork="true">
+                      <classpath refid="maven.plugin.classpath"/>
+                    </antlr>
+                  </sequential>
+                </macrodef>
+
+                <copy todir="${antlr.generated}/de/allerton/analysis/parser">
+                  <fileset dir="${antlr.grammars}" includes="*/CommonTokenTypes.txt"/>
+                </copy>
+
+                <grammar package="java" file="java.g"/>
+                <grammar package="java" file="expressionTree.g"/>
+                <grammar package="java" file="comment.g"/>
+                <grammar package="scheme" file="scheme.g"/>
+                <grammar package="scheme" file="comment.g"/>
+                <grammar package="c" file="c.g"/>
+                <grammar package="c" file="comment.g"/>
+                <grammar package="word" file="word.g"/>
+
+                <!-- ANTLR 2 writes new Integer(n), which is deprecated
+                     for removal. -->
+                <replace dir="${antlr.generated}" includes="**/*.java"
+                         token="new Integer(" value="Integer.valueOf("/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+        <dependencies>
+          <dependency>
+            <groupId>org.apache.ant</groupId>
+            <artifactId>ant</artifactId>
+            <version>${ant.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>org.apache.ant</groupId>
+            <artifactId>ant-antlr</artifactId>
+            <version>${ant.version}</version>
+          </dependency>
+          <dependency>
+            <groupId>antlr</groupId>
+            <artifactId>antlr</artifactId>
+            <version>${antlr.version}</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+
+      <!-- Compiles the generated code along with src/main/java. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <?m2e execute onConfiguration?>
+            <id>antlr-sources</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>add-source</goal>
+            </goals>
+            <configuration>
+              <sources>
+                <source>${antlr.generated}</source>
+              </sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>

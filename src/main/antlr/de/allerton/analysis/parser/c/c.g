@@ -105,7 +105,7 @@ options
     // Create a parser that reads from the scanner
     CParser parser = new CParser(lexer);
     lexer.setParser(parser);
-    parser.setASTFactory(new de.allerton.analysis.parser.TokenASTFactory());
+    parser.setASTFactory(new de.allerton.analysis.parser.TokenASTFactory(parser));
     parser.setASTNodeType("de.allerton.analysis.parser.TokenAST");    
     //parser.setSymbolTable(sym);
     // start parsing at the compilationUnit rule
