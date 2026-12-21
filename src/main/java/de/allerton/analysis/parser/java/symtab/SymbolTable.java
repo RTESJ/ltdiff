@@ -56,6 +56,13 @@ public class SymbolTable
   /** The class/interface that is currently beeing parsed. */
   private HasImports currentUnit;
 
+  /** The type parameters of the generic declaration whose header is being
+   ** parsed, and the references in that header, or null.  The class or
+   ** method they belong to does not exist until its header is complete;
+   ** they are put in its scope as soon as it does. */
+  private ArrayList<TypeParameterDef> pendingTypeParameters;
+  private ArrayList<Object> pendingReferences;
+
 
   /** All classes that are already known to the symboltable are stored in
    ** this variable. These are the parsed classes/interfaces as well as the
@@ -193,6 +200,7 @@ public class SymbolTable
     cl.setSuperInterfaces(interfaces);
     currentScope().add(cl);
     pushScope(cl);
+    adoptTypeParameters();
     addToLoadedClasses(cl);
     if (atom != null) saveDefinition(atom, cl);
     currentUnit = cl;
@@ -211,6 +219,7 @@ public class SymbolTable
     cl.setSuperInterfaces(ext);
     currentScope().add(cl);
     pushScope(cl);
+    adoptTypeParameters();
     addToLoadedClasses(cl);
     saveDefinition(atom, cl);
     currentUnit = cl;
@@ -269,7 +278,35 @@ public class SymbolTable
 
     currentScope().add(meth);
     pushScope(meth);
+    adoptTypeParameters();
     if (name != null) saveDefinition(name, meth);
+  }
+
+  /** Starts the type parameters of a generic declaration. */
+  public void beginTypeParameters() {
+    adoptTypeParameters();  // of a declaration that was never completed
+    pendingTypeParameters = new ArrayList<>();
+    pendingReferences = new ArrayList<>();
+  }
+
+  /** Defines a type parameter with the References to its bounds. */
+  public void defineTypeParameter(Atom atom, Object[] bounds) {
+    TypeParameterDef def = new TypeParameterDef(atom, bounds, this);
+    if (pendingTypeParameters != null) pendingTypeParameters.add(def);
+    saveDefinition(atom, def);
+  }
+
+  /** Puts the type parameters being parsed, and the references in the
+   ** header of their declaration, in the current scope. */
+  private void adoptTypeParameters() {
+    if (pendingTypeParameters == null) return;
+    ScopeDef scope = currentScope();
+    if (scope != null) {
+      for (TypeParameterDef def : pendingTypeParameters) scope.add(def);
+      for (Object ref : pendingReferences) scope.addUnresolved(ref);
+    }
+    pendingTypeParameters = null;
+    pendingReferences = null;
   }
 
   public void defineCatch(Atom cat, Definition param) {
@@ -330,7 +367,8 @@ public class SymbolTable
   }
 
   public void reference(TokenAST ref) {
-    currentScope().addUnresolved(ref);
+    if (pendingReferences != null) pendingReferences.add(ref);
+    else if (currentScope() != null) currentScope().addUnresolved(ref);
   }
   public void reference(Reference ref) {
     currentScope().addUnresolved(ref);
@@ -366,6 +404,7 @@ public class SymbolTable
   ///////////////////////////////////////////////////////////////////////////
 
   public void resolve() {
+    adoptTypeParameters();  // of a declaration that was never completed
     saveSummary();
     //printFullScope(pkg,false," ");
     //System.err.println("+++++++++++ resolving types... +++++++++++++");
@@ -432,7 +471,8 @@ public class SymbolTable
     ArrayList<String> classes = new ArrayList<>();
     for (de.allerton.analysis.parser.Definition d : getDefinitions().values()) {
       Definition def = (Definition)d;
-      if (def instanceof HasImports && def.getSignature() != null) {
+      if (def instanceof HasImports && !(def instanceof TypeParameterDef) &&
+          def.getSignature() != null) {
         classes.add(def.getQualifiedName());
         //System.err.println("visible: "+def.getQualifiedName());
       }
@@ -490,11 +530,17 @@ public class SymbolTable
       for (int i = 0; i < length; i++)
         resolveTypes(defs.get(i));
     } else {
-      if (def instanceof ScopeDef) {
+      if (def instanceof ScopeDef && !(def instanceof TypeParameterDef)) {
         pushScope(def);
         callContext.push(def);
-        for (Definition child : ((ScopeDef)def).getChildren().values())
-          resolveTypes(child);
+        // The type parameters first: the signatures of the others use
+        // the erasures of the type parameters, which are their bounds.
+        Collection<Definition> children =
+          ((ScopeDef)def).getChildren().values();
+        for (Definition child : children)
+          if (child instanceof TypeParameterDef) resolveTypes(child);
+        for (Definition child : children)
+          if (!(child instanceof TypeParameterDef)) resolveTypes(child);
         callContext.pop();
         popScope();
       }
@@ -513,6 +559,8 @@ public class SymbolTable
     
   // tree walker:
   void resolveReferences(Definition def) {
+    // a type parameter has no references of its own and is no class
+    if (def instanceof TypeParameterDef) return;
     if (def instanceof MultiDef) {
       ArrayList<Definition> defs = ((MultiDef)def).getDefs();
       int length = defs.size();
@@ -680,18 +728,29 @@ public class SymbolTable
     return erg;
   }
 
+  /** The type ref names where the scope current now is. */
   HasImports resolveType(Reference ref) {
+    return resolveType(ref, currentScope());
+  }
+
+  /** The type ref names in context, the scope it is used in. */
+  HasImports resolveType(Reference ref, ScopeDef context) {
     // Algorithm:
     //primitive? yes: -> easy
+    //type parameter of the context or a scope around it? yes: -> easy
     //full qualified?
     //yes: -> easy
     //no: traverse scopes, finally (on top-level) check imports
 
     for (Reference tmp=ref; tmp!=null; tmp=tmp.getNextScope())
       tmp.setPureReference(true);
-    
+
     PrimitiveDef prim = buildinResolve(ref);
     if (prim != null) return prim;
+
+    TypeParameterDef parameter =
+      findTypeParameter(ref, context != null ? context : currentScope());
+    if (parameter != null) return parameter;
 
         //System.err.println("Resolving: "+ref);
 
@@ -816,6 +875,21 @@ public class SymbolTable
     }
     //System.err.println("  not resolved: "+cl);
     return cl;
+  }
+
+  /** The type parameter that the simple name ref names in scope: that of
+   ** the innermost generic method, constructor or class around it. */
+  private TypeParameterDef findTypeParameter(Reference ref, ScopeDef scope) {
+    if (ref == null || ref.getNextScope() != null) return null;
+    for (; scope != null; scope = scope.getParentScope()) {
+      Definition def = scope.getChildren().get(ref.getName());
+      if (def instanceof TypeParameterDef) return (TypeParameterDef)def;
+      if (def instanceof MultiDef)
+        for (Definition one : ((MultiDef)def).getDefs())
+          if (one instanceof TypeParameterDef) return (TypeParameterDef)one;
+      if (scope instanceof PackageDef) break;
+    }
+    return null;
   }
 
   /** this routine traverses the inheritence hierarchy and looks for inner
@@ -1478,6 +1552,14 @@ public class SymbolTable
         actual == null || formal == null) return false;
     if (formal == anyObjectType)
       throw new RuntimeException("Oops, formal == anyObjectType!");
+    if (formal instanceof TypeParameterDef) {
+      // any type within the bounds, a primitive one being boxed
+      if (actual instanceof PrimitiveDef) return actual != pVoid;
+      HasImports object = loadClass("java.lang.Object");
+      for (HasImports bound : ((TypeParameterDef)formal).getBounds())
+        if (bound != object && !applicable(bound, actual)) return false;
+      return true;
+    }
     if (actual instanceof ArrayDef  && formal instanceof ArrayDef) {
       // both are Arrays:
       HasImports actualC = ((ArrayDef)actual).getComponent();

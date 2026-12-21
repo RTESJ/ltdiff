@@ -37,7 +37,7 @@ class ClassDef extends HasImports {
     super.resolveTypes(sym);
     Reference ref = null;
     if (superClass!=null && superClass instanceof Reference) {
-      superClass = sym.resolveType(ref = (Reference)superClass);
+      superClass = sym.resolveType(ref = (Reference)superClass, this);
       if (superClass != null)
         sym.addReferences(ref, (Definition)superClass);
     }
@@ -52,7 +52,7 @@ class ClassDef extends HasImports {
         if (superInterfaces[i]!=null && 
             superInterfaces[i] instanceof Reference) {
           superInterfaces[i] =
-            sym.resolveType(ref = (Reference)superInterfaces[i]);
+            sym.resolveType(ref = (Reference)superInterfaces[i], this);
           if (superInterfaces[i] != null)
             sym.addReferences(ref, (Definition)superInterfaces[i]);
         }

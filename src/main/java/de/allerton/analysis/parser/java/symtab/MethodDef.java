@@ -48,7 +48,7 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
     super.resolveTypes(sym);
     Reference ref;
     if (returnType!=null && returnType instanceof Reference) {
-      returnType = sym.resolveType(ref = (Reference)returnType);
+      returnType = sym.resolveType(ref = (Reference)returnType, this);
       if (returnType != null) {
         sym.addReferences(ref, (Definition)returnType);
         returnType =
@@ -68,7 +68,7 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
         if (exceptions[i]!=null &&
             exceptions[i] instanceof Reference) {
           exceptions[i] =
-            sym.resolveType(ref =(Reference)exceptions[i]);
+            sym.resolveType(ref =(Reference)exceptions[i], this);
           if (exceptions[i] != null)
             sym.addReferences(ref, (Definition)exceptions[i]);
         }
@@ -154,10 +154,11 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
     try {
       if (parameters != null)
         for (int i=0; i<parameters.length; i++) {
-          Definition def =
-            (Definition)((TypedDef)parameters[i]).getType();
-          if (def == null || def.getSignature()==null) return null;
-          erg += def.getSignature();
+          // the type parameters erased, as the signatures in Java have them
+          String signature = TypeParameterDef.erasedSignature(
+            (Definition)((TypedDef)parameters[i]).getType());
+          if (signature == null) return null;
+          erg += signature;
           if (i < (parameters.length-1)) erg += ",";
         }
     } catch (ClassCastException e) { return null; }

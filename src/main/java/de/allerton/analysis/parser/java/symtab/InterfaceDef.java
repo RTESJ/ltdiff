@@ -37,7 +37,7 @@ class InterfaceDef extends HasImports {
         if (superInterfaces[i]!=null && 
             superInterfaces[i] instanceof Reference) {
           superInterfaces[i] =
-            sym.resolveType(ref = (Reference)superInterfaces[i]);
+            sym.resolveType(ref = (Reference)superInterfaces[i], this);
           if (superInterfaces[i] != null)
             sym.addReferences(ref,(Definition)superInterfaces[i]);
         }

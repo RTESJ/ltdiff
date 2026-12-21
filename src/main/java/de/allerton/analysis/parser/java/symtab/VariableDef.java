@@ -38,7 +38,7 @@ public class VariableDef extends Definition implements TypedDef {
     Reference ref;
     //System.err.println("  *** "+type+" ("+getName()+")");
     if (type!=null && type instanceof Reference) {
-      type = sym.resolveType(ref = (Reference)type);
+      type = sym.resolveType(ref = (Reference)type, getParentScope());
       //System.err.println("   -> "+type);
       if (type != null) {
         sym.addReferences(ref, (Definition)type);

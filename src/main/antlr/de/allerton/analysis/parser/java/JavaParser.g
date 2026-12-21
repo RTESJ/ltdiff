@@ -407,8 +407,32 @@ options
     //System.err.println("Catch: param:"+param);
   }
 
+  /**
+   * The type parameters of a generic class, interface, record, method or
+   * constructor are defined in its scope, and so are the references in
+   * its header, though they come before it is defined.
+   */
+  public void beginTypeParameters() {
+    _symbolTable.beginTypeParameters();
+  }
+
+  public void defineTypeParameter(Token name, ArrayList<Reference> bounds) {
+    if (name == null) return;
+    _symbolTable.defineTypeParameter((Atom)name,
+                                     bounds != null ? bounds.toArray() : null);
+  }
+
+  /** bounds with bound, a bound of a type parameter, if there is one. */
+  private static ArrayList<Reference> addBound(ArrayList<Reference> bounds,
+                                              Reference bound) {
+    if (bound == null) return bounds;
+    if (bounds == null) bounds = new ArrayList<>();
+    bounds.add(bound);
+    return bounds;
+  }
+
   public void reference(TokenAST ref) {
-    if (ref == null || _symbolTable.currentScope() == null) return;
+    if (ref == null) return;
     _symbolTable.reference(ref);
     //System.err.println("Reference: ");
   }
@@ -708,19 +732,25 @@ typeArgument
   |     t2=typeSpec { typeReference($t2.tree); }
   ;
 
-// The type parameters of a generic class or method, of Java 5
+// The type parameters of a generic class or method, of Java 5.  They are
+//   defined in the scope of the class or method, as are the references
+//   in the rest of its header.
 typeParameters
-  :     LT typeParameter ( COMMA typeParameter )* GT
+  :     LT { beginTypeParameters(); }
+        typeParameter ( COMMA typeParameter )* GT
         { root_0 = TokenAST.tree(INODE_TYPE_PARAMETERS, "typeParameters",
                                   root_0);
         }
   ;
 
+// A type parameter with its bounds, which its definition resolves
 typeParameter
-  :     ( annotation )* IDENT
-        (       LITERAL_extends t=typeSpec { typeReference($t.tree); }
-                ( BAND t2=typeSpec { typeReference($t2.tree); } )*
+@init { ArrayList<Reference> bounds = null; }
+  :     ( annotation )* id=IDENT
+        (       LITERAL_extends t=typeSpec { bounds = addBound(bounds, $t.ref); }
+                ( BAND t2=typeSpec { bounds = addBound(bounds, $t2.ref); } )*
         )?
+        { defineTypeParameter($id, bounds); }
   ;
 
 // A (possibly-qualified) java identifier.  We start with the first IDENT
