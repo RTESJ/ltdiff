@@ -20,7 +20,7 @@
 
 package de.allerton.analysis.parser.c;
 
-import antlr.collections.AST;
+import de.allerton.analysis.parser.TokenAST;
 
 public class Scope
 {
@@ -29,17 +29,17 @@ public class Scope
   protected int block_count = 0;
   protected int class_count = 0;
 
-  public Scope getNewNamedScope(AST ast)
+  public Scope getNewNamedScope(TokenAST ast)
   {
     Scope scope = this;
 
-    if (ast.getType() == CTokenTypes.INODE_NAME)
+    if (ast.getType() == CLexer.INODE_NAME)
       {
 	StringBuffer name = new StringBuffer();
 
-	for (AST current = ast.getFirstChild();
+	for (TokenAST current = (TokenAST)ast.getFirstChild();
 	     current != null;
-	     current = current.getNextSibling())
+	     current = (TokenAST)current.getNextSibling())
 	  name.append(current.getText());
 	scope = scope.getNewNamedScope(name.toString());
       }
@@ -75,12 +75,17 @@ public class Scope
     return (_parent != null) ? _parent : this;
   }
 
-  public String getFullName(AST ast)
+  /**
+   * The full name of a name node, or of an identifier, which a parameter
+   * declaration gives.
+   */
+  public String getFullName(TokenAST ast)
   {
     if (ast == null) return toString();
-    else 
+    else
       {
-	String name = ast.getFirstChild().getText();
+	TokenAST first = (TokenAST)ast.getFirstChild();
+	String name = (first == null) ? ast.getText() : first.getText();
 	return toStringBuffer(new StringBuffer(name)).toString();
       }
   }

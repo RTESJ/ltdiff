@@ -1,152 +1,83 @@
-header
+/************************************************************************
+ *									*
+ * This file is part of James J. Hunt's Doctoral Thesis.		*
+ *									*
+ * Any usage without the permission of the author is prohibitted.	*
+ *									*
+ * Copyright 1997--2001 by James J. Hunt				*
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
+ *									*
+ ************************************************************************/
+/*
+ * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/c/comment.g.rca $
+ * $Revision: 1.10 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:04:24 2009 $
+ * $State: Released $
+ */
+
+//----------------------------------------------------------------------------
+// The Comment scanner: the CLexer matches a comment and gives what follows
+// its begin token to this lexer.  Its tokens are part of the comment.
+//----------------------------------------------------------------------------
+
+lexer grammar CCommentLexer;
+
+options
 {
-  /************************************************************************
-   *                                   									  *
-   * This file is part of James J. Hunt's Doctoral Thesis.		          *
-   *									                                  *
-   * Any usage without the permission of the author is prohibitted.	      *
-   *									                                  *
-   * Copyright 1997--2001 by James J. Hunt				                  *
-   * Hallesche Allee 11, D-76139 Karlsruhe, Germany			              *
-   *									                                  *
-   ************************************************************************/
-  /*
-   * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/c/comment.g.rca $
-   * $Revision: 1.10 $
-   * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
-   * $Author: jjh $
-   * $Date: Sun Oct  4 00:04:24 2009 $
-   * $State: Released $
-   */
-  
+  tokenVocab = CLexer;
+  superClass = TokenLexer;
+}
+
+@header
+{
   package de.allerton.analysis.parser.c;
-  
-  import de.allerton.analysis.parser.TokenAST;
-  import de.allerton.analysis.parser.InputState;
-  
-  import java.util.Vector;
-  import java.util.Stack;
-}
 
-// C Comment Parser
-
-//----------------------------------------------------------------------------
-// The Comment Parser
-//----------------------------------------------------------------------------
-
-class CommentParser extends Parser;
-options
-{
-  importVocab = Common;
-  exportVocab = Comment;
-  k = 2;                           // two token lookahead
-  codeGenMakeSwitchThreshold = 2;  // Some optimizations
-  codeGenBitsetTestThreshold = 3;
-  defaultErrorHandler = false;    // Don't generate parser error handlers
-  buildAST = true;
-  defaultErrorHandler = true;      // let ANTLR handle errors
-  ASTLabelType = "TokenAST";
-}
-
-{
-  public void setup()
-  {
-    setASTFactory(new de.allerton.analysis.parser.TokenASTFactory());
-    setASTNodeType("de.allerton.analysis.parser.TokenAST");
-  }
-}
-
-lineComment
-  :
-    SL_COMMENT_BEGIN
-    ( WORD | PUNCTUATION | SPECIALS | P_STAR | ML_COMMENT_BEGIN |
-      ML_COMMENT_END)* NEWLINE!
-	{ #lineComment = #([INODE_COMMENT, "comment"], #lineComment); }
-  ;
-
-mlComment
-  :
-    ML_COMMENT_BEGIN
-    ( WORD | PUNCTUATION | SPECIALS | NEWLINE! | P_STAR | ML_COMMENT_BEGIN )*
-    ML_COMMENT_END
-	{ #mlComment = #([INODE_COMMENT, "comment"], #mlComment); }
-  ;
-
-//----------------------------------------------------------------------------
-// The Comment scanner
-//----------------------------------------------------------------------------
-
-class CommentLexer extends Lexer;
-options
-{
-  // longestPossible = true;  // gobble characters to find the longest match
-  testLiterals = false;    // don't automatically test for literals
-  k = 4;                   // four characters of lookahead
-  charVocabulary = '\u0003'..'\uFFFE' ;  // all of UTF-16 but EOF
-}
-
-{
-  public void newline()
-  {
-    super.newline();
-    ((InputState)inputState).newline();
-  }
-
-  public void consume() throws antlr.CharStreamException
-  {
-    ((InputState)inputState).consume(text);
-    super.consume();
-  }
-
-  protected Token makeToken(int t)
-  {
-    TokenAST tok = (TokenAST)super.makeToken(t);
-    ((InputState)inputState).processToken(tok);
-    return tok;
-  }
+  import de.allerton.analysis.parser.TokenLexer;
 }
 
 // Every character belongs to one of the rules below.  A WORD is never
 // empty: an empty one matched any character no rule took, without
 // consuming it, so the lexer looped until memory ran out.
-WORD : (( '0'..'9') | ('A'..'Z') | ('a'..'z') |
-	  U_LETTER | U_MARK)+ ;
+WORD
+  : ( '0'..'9' | 'A'..'Z' | 'a'..'z' | U_LETTER | U_MARK )+
+  ;
 
-PUNCTUATION : (	'!' | '"' | '\'' | '(' | ')' | ',' | '-' | '.' |
-	  ':' | ';' | '?'  | '[' | ']' | '`' | '{' | '}' |
-	  U_PUNCT) ;
+PUNCTUATION
+  : ( '!' | '"' | '\'' | '(' | ')' | ',' | '-' | '.' | ':' | ';' | '?' | '['
+	| ']' | '`' | '{' | '}' | U_PUNCT)
+  ;
 
 // Symbols, other non-ASCII characters and control characters
-SPECIALS : ('#' | '$' | '%' | '&' | '+' | '<' | '=' |
-	  '/' | '>' | '@' | '\\' | '^' | '_' | '|' | '~' |
-	  U_OTHER | '\u0003'..'\u0008' | '\u000B' | '\u000E'..'\u001F' |
-	  '\u007F' ) ;
+SPECIALS
+  : ('#' | '$' | '%' | '&' | '+' | '<' | '=' | '/' | '>' | '@' | '\\' | '^'
+	| '_' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
+	| '\u000E'..'\u001F' | '\u007F' )
+  ;
 
 // Whitespace -- ignored
-SPACE : ( ' ' |
-	  '\t' { ((InputState)inputState).column += 7; } |
-	  '\f' |
-	  U_SPACE )
-	{ _ttype = Token.SKIP; } ;
+SPACE
+  : ( ' ' | '\t' | '\f' | U_SPACE )
+	{ skip(); }
+  ;
 
-NEWLINE	: // handle newlines
-	( "\r\n" | // Evil DOS
-	  '\r'   | // Macintosh
-	  '\n'   ) // Unix (the right way)
-	{ newline(); } ;
+// The SourceStream ends every line in '\n'.
+NEWLINE
+  : '\n'
+  ;
 
 P_STAR : '*';
 
-
 // multiple-line comments
-ML_COMMENT_BEGIN : "/*" ;
+ML_COMMENT_BEGIN : '/*' ;
 
-ML_COMMENT_END: "*/" { ((InputState)inputState).terminate(); } ;
+ML_COMMENT_END : '*/' { terminate(); } ;
 
 // BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.
 
-protected
+fragment
 U_LETTER
   : '\u00AA' | '\u00B5' | '\u00BA' | '\u00C0'..'\u00D6' | '\u00D8'..'\u00F6'
    | '\u00F8'..'\u02C1' | '\u02C6'..'\u02D1' | '\u02E0'..'\u02E4' | '\u02EC'
@@ -258,7 +189,7 @@ U_LETTER
    | '\uFFDA'..'\uFFDC'
   ;
 
-protected
+fragment
 U_MARK
   : '\u0300'..'\u036F' | '\u0483'..'\u0489' | '\u0591'..'\u05BD' | '\u05BF'
    | '\u05C1'..'\u05C2' | '\u05C4'..'\u05C5' | '\u05C7' | '\u0610'..'\u061A'
@@ -323,7 +254,7 @@ U_MARK
    | '\uFE20'..'\uFE2F' | '\uFF10'..'\uFF19'
   ;
 
-protected
+fragment
 U_PUNCT
   : '\u00A1' | '\u00A7' | '\u00AB' | '\u00B6'..'\u00B7' | '\u00BB'
    | '\u00BF' | '\u037E' | '\u0387' | '\u055A'..'\u055F'
@@ -360,13 +291,13 @@ U_PUNCT
    | '\uFF5B' | '\uFF5D' | '\uFF5F'..'\uFF65'
   ;
 
-protected
+fragment
 U_SPACE
   : '\u00A0' | '\u1680' | '\u2000'..'\u200A' | '\u2028'..'\u2029' | '\u202F'
    | '\u205F' | '\u3000'
   ;
 
-protected
+fragment
 U_OTHER
   : '\u0080'..'\u009F' | '\u00A2'..'\u00A6' | '\u00A8'..'\u00A9'
    | '\u00AC'..'\u00B4' | '\u00B8'..'\u00B9' | '\u00BC'..'\u00BE' | '\u00D7'
