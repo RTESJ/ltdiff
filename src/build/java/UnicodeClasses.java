@@ -37,7 +37,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 public class UnicodeClasses
 {
@@ -99,15 +98,8 @@ public class UnicodeClasses
   static final String BEGIN = "// BEGIN generated Unicode classes";
   static final String END = "// END generated Unicode classes";
 
-  /** An ANTLR 3 grammar starts with "grammar Name;", maybe qualified. */
-  static final Pattern ANTLR3 =
-    Pattern.compile("(?m)^\\s*((lexer|parser|tree)\\s+)?grammar\\s+\\w+\\s*;");
-
-  /**
-   * The rules, from the BEGIN to the END line, as protected rules of
-   * ANTLR 2 or fragment rules of ANTLR 3.
-   */
-  static String rules(boolean antlr3)
+  /** The rules, from the BEGIN to the END line, as ANTLR 3 fragments. */
+  static String rules()
   {
     StringBuilder out = new StringBuilder();
     out.append(BEGIN).append(": Unicode tables of Java ")
@@ -115,8 +107,7 @@ public class UnicodeClasses
     out.append("// src/build/java/UnicodeClasses.java, which explains them; do not edit.\n");
     for (Kind kind : Kind.values())
       {
-	out.append(antlr3 ? "\nfragment\n" : "\nprotected\n")
-	  .append(kind).append("\n  : ");
+	out.append("\nfragment\n").append(kind).append("\n  : ");
 	String separator = "";
 	int column = 4;
 	for (char[] range : ranges(kind))
@@ -144,11 +135,11 @@ public class UnicodeClasses
 	System.err.println("usage: java UnicodeClasses.java grammar.g ...");
 	System.exit(1);
       }
+    String rules = rules();
     for (String name : args)
       {
 	Path file = Path.of(name);
 	String text = Files.readString(file);
-	String rules = rules(ANTLR3.matcher(text).find());
 	int begin = text.indexOf(BEGIN);
 	int end = text.indexOf(END);
 	if (begin < 0 || end < begin)

@@ -6,14 +6,13 @@ package de.allerton.analysis.parser.java.symtab;
 import java.io.*;
 import java.util.*;
 import de.allerton.analysis.parser.TokenAST;
-import antlr.collections.AST;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.Reference;
 import de.allerton.analysis.parser.Definition;
 
 /**
- * Simple class to dump the contents of an AST to the output
+ * Simple class to dump the contents of a TokenAST to the output
  */
 public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
   private SymbolTable table;
@@ -23,7 +22,7 @@ public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
     this.table = table;
   }
     
-  public void visit(AST startNode) {
+  public void visit(TokenAST startNode) {
     line = column = 0;
     refs = new Vector();
     visitNode(startNode);
@@ -32,7 +31,7 @@ public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
   private int line, column;
   private Vector refs;
 
-  private void print(AST token) {
+  private void print(TokenAST token) {
     int targetLine = ((de.allerton.analysis.parser.Token)token).getLine();
     int targetColumn = ((de.allerton.analysis.parser.Token)token).getColumn();
     for (; line<targetLine; line++) {
@@ -69,8 +68,8 @@ public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
     refs.clear();
   }
   
-  private void visitNode(AST startNode) {
-    AST node;
+  private void visitNode(TokenAST startNode) {
+    TokenAST node;
 	
     for (node = startNode; node != null;
 	 node = ((TokenAST)node).getNextSiblingOrComment()) {

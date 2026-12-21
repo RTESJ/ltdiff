@@ -22,7 +22,7 @@ package de.allerton.analysis.parser.bytes;
 
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
-import de.allerton.analysis.parser.InputState;
+import de.allerton.analysis.parser.TokenLexer;
 
 public class ByteToken implements Atom
 {
@@ -81,7 +81,7 @@ public class ByteToken implements Atom
   public boolean isTerminator() { return _is_terminator; }
 
   public boolean isGroupStart() { return false; }
-  public int getBalanceType() { return InputState.BALANCE_DEFAULT; }
+  public int getBalanceType() { return TokenLexer.BALANCE_DEFAULT; }
   public Atom getParent() { return null; }
  
   public Atom findBalanceAtom() { return null; }

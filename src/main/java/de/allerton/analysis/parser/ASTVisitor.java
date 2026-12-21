@@ -4,12 +4,11 @@ package de.allerton.analysis.parser;
  *
  */
 import java.io.*;
-import antlr.collections.AST;
 
 /**
- * Simple class to dump the contents of an AST to the output
+ * Simple class to dump the contents of a TokenAST to the output
  */
-public class ASTVisitor implements antlr.ASTVisitor
+public class ASTVisitor
 {
   protected int level = 0;
   protected PrintStream out;
@@ -24,11 +23,11 @@ public class ASTVisitor implements antlr.ASTVisitor
     for (int i = 0; i < level; i++) out.print("   ");
   }
 
-  public void visit(AST node)
+  public void visit(TokenAST node)
   {
     // Flatten this level of the tree if it has no children
     boolean flatten = /* false */ true;
-    AST node2;
+    TokenAST node2;
     for (node2 = node; node2 != null ; node2 = node2.getNextSibling())
       {
 	if (node2.getFirstChild() != null)

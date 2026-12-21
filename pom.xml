@@ -8,19 +8,13 @@
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <drools.version>10.2.0</drools.version>
-    <antlr.version>2.7.7</antlr.version>
     <antlr3.version>3.5.2</antlr3.version>
     <!-- The lexers, parsers and token types made from the grammars. -->
     <antlr3.generated>${project.build.directory}/generated-sources/antlr3</antlr3.generated>
   </properties>
 
   <dependencies>
-    <!-- The parsers are ANTLR 3; the trees still implement ANTLR 2's AST. -->
-    <dependency>
-      <groupId>antlr</groupId>
-      <artifactId>antlr</artifactId>
-      <version>${antlr.version}</version>
-    </dependency>
+    <!-- The runtime of the parsers, which ANTLR 3 generates. -->
     <dependency>
       <groupId>org.antlr</groupId>
       <artifactId>antlr-runtime</artifactId>

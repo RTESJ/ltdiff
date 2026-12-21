@@ -22,10 +22,6 @@
 package de.allerton.analysis.parser;
 
 import de.allerton.analysis.suffix.Atom;
-import antlr.collections.AST;
-import antlr.collections.ASTEnumeration;
-import antlr.collections.impl.ASTEnumerator;
-import antlr.collections.impl.Vector;
 
 /**
  * A Child-Sibling Tree.
@@ -56,7 +52,7 @@ import antlr.collections.impl.Vector;
  * getFirstChildOrComment()
  */
 
-public class TokenAST extends Token implements Atom, AST
+public class TokenAST extends Token implements Atom
 {
   // parse time:
   private TokenAST _down = null;
@@ -74,16 +70,6 @@ public class TokenAST extends Token implements Atom, AST
   {
     setType(type);
     setText(text);
-  }
-
-  public void initialize(AST ast)
-  {
-    initialize(ast.getType(), ast.getText());
-  }
-
-  public void initialize(antlr.Token token)
-  {
-    initialize(token.getType(), token.getText());
   }
 
   /** The last child, if known; see lastChild(). */
@@ -191,53 +177,6 @@ public class TokenAST extends Token implements Atom, AST
 //        }
 //    }
 
- /** Add a node to the end of the child list for this node */
-  public void addChild(AST node)
-  {
-    System.err.println("addChild!");
-    TokenAST token;
-
-    if (node == null) return;
-    else if (null != (token = this._down))
-      {
-        while (token._right != null) token = token._right;
-        token._right = (TokenAST)node;
-        token._depth = _depth + 1;
-      }
-    else
-      {
-        this._down = (TokenAST)node;
-        token._depth = _depth + 1;
-      }
-  }
-
-  private
-  void doWorkForFindAll(Vector v, TokenAST target, boolean partialMatch)
-  {
-    TokenAST sibling;
-
-    // Start walking sibling lists, looking for matches.
-    for (sibling = this;
-         sibling != null;
-         sibling = (TokenAST)sibling.getNextSiblingOrComment())
-      {
-        if ((partialMatch && sibling.equalsTreePartial(target)) ||
-             (!partialMatch && sibling.equalsTree(target)))
-          v.appendElement(sibling);
-
-        // regardless of match or not, check any children for matches
-        if (sibling.getFirstChildOrComment() != null)
-          ((TokenAST)sibling.getFirstChildOrComment()).
-            doWorkForFindAll(v, target, partialMatch);
-      }
-  }
-
-  /** Is node t equal to this? */
-  public boolean equals(AST other)
-  {
-    return ((((Token)other).getType() == getType()) &&
-	    (((Token)other)._text == _text));
-  }
 
   /** Is node t equal to this? */
   public boolean equals(Atom other)
@@ -254,180 +193,44 @@ public class TokenAST extends Token implements Atom, AST
 	      (((Token)other_parent).getType() == getParent().getType()));
   }
 
-  /** Is node an exact structural and equals() match of this tree. The
-   * 'this' reference is considered the start of a sibling list.
-   */
-  public boolean equalsList(AST node)
-  {
-    TokenAST sibling;
-
-    // the empty tree is not a match of any non-null tree.
-    if (node == null) return false;
-
-    // Otherwise, start walking sibling lists. First mismatch, return false.
-    for (sibling = this;
-         sibling != null && node != null;
-         sibling = (TokenAST)sibling.getNextSiblingOrComment(),
-	   node = ((TokenAST) node).getNextSiblingOrComment())
-      {
-        // as a quick optimization, check roots first.
-        if (!sibling.equals(node)) return false;
-        // if roots match, do full list match test on children.
-        if (sibling.getFirstChildOrComment() != null)
-          {
-            if (!sibling.getFirstChildOrComment().
-		equalsList(((TokenAST)node).getFirstChildOrComment()))
-              return false;
-          }
-      }
-
-    if (sibling == null && node == null) return true;
-    // one sibling list has more than the other
-    else return false;
-  }
-
-  /** Is 'sub' a subtree of this list?
-   * The siblings of the root are NOT ignored.
-   */
-  public boolean equalsListPartial(AST sub)
-  {
-    TokenAST sibling;
-
-    // the empty tree is always a subset of any tree.
-    if (sub == null) return true;
-
-    // Otherwise, start walking sibling lists. First mismatch, return false.
-    for (sibling = this;
-         sibling != null && sub != null;
-         sibling = (TokenAST)sibling.getNextSiblingOrComment(),
-           sub = ((TokenAST) sub).getNextSiblingOrComment())
-      {
-        // as a quick optimization, check roots first.
-        if (sibling.getType() != sub.getType()) return false;
-        // if roots match, do partial list match test on children.
-        if (sibling.getFirstChildOrComment() != null)
-          if (!sibling.getFirstChildOrComment().
-	      equalsListPartial(((TokenAST)sub).getFirstChildOrComment()))
-            return false;
-      }
-
-    // nothing left to match in this tree, but subtree has more
-    if (sibling == null && sub != null) return false;
-    // either both are null or sibling has more, but subtree doesn't
-    else return true;
-  }
-
-  /** Is tree rooted at 'this' equal to 't'? The siblings
-   * of 'this' are ignored.
-   */
-  public boolean equalsTree(AST node)
-  {
-    // check roots first.
-    if (!this.equals(node)) return false;
-    // if roots match, do full list match test on children.
-    if (this.getFirstChildOrComment() != null)
-      {
-        if (!this.getFirstChildOrComment().
-	    equalsList(((TokenAST)node).getFirstChildOrComment()))
-	  return false;
-      }
-    return true;
-  }
-
-  /** Is 't' a subtree of the tree rooted at 'this'? The siblings
-   * of 'this' are ignored.
-   */
-  public boolean equalsTreePartial(AST sub)
-  {
-    // the empty tree is always a subset of any tree.
-    if (sub == null) return true;
-
-    // check roots first.
-    if (!this.equals(sub)) return false;
-    // if roots match, do full list partial match test on children.
-    if (this.getFirstChildOrComment() != null)
-      {
-        if (!this.getFirstChildOrComment().
-	    equalsListPartial(((TokenAST)sub).getFirstChildOrComment()))
-          return false;
-      }
-    return true;
-  }
-
-  /** Walk the tree looking for all exact subtree matches. Return
-   * an ASTEnumerator that lets the caller walk the list
-   * of subtree roots found herein.
-   */
-  public ASTEnumeration findAll(AST target)
-  {
-    Vector roots = new Vector(10);
-    TokenAST sibling;
-
-    // the empty tree cannot result in an enumeration
-    if (target == null) return null;
-
-    // find all matches recursively
-    doWorkForFindAll(roots, (TokenAST)target, false);
-
-    return new ASTEnumerator(roots);
-  }
-
-  /** Walk the tree looking for all subtrees. Return
-   * an ASTEnumerator that lets the caller walk the list
-   * of subtree roots found herein.
-   */
-  public ASTEnumeration findAllPartial(AST sub)
-  {
-    Vector roots = new Vector(10);
-    TokenAST sibling;
-
-    // the empty tree cannot result in an enumeration
-    if (sub == null) return null;
-
-    // find all matches recursively
-    doWorkForFindAll(roots, (TokenAST)sub, true);
-
-    return new ASTEnumerator(roots);
-  }
-
   /**
    * Get the first child of this node; null if not children
    * getNextSibling() and getFirstChild() do not return comment-nodes anymore.
    * If you want to get comments, you need to use getNextSiblingOrComment() and
    * getFirstChildOrComment()
    */
-  public AST getFirstChild() {
+  public TokenAST getFirstChild() {
     TokenAST tmp = _down;
     while (tmp != null && tmp.isComment())
       tmp = tmp._right;
     return tmp;
   }
-  public AST getFirstChildOrComment() { return _down; }
+  public TokenAST getFirstChildOrComment() { return _down; }
 
   /** Get the next sibling in line after this one
    * getNextSibling() and getFirstChild() do not return comment-nodes anymore.
    * If you want to get comments, you need to use getNextSiblingOrComment() and
    * getFirstChildOrComment()
    */
-  public AST getNextSibling() {
+  public TokenAST getNextSibling() {
     TokenAST tmp = _right;
     while (tmp != null && tmp.isComment())
       tmp = tmp._right;
     return tmp;
   }
-  public AST getNextSiblingOrComment() { return _right; }
+  public TokenAST getNextSiblingOrComment() { return _right; }
 
   /** Remove all children */
   public void removeChildren() { _down = null; _last = null; }
 
-  public void setFirstChild(AST child) { _down = (TokenAST)child; _last = null; }
+  public void setFirstChild(TokenAST child) { _down = child; _last = null; }
 
-  public void setNextSibling(AST next) { _right = (TokenAST)next; }
+  public void setNextSibling(TokenAST next) { _right = next; }
 
   public Atom findBalanceAtom()
   {
     int end_type = getBalanceType();
-    if (end_type == InputState.BALANCE_DEFAULT) return null;
+    if (end_type == TokenLexer.BALANCE_DEFAULT) return null;
     else
       {
         TokenAST result;

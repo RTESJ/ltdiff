@@ -24,9 +24,13 @@ import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
 import java.io.Serializable;
 
-public class Token extends antlr.Token
-  implements org.antlr.runtime.Token, Serializable
+public class Token implements org.antlr.runtime.Token, Serializable
 {
+  /**
+   * This variable holds the type of the current token.
+   */
+  protected int _type = INVALID_TOKEN_TYPE;
+
   /**
    * This variable holds the position of the current token.
    */
@@ -43,9 +47,7 @@ public class Token extends antlr.Token
   protected int _column = -1;
 
   /**
-   * This variable holds the label of the current token.  It has no
-   * initializer, which would clear the text the constructor of the
-   * superclass sets.
+   * This variable holds the label of the current token.
    */
   protected String _text;
 
@@ -74,9 +76,12 @@ public class Token extends antlr.Token
 
   protected int _balance_type = 0;
 
-  public Token() { super(); }
-  public Token(int type) { super(type); }
-  public Token(int type, String text) { super(type, text); }
+  public Token() { }
+  public Token(int type) { _type = type; }
+  public Token(int type, String text) { _type = type; setText(text); }
+
+  public int getType() { return _type; }
+  public void setType(int type) { _type = type; }
 
   public void setPosition(int position) { _position = position; }
   public void setLine(int line) { _line = line;}

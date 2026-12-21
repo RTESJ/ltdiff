@@ -25,7 +25,6 @@ import java.io.InputStream;
 
 import de.allerton.util.Chain;
 import de.allerton.util.Walker;
-import antlr.collections.AST;
 
 /***********************************************************************
  *
