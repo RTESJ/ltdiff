@@ -24,13 +24,17 @@ import java.io.Serializable;
 import de.allerton.util.Chain;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 import de.allerton.analysis.Language;
 import de.allerton.analysis.parser.Definition;
 import de.allerton.analysis.parser.Reference;
+import de.allerton.analysis.parser.Scope;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.TokenAST;
 
@@ -1302,7 +1306,68 @@ public class Merge extends Chain implements Serializable
     return true;
   }
 
-  // Not quite correct, should skip over definition body!
+  /**
+   * The definitions in the chunks from start up to end that are not
+   * within another of them, such as the parameters and local variables of
+   * a method are: the definitions that the nodes of the chunks add.
+   */
+  private static ArrayList<Definition> outerDefinitions(SymbolTable table,
+                                                        ChunkList.Chunk start,
+                                                        ChunkList.Chunk end)
+  {
+    ArrayList<Definition> all = new ArrayList<>();
+    Definition definition;
+    for (ChunkList.Chunk current = start;
+         current != end;
+         current = (ChunkList.Chunk)current.getNext())
+      if (null != (definition = table.findDefinition(current.getValue())))
+        all.add(definition);
+    Set<Object> inRange = Collections.newSetFromMap(new IdentityHashMap<>());
+    inRange.addAll(all);
+    ArrayList<Definition> result = new ArrayList<>();
+  outer:
+    for (Definition one : all)
+      {
+        for (Scope scope = one.getScope(); scope != null;
+             scope = scope.getScope())
+          if (inRange.contains(scope)) continue outer;
+        result.add(one);
+      }
+    return result;
+  }
+
+  /**
+   * Whether a definition that the left chunks add and one that the right
+   * ones add clash: they have the same name, and with signatures, the same
+   * signature too.  A definition without signature clashes by its name.
+   */
+  private static boolean clash(SymbolTable left_table,
+                               SymbolTable right_table,
+                               ChunkList.Chunk left_start,
+                               ChunkList.Chunk left_end,
+                               ChunkList.Chunk right_start,
+                               ChunkList.Chunk right_end,
+                               boolean signatures)
+  {
+    ArrayList<Definition> right_definitions =
+      outerDefinitions(right_table, right_start, right_end);
+    for (Definition left : outerDefinitions(left_table, left_start, left_end))
+      for (Definition right : right_definitions)
+        {
+          if (left.getName() == null ||
+              !left.getName().equals(right.getName()))
+            continue;
+          String left_signature = left.getSignature();
+          String right_signature = right.getSignature();
+          if (!signatures || left_signature == null ||
+              right_signature == null ||
+              left_signature.equals(right_signature))
+            return true;
+        }
+    return false;
+  }
+
+  /** Whether the two sides add no definitions of the same name. */
   private boolean isNameCompatible(SymbolTable left_table,
                                    SymbolTable right_table,
                                    ChunkList.Chunk left_start,
@@ -1313,28 +1378,14 @@ public class Merge extends Chain implements Serializable
                                    ArrayList<Atom> right_node_list)
 
   {
-    HashMap<String, Definition> left_definitions = new HashMap<>();
-    HashMap<String, Definition> right_definitions = new HashMap<>();
-    Definition definition;
-    for (ChunkList.Chunk current = left_start;
-         current != left_end;
-         current = (ChunkList.Chunk)current.getNext())
-      if (null != (definition = left_table.findDefinition(current.getValue())))
-        left_definitions.put(definition.getName(), definition);
-    for (ChunkList.Chunk current = right_start;
-         current != right_end;
-         current = (ChunkList.Chunk)current.getNext())
-      if (null != (definition = right_table.findDefinition(current.getValue())))
-        right_definitions.put(definition.getName(), definition);
-    for (String key : left_definitions.keySet())
-      {
-        if (key == null);
-        else if (null != right_definitions.get(key))
-          return false;
-      }
-    return true;
+    return !clash(left_table, right_table, left_start, left_end,
+                  right_start, right_end, false);
   }
 
+  /**
+   * Whether the two sides add no definitions of the same signature, so
+   * that overloaded methods may be kept from both.
+   */
   private boolean isSignatureCompatible(SymbolTable left_table,
                                         SymbolTable right_table,
                                         ChunkList.Chunk left_start,
@@ -1345,7 +1396,8 @@ public class Merge extends Chain implements Serializable
                                         ArrayList<Atom> right_node_list)
 
   {
-    return false;
+    return !clash(left_table, right_table, left_start, left_end,
+                  right_start, right_end, true);
   }
   /*
   private int debug_print(int value)
@@ -1398,7 +1450,7 @@ public class Merge extends Chain implements Serializable
         break;
       case Language.SIGNATURE_COMPATIBLE:
         // System.err.println("Signature Compatible");
-        if (isNameCompatible(left_table, right_table,
+        if (isSignatureCompatible(left_table, right_table,
                              left_start, left_end,
                              right_start, right_end,
                              left_node_list, right_node_list))

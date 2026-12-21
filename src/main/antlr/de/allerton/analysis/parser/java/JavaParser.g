@@ -953,26 +953,35 @@ classBlock[Token name]
 // Note that not all of these are really valid in an interface (constructors,
 // for example), and if this grammar were used for a compiler there would
 // need to be some semantic checks to make sure we're doing the right thing...
+// The tree of a member type is an INODE_CLASS, as that of a type in a
+// file, and that of a method or constructor an INODE_METHOD, so that a
+// merge may keep the ones both sides add; that of the others is an
+// INODE_STATEMENT.
 field
 @init
 { Reference type = null;
   Token name = null;
   ArrayList<Definition> param = null;
-  ArrayList<Reference> except = null; }
+  ArrayList<Reference> except = null;
+  int nodeType = INODE_STATEMENT;
+  String nodeText = "field"; }
   :     // method, constructor, or variable declaration
         (       m=modifiers
           (     (typeDefinitionStart)=>
                 { _mods = $m.mods; } typeDefinition[_mods]
                 // inner class, interface, enum, record or annotation type
+                { nodeType = INODE_CLASS; nodeText = "objectDef"; }
           |     ( typeParameters )?     // of a generic method or constructor
                 (       (IDENT LPAREN)=>
+                        { nodeType = INODE_METHOD; nodeText = "methodDef"; }
                         { _mods = $m.mods; } c=ctorHead[_mods]
                         { _name = $c.name; } compoundStatement[false, _name]
                         { popScope(); }
                         // constructor
                 |       (IDENT LCURLY)=> n=ident
                         // compact canonical constructor of a record
-                        { defineMethod($n.t, null, null, null, $m.mods);
+                        { nodeType = INODE_METHOD; nodeText = "methodDef";
+                          defineMethod($n.t, null, null, null, $m.mods);
                           _name = $n.t; }
                         compoundStatement[false, _name]
                         { popScope(); }
@@ -987,7 +996,8 @@ field
 
                                 // get the list of exceptions
                                 ( x=throwsClause { except = $x.except; } )?
-                                { defineMethod(name, type, param, except, $m.mods); }
+                                { nodeType = INODE_METHOD; nodeText = "methodDef";
+                                  defineMethod(name, type, param, except, $m.mods); }
                                 // the default of an element of an annotation type
                                 ( LITERAL_default elementValue )?
                                 ( { _name = name; } compoundStatement[false, _name]
@@ -1011,7 +1021,7 @@ field
           compoundStatement[false, null]
           { popScope(); }
         )
-        { root_0 = TokenAST.tree(INODE_STATEMENT, "field", root_0); }
+        { root_0 = TokenAST.tree(nodeType, nodeText, root_0); }
   ;
 
 
