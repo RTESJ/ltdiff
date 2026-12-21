@@ -21,6 +21,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -308,7 +309,7 @@ public class DiffWindow extends JFrame
                                 "Choose files to compare"),
               UIManager.getIcon("Tree.openIcon"),
               event -> withSelected(panel -> panel.chooseAndShowDifference()));
-      addSeparator();
+      add(Box.createHorizontalGlue());  // the exit button at the very right
       // Ends ltdiff, and so git difftool, however many windows are open.
       addIcon(Differencer.label("action.exit_all",
                                 "Close all windows and exit"),
