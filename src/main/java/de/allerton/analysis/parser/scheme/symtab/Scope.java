@@ -37,7 +37,7 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
     this.parentScope = parentScope;
     topLevel = false;
     definitions = new Hashtable();
-    //scopes = new Vector();	
+    //scopes = new Vector();    
   }
 
   public de.allerton.analysis.parser.Scope getScope() { return parentScope; }
@@ -73,12 +73,12 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
     //System.err.println("\nIn: "+getQualifiedName());
     if (unresolved!=null) {
       for (int i=0, l=unresolved.size(); i<l; i++) {
-	Reference ref = (Reference)unresolved.elementAt(i);
-	Variable def = sym.lookup(ref);
-	//  		if (def!=null) {
-	//  		    System.err.println("  Resolved: "+ref+" to: "+def);
-	//  		} else
-	//  		    System.err.println("  Not resolved: "+ref);
+        Reference ref = (Reference)unresolved.elementAt(i);
+        Variable def = sym.lookup(ref);
+        //              if (def!=null) {
+        //                  System.err.println("  Resolved: "+ref+" to: "+def);
+        //              } else
+        //                  System.err.println("  Not resolved: "+ref);
       }
     }
     unresolved = null;
@@ -114,8 +114,8 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
     String erg="";
     if (unresolved!=null)
       for (Enumeration e=unresolved.elements(); e.hasMoreElements(); ) {
-	Reference ref = (Reference)e.nextElement();
-	erg += "   "+space+ref+"\n";
+        Reference ref = (Reference)e.nextElement();
+        erg += "   "+space+ref+"\n";
       }
     return erg;
   }
@@ -141,7 +141,7 @@ class Scope implements Serializable, de.allerton.analysis.parser.Scope
   /** serializing... */
   private void writeObject(ObjectOutputStream out) throws IOException {
     out.writeBoolean(isSummarySave());
-	
+        
     if (isSummarySave()) {
       out.writeObject(definitions);
     } else

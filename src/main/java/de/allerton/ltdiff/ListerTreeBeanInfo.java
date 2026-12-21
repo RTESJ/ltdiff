@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/ListerTreeBeanInfo.java.rca $
@@ -44,29 +44,29 @@ public class ListerTreeBeanInfo extends SimpleBeanInfo
 
     try
       {
-	Class classParent = javax.swing.JTree.class;
-	Class classSelf = ListerTree.class;
+        Class classParent = javax.swing.JTree.class;
+        Class classSelf = ListerTree.class;
 
-	BeanInfo info = Introspector.getBeanInfo(classParent);
-	PropertyDescriptor parent_descriptor[] = info.getPropertyDescriptors();
-	int index = parent_descriptor.length;
+        BeanInfo info = Introspector.getBeanInfo(classParent);
+        PropertyDescriptor parent_descriptor[] = info.getPropertyDescriptors();
+        int index = parent_descriptor.length;
 
-	// The root is not a property of the tree: it is set on the Lister.
-	descriptor = new PropertyDescriptor[index + 1];
-	System.arraycopy(parent_descriptor, 0, descriptor, 0, index);
+        // The root is not a property of the tree: it is set on the Lister.
+        descriptor = new PropertyDescriptor[index + 1];
+        System.arraycopy(parent_descriptor, 0, descriptor, 0, index);
 
-	descriptor[index + 0] = new PropertyDescriptor("lister", classSelf);
+        descriptor[index + 0] = new PropertyDescriptor("lister", classSelf);
 
-	// Populate property descriptors
-	descriptor[index + 0].
-	  setDisplayName(_bundle.getString("tree.bean.lister.label"));
-	descriptor[index + 0].
-	  setShortDescription(_bundle.getString("tree.bean.lister.short"));
+        // Populate property descriptors
+        descriptor[index + 0].
+          setDisplayName(_bundle.getString("tree.bean.lister.label"));
+        descriptor[index + 0].
+          setShortDescription(_bundle.getString("tree.bean.lister.short"));
        }
     catch (IntrospectionException exception)
       {
-	System.out.println(_bundle.getString("error.message.introspection") +
-					     ": " + exception.getMessage());
+        System.out.println(_bundle.getString("error.message.introspection") +
+                                             ": " + exception.getMessage());
       }
 
     return descriptor;
@@ -86,15 +86,15 @@ public class ListerTreeBeanInfo extends SimpleBeanInfo
     switch (icon_type)
       {
       case BeanInfo.ICON_COLOR_16x16:
-	return ResourceHelper.loadImage("ListerTreeIconColor16.gif");
+        return ResourceHelper.loadImage("ListerTreeIconColor16.gif");
       case BeanInfo.ICON_COLOR_32x32:
-	return ResourceHelper.loadImage("ListerTreeIconColor32.gif");
+        return ResourceHelper.loadImage("ListerTreeIconColor32.gif");
       case BeanInfo.ICON_MONO_16x16:
-	return ResourceHelper.loadImage("ListerTreeIconMono16.gif");
+        return ResourceHelper.loadImage("ListerTreeIconMono16.gif");
       case BeanInfo.ICON_MONO_32x32:
-	return ResourceHelper.loadImage("ListerTreeIconMono32.gif");
+        return ResourceHelper.loadImage("ListerTreeIconMono32.gif");
       default:
-	return null;
+        return null;
       }
   }
 }

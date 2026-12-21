@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 2001 by James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 2001 by James J. Hunt                                      *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -52,7 +52,7 @@ public class MergeEngine
    *
    */
   public static Merge merge(String language_name, File alias, VersionSet base,
-			    VersionSet variant_1, VersionSet variant_2)
+                            VersionSet variant_1, VersionSet variant_2)
     throws IOException
   {
     Language language = Language.getLanguage(language_name);
@@ -81,42 +81,42 @@ public class MergeEngine
 
     Vector references_1 = new Vector();
     Mapping map_1 = language.findRenaming(difference_1,
-					  base_parse, variant_1_parse,
-					  references_1);
+                                          base_parse, variant_1_parse,
+                                          references_1);
     if (map_1 != null) map_1.insertRenamed(difference_1);
     long t7 = System.currentTimeMillis();
 
     Vector references_2 = new Vector();
     Mapping map_2 = language.findRenaming(difference_2,
-					  base_parse, variant_2_parse,
-					  references_2);
+                                          base_parse, variant_2_parse,
+                                          references_2);
     if (map_2 != null) map_2.insertRenamed(difference_2);
     long t8 = System.currentTimeMillis();
 
     if ((map_1 != null) && (map_2 != null))
       {
-	map_1.insertRenamed(difference_2, map_2);
-	map_2.insertRenamed(difference_1, map_1);
+        map_1.insertRenamed(difference_2, map_2);
+        map_2.insertRenamed(difference_1, map_1);
       }
     Merge merge = Merge.calculate(language,
-				  variant_1_parse.getTable(),
-				  variant_2_parse.getTable(),
-				  difference_1, difference_2);
+                                  variant_1_parse.getTable(),
+                                  variant_2_parse.getTable(),
+                                  difference_1, difference_2);
     long t9 = System.currentTimeMillis();
 
     Atom[] base_atoms = base_chunks.getAtoms();
     long end_time = System.currentTimeMillis();
     System.err.println("Timing " + base.getEntry(0).getName().getName() +
-		       "\t" + base_atoms.length +
-		       " p1 " + (t1 - t0) +
-		       " p2 " + (t2 - t1) +
-		       " p3 " + (t3 - t2) +
-		       " st " + (t4 - t3) +
-		       " d1 " + (t5 - t4) +
-		       " d2 " + (t6 - t5) +
-		       " r1 " + (t7 - t6) +
-		       " r2 " + (t8 - t7) +
-		       " m  " + (t9 - t8));
+                       "\t" + base_atoms.length +
+                       " p1 " + (t1 - t0) +
+                       " p2 " + (t2 - t1) +
+                       " p3 " + (t3 - t2) +
+                       " st " + (t4 - t3) +
+                       " d1 " + (t5 - t4) +
+                       " d2 " + (t6 - t5) +
+                       " r1 " + (t7 - t6) +
+                       " r2 " + (t8 - t7) +
+                       " m  " + (t9 - t8));
     return merge;
   }
 
@@ -129,22 +129,22 @@ public class MergeEngine
     int limit = args.length - 2;
     for (int i = 1; i < limit; i += 3)
       {
-	File base = new File(args[i]);
-	File variant_1 = new File(args[i + 1]);
-	File variant_2 = new File(args[i + 2]);
-	System.err.println(base + " - " + variant_1 + " - " + variant_2);
-	base_set.addEntry(base, base);
-	variant_1_set.addEntry(base, variant_1);
-	variant_2_set.addEntry(base, variant_2);
+        File base = new File(args[i]);
+        File variant_1 = new File(args[i + 1]);
+        File variant_2 = new File(args[i + 2]);
+        System.err.println(base + " - " + variant_1 + " - " + variant_2);
+        base_set.addEntry(base, base);
+        variant_1_set.addEntry(base, variant_1);
+        variant_2_set.addEntry(base, variant_2);
       }
 
     for (Enumeration e = base_set.elements(); e.hasMoreElements();)
       {
-	VersionEntry entry = (VersionEntry)e.nextElement();
-	File alias = entry.getAlias();
-	Merge result = merge(language, alias, base_set,
-			     variant_1_set, variant_2_set);
-	result.print(System.out);
+        VersionEntry entry = (VersionEntry)e.nextElement();
+        File alias = entry.getAlias();
+        Merge result = merge(language, alias, base_set,
+                             variant_1_set, variant_2_set);
+        result.print(System.out);
       }
   }
 

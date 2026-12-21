@@ -14,7 +14,7 @@ import java.io.File;
  ** definition in the parsed .java file. */
 public class PackageDef extends ScopeDef {
   PackageDef(String name, ScopeDef parentScope, Atom atom,
-	     SymbolTable table) {
+             SymbolTable table) {
     super(name, parentScope, atom, table);
   }
 

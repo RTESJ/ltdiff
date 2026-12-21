@@ -44,8 +44,8 @@ public abstract class SymbolTable {
 
     /** Sets the file that will be parsed */
     public void setFile(File file) {
-	this.file = (file.isAbsolute() ?
-		     file : new File(file.getAbsolutePath()));
+        this.file = (file.isAbsolute() ?
+                     file : new File(file.getAbsolutePath()));
     }
 
     // VERSIONSET
@@ -54,48 +54,48 @@ public abstract class SymbolTable {
 
     // BLOCKS
     public Block findBlock(Atom atom) {
-	return (atom != null ? (Block)blocks.get(atom) : null);
+        return (atom != null ? (Block)blocks.get(atom) : null);
     }
 
     public void saveBlock(Block block) {
-	blocks.put(block.getAtom(), block);
+        blocks.put(block.getAtom(), block);
     }
 
     public Enumeration enumerateBlocks() { return blocks.elements(); }
 
     // SIGNATURE
     public Object findSignature(String sig) {
-	return table.get(sig);
+        return table.get(sig);
     }
 
     public void saveSignature(String signature, Definition def) {
-	if (table.put(signature, def) != null)
-	    System.err.println(" Error in getSignature(). "+
-			       "Two equal signatures found: "+signature+
-			       "\nObject: "+def);
+        if (table.put(signature, def) != null)
+            System.err.println(" Error in getSignature(). "+
+                               "Two equal signatures found: "+signature+
+                               "\nObject: "+def);
     }
 
     // DEFINITIONS
     public Definition findDefinition(Atom atom) {
-	return (atom != null ? (Definition)definitions.get(atom) : null);
+        return (atom != null ? (Definition)definitions.get(atom) : null);
     }
 
     public void saveDefinition(Atom atom, Definition def) {
-	definitions.put(atom, def);
+        definitions.put(atom, def);
     }
 
     public Hashtable getDefinitions() {
-	return definitions;
+        return definitions;
     }
 
     // EXTERNAL DEFINITIONS
     public Vector getExternalDefinitions() {
-	return externalDefs;
+        return externalDefs;
     }
 
     public void saveExternalDefinition(Definition def) {
-	if (externalDefs.contains(def)) return;
-	externalDefs.addElement(def);
+        if (externalDefs.contains(def)) return;
+        externalDefs.addElement(def);
     }
 
     //////////////////////////////////////////////////////////////////////////
@@ -115,24 +115,24 @@ public abstract class SymbolTable {
     /** Returns the corresponding Reference to a Atom.
      ** It only creates a Reference if it does not already exist. */
     public Reference getRef(Atom atom) {
-	Reference ref = (Reference)references.get(atom);
-	if (ref == null) {
-	    ref = createReference(atom);
-	    references.put(atom, ref);
-	}
-	return ref;
+        Reference ref = (Reference)references.get(atom);
+        if (ref == null) {
+            ref = createReference(atom);
+            references.put(atom, ref);
+        }
+        return ref;
     }
 
     /** Checks if a Reference to a Atom exists and returns it
      **/
     public Reference lookupRef(Atom atom) {
-	return (atom != null && atom.getText() != null ?
-		(Reference)references.get(atom) : null);
+        return (atom != null && atom.getText() != null ?
+                (Reference)references.get(atom) : null);
     }
 
     /** Returns an Enumeration of all References. */
     public Enumeration references() {
-	return references.elements();
+        return references.elements();
     }
 
 }

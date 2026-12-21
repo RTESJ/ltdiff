@@ -23,14 +23,14 @@ public class Block {
     private int index = -1;
     
     public Block(SymbolTable symtab, Atom definition, Atom begin, Atom end,
-		 int type) {
-	this.definition = definition;
-	this.tokenBegin = begin;
-	this.tokenEnd = end;
-	this.symtab = symtab;
-	this.type = type;
-	//System.err.println(">>> "+definition+" : "+type+" : "+tokenBegin+
-	//" - "+tokenEnd);
+                 int type) {
+        this.definition = definition;
+        this.tokenBegin = begin;
+        this.tokenEnd = end;
+        this.symtab = symtab;
+        this.type = type;
+        //System.err.println(">>> "+definition+" : "+type+" : "+tokenBegin+
+        //" - "+tokenEnd);
     }
 
     public Block getParent() { return parentBlock; }
@@ -42,16 +42,16 @@ public class Block {
     public int getType() { return type; }
 
     public Atom getAtom() {
-	return definition;
+        return definition;
     }
     
     public Definition getDefinition() {
-	return symtab.findDefinition(definition);
+        return symtab.findDefinition(definition);
     }
     
     public boolean contains(int index) {
-	if (begin < 0) setVariables();
-	return (begin<=index && end>=index);
+        if (begin < 0) setVariables();
+        return (begin<=index && end>=index);
     }
     
     /** @returns -1 if index is smaller than the begin of the block
@@ -59,41 +59,41 @@ public class Block {
      **           0 if index lies inside of the block.
      */
     public int position(int index) {
-	if (begin < 0) setVariables();
-	if (index < begin) return -1;
-	if (index > end) return 1;
-	return 0;
+        if (begin < 0) setVariables();
+        if (index < begin) return -1;
+        if (index > end) return 1;
+        return 0;
     }
     
     public int getBegin() {
-	if (begin < 0) setVariables();
-	return begin;
+        if (begin < 0) setVariables();
+        return begin;
     }
     
     public int getEnd() {
-	if (begin < 0) setVariables();
-	return end;
+        if (begin < 0) setVariables();
+        return end;
     }
 
     public int getLength() {
-	if (begin < 0) setVariables();
-	return (end - begin +1);
+        if (begin < 0) setVariables();
+        return (end - begin +1);
     }
     
     public String toString() {
-	return "Block: " + getBegin() + "-" + getEnd();
+        return "Block: " + getBegin() + "-" + getEnd();
     }
 
     ////////////////////////////////////////////////////////////////////////
     private void setVariables() {
-	ChunkList.Chunk tmpBegin = null;
-	ChunkList.Chunk tmpEnd = null;
-	if ((tmpBegin=tokenBegin.getOwner()) == null ||
-	    (tmpEnd=tokenEnd.getOwner()) == null) {
-	    System.err.println("Problem in 'Block': "+getDefinition()+"!");
-	    return;
-	}
-	begin = tmpBegin.getIndex();
-	end = tmpEnd.getIndex();
+        ChunkList.Chunk tmpBegin = null;
+        ChunkList.Chunk tmpEnd = null;
+        if ((tmpBegin=tokenBegin.getOwner()) == null ||
+            (tmpEnd=tokenEnd.getOwner()) == null) {
+            System.err.println("Problem in 'Block': "+getDefinition()+"!");
+            return;
+        }
+        begin = tmpBegin.getIndex();
+        end = tmpEnd.getIndex();
     }
 }

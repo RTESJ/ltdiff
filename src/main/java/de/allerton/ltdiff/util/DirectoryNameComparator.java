@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/util/DirectoryNameComparator.java.rca $
@@ -43,14 +43,14 @@ public class DirectoryNameComparator implements Comparator
   {
     if (isDirectory(x))
       if (isDirectory(y))
-	return getName(x).compareTo(getName(y)) == 0;
+        return getName(x).compareTo(getName(y)) == 0;
       else
-	return false;
+        return false;
     else
       if (isDirectory(y))
-	return false;
+        return false;
       else
-	return getName(x).compareTo(getName(y)) == 0;
+        return getName(x).compareTo(getName(y)) == 0;
   }
 
   /**
@@ -63,14 +63,14 @@ public class DirectoryNameComparator implements Comparator
   {
     if (isDirectory(x))
       if (isDirectory(y))
-	return getName(x).compareTo(getName(y)) < 0;
+        return getName(x).compareTo(getName(y)) < 0;
       else
-	return true;
+        return true;
     else
       if (isDirectory(y))
-	return false;
+        return false;
       else
-	return getName(x).compareTo(getName(y)) < 0;
+        return getName(x).compareTo(getName(y)) < 0;
   }
 
   /**
@@ -83,13 +83,13 @@ public class DirectoryNameComparator implements Comparator
   {
     if (isDirectory(x))
       if (isDirectory(y))
-	return getName(x).compareTo(getName(y)) > 0;
+        return getName(x).compareTo(getName(y)) > 0;
       else
-	return false;
+        return false;
     else
       if (isDirectory(y))
-	return true;
+        return true;
       else
-	return getName(x).compareTo(getName(y)) > 0;
+        return getName(x).compareTo(getName(y)) > 0;
   }
 }

@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /**
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/compare/LineDifferenceBar.java.rca $
@@ -51,8 +51,8 @@ public class LineDifferenceBar extends DifferencePanel
 
     add(bar);
     new Constrain(this, bar, x_pos, 1, width, 3,
-		  GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-		  0, 0, 2, left, 2, right);
+                  GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                  0, 0, 2, left, 2, right);
     return bar;
   }
 
@@ -69,8 +69,8 @@ public class LineDifferenceBar extends DifferencePanel
     _middle = new LineConnectBar();
     add(_middle);
     new Constrain(this, _middle, 2, 1, 1, 3,
-		  GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 0, 2, 0);
+                  GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 0, 2, 0);
     _right = create_bar(3, 1, 0, 2);
     addMouseListener(new DownListener());
     addMouseMotionListener(new DragListener());
@@ -84,10 +84,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setForeground(color);
     if ((_left != null) && (color != null) && color.equals(getForeground())) 
       {
-	_left.setForeground(color);
-	_middle.setForeground(color);
-	_right.setForeground(color);
-	repaint();
+        _left.setForeground(color);
+        _middle.setForeground(color);
+        _right.setForeground(color);
+        repaint();
       }
   }
 
@@ -99,10 +99,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setBackground(color);
     if ((_left != null) && (color != null) && color.equals(getBackground())) 
       {
-	_left.setBackground(color);
-	_middle.setBackground(color);
-	_right.setBackground(color);
-	repaint();
+        _left.setBackground(color);
+        _middle.setBackground(color);
+        _right.setBackground(color);
+        repaint();
       }
   }
 
@@ -114,10 +114,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setDeleteColor(color);
     if ((color != null) && color.equals(getDeleteColor())) 
       {
-	_left.setDeleteColor(color);
-	_middle.setDeleteColor(color);
-	_right.setDeleteColor(color);
-	repaint();
+        _left.setDeleteColor(color);
+        _middle.setDeleteColor(color);
+        _right.setDeleteColor(color);
+        repaint();
       }
   }
 
@@ -129,10 +129,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setInsertColor(color);
     if ((color != null) && color.equals(getInsertColor())) 
       {
-	_left.setInsertColor(color);
-	_middle.setInsertColor(color);
-	_right.setInsertColor(color);
-	repaint();
+        _left.setInsertColor(color);
+        _middle.setInsertColor(color);
+        _right.setInsertColor(color);
+        repaint();
       }
   }
 
@@ -144,10 +144,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setCopyColor(color);
     if ((color != null) && color.equals(getCopyColor())) 
       {
-	_left.setCopyColor(color);
-	_middle.setCopyColor(color);
-	_right.setCopyColor(color);
-	repaint();
+        _left.setCopyColor(color);
+        _middle.setCopyColor(color);
+        _right.setCopyColor(color);
+        repaint();
       }
   }
 
@@ -159,10 +159,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setMultipleCopyColor(color);
     if ((color != null) && color.equals(getMultipleCopyColor())) 
       {
-	_left.setMultipleCopyColor(color);
-	_middle.setMultipleCopyColor(color);
-	_right.setMultipleCopyColor(color);
-	repaint();
+        _left.setMultipleCopyColor(color);
+        _middle.setMultipleCopyColor(color);
+        _right.setMultipleCopyColor(color);
+        repaint();
       }
   }
 
@@ -174,10 +174,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setUpSequenceColor(color);
     if ((color != null) && color.equals(getUpSequenceColor())) 
       {
-	_left.setUpSequenceColor(color);
-	_middle.setUpSequenceColor(color);
-	_right.setUpSequenceColor(color);
-	repaint();
+        _left.setUpSequenceColor(color);
+        _middle.setUpSequenceColor(color);
+        _right.setUpSequenceColor(color);
+        repaint();
       }
   }
 
@@ -189,10 +189,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setRenameColor(color);
     if ((color != null) && color.equals(getRenameColor())) 
       {
-	_left.setRenameColor(color);
-	_middle.setRenameColor(color);
-	_right.setRenameColor(color);
-	repaint();
+        _left.setRenameColor(color);
+        _middle.setRenameColor(color);
+        _right.setRenameColor(color);
+        repaint();
       }
   }
 
@@ -204,10 +204,10 @@ public class LineDifferenceBar extends DifferencePanel
     super.setRenameInsertColor(color);
     if ((color != null) && color.equals(getRenameInsertColor())) 
       {
-	_left.setRenameInsertColor(color);
-	_middle.setRenameInsertColor(color);
-	_right.setRenameInsertColor(color);
-	repaint();
+        _left.setRenameInsertColor(color);
+        _middle.setRenameInsertColor(color);
+        _right.setRenameInsertColor(color);
+        repaint();
       }
   }
 
@@ -266,22 +266,22 @@ public class LineDifferenceBar extends DifferencePanel
     public void mouseDragged(MouseEvent event)
     {
       synchronized (semaphore)
-	{
-	  int ratio = SUMMARY_VERTICAL_RATIO;
-	  int y = event.getY();
-	  int base = _left.getScrollBase();
-	  int new_base = base + (_last_mouse_y - y) / ratio;
-	  // Could also be getRight() since they both have the same size.
-	  int limit = _max_length - getLeft().getHeight() / ratio;
-	  if (new_base > limit) new_base = limit;
-	  // no else before the if since limit can be negative!
-	  if (new_base < 0) new_base = 0;
-	  _left.setScrollBase(new_base);
-	  _middle.setScrollBase(new_base);
-	  _right.setScrollBase(new_base);
-	  _last_mouse_y = y;
-	  if (base != new_base) repaint();
-	}
+        {
+          int ratio = SUMMARY_VERTICAL_RATIO;
+          int y = event.getY();
+          int base = _left.getScrollBase();
+          int new_base = base + (_last_mouse_y - y) / ratio;
+          // Could also be getRight() since they both have the same size.
+          int limit = _max_length - getLeft().getHeight() / ratio;
+          if (new_base > limit) new_base = limit;
+          // no else before the if since limit can be negative!
+          if (new_base < 0) new_base = 0;
+          _left.setScrollBase(new_base);
+          _middle.setScrollBase(new_base);
+          _right.setScrollBase(new_base);
+          _last_mouse_y = y;
+          if (base != new_base) repaint();
+        }
     }
   }
 }

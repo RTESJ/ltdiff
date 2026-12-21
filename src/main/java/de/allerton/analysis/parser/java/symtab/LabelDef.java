@@ -13,7 +13,7 @@ import de.allerton.analysis.suffix.Atom;
 /** This class represents a Java label. */
 public class LabelDef extends Definition {
   LabelDef(String name, ScopeDef parentScope, Atom atom,
-	   SymbolTable table) {
+           SymbolTable table) {
     super(name, parentScope, atom, table);
   }
 

@@ -1,12 +1,12 @@
 /*======================================================================*
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  *======================================================================*/
 
 /*
@@ -48,8 +48,8 @@ public class Merge extends Chain implements Serializable
   private ChunkList.Chunk[] _right_variant;
 
   public Merge(ChunkList.Chunk[] base,
-	       ChunkList.Chunk[] left_variant,
-	       ChunkList.Chunk[] right_variant)
+               ChunkList.Chunk[] left_variant,
+               ChunkList.Chunk[] right_variant)
   {
     _base = base;
     _left_variant = left_variant;
@@ -60,8 +60,8 @@ public class Merge extends Chain implements Serializable
   {
     int column = 0;
     for (Block element = (Block)getFirst();
-	 element != null;
-	 element = (Block)element.getNext())
+         element != null;
+         element = (Block)element.getNext())
       column = element.print(stream, column);
   }
 
@@ -131,29 +131,29 @@ public class Merge extends Chain implements Serializable
     {
       int end = _start + _length;
       if (!is_fat || (end == _chunks.length))
-	return _chunks[end - 1].getEndPosition();
+        return _chunks[end - 1].getEndPosition();
       else
-	return _chunks[end].getPosition();
+        return _chunks[end].getPosition();
     }
 
     public int print(PrintStream stream, int column)
     {
       if (_length > 0)
-	{
-	  ChunkList.Chunk chunk = getStart();
-	  column = chunk.reposition(stream, column);
-	  for (ChunkList.Chunk last = getEnd();
-	       chunk != last;
-	       chunk = (ChunkList.Chunk)chunk.getNext())
-	    {
-	      column = chunk.adjustIndent(stream, column);
-	      column = chunk.print(stream, column);
-	      column = chunk.advanceLine(stream, column);
-	    }
-	  column = chunk.adjustIndent(stream, column);
-	  column = chunk.print(stream, column);
-	  column = chunk.advanceLine(stream, column);
-	}
+        {
+          ChunkList.Chunk chunk = getStart();
+          column = chunk.reposition(stream, column);
+          for (ChunkList.Chunk last = getEnd();
+               chunk != last;
+               chunk = (ChunkList.Chunk)chunk.getNext())
+            {
+              column = chunk.adjustIndent(stream, column);
+              column = chunk.print(stream, column);
+              column = chunk.advanceLine(stream, column);
+            }
+          column = chunk.adjustIndent(stream, column);
+          column = chunk.print(stream, column);
+          column = chunk.advanceLine(stream, column);
+        }
 
       return column;
     }
@@ -191,8 +191,8 @@ public class Merge extends Chain implements Serializable
     private int _base_end;
 
     protected MoveBlock(boolean which,
-			int start, int end,
-			int base_start, int base_end)
+                        int start, int end,
+                        int base_start, int base_end)
     {
       super((which == LEFT) ? _left_variant : _right_variant, start, end);
       _base_start = base_start;
@@ -216,8 +216,8 @@ public class Merge extends Chain implements Serializable
     {
       if (!(other instanceof MoveBlock)) return false;
       else return ((_which == ((MoveBlock)other)._which) &&
-		   (_base_start == ((MoveBlock)other)._base_start) &&
-		   super.equals(other));
+                   (_base_start == ((MoveBlock)other)._base_start) &&
+                   super.equals(other));
     }
   }
 
@@ -288,7 +288,7 @@ public class Merge extends Chain implements Serializable
     private String _text;
 
     protected RenameBlock(boolean which, int start, int end,
-			  int base_start, int base_end, String text)
+                          int base_start, int base_end, String text)
     {
       super(which, start, end, base_start, base_end);
       _text = text;
@@ -326,80 +326,80 @@ public class Merge extends Chain implements Serializable
     private int _end_index;
     
     public BlockList(boolean which, int base_start, int base_end,
-		     Difference.Block current,
-		     Difference.Block next)
+                     Difference.Block current,
+                     Difference.Block next)
     {
       super();
       _which = which;
       _start_index = current.getStartIndex();
       
       if (current != next)
-	{
-	  for (;current != next; current = (Difference.Block)current.getNext())
-	    {
-	      int start = current.getStartIndex();
-	      int end = current.getEndIndex();
+        {
+          for (;current != next; current = (Difference.Block)current.getNext())
+            {
+              int start = current.getStartIndex();
+              int end = current.getEndIndex();
 
-	      if (current.isUpBlock())
-		{
-		  int block_start =
-		    ((Difference.MatchBlock)current).getMatchStartIndex();
-		  int common_start = Math.max(base_start, block_start);
-		  int common_end =
-		    ((Difference.MatchBlock)current).getMatchEndIndex();
-		  add(new CommonBlock(common_start, common_end));
-		  if (block_start < base_start)
-		    _start_index = ((Difference.MatchBlock)current).
-		      mapMatchIndex(base_start);
-		}
-	      else if (current.isCopyBlock())
-		{
-		  int common_start =
-		    ((Difference.MatchBlock)current).getMatchStartIndex();
-		  int common_end =
-		    ((Difference.MatchBlock)current).getMatchEndIndex();
-		  add(new MoveBlock(which, start, end,
-				    common_start, common_end));
-		}
-	      else if (current.isInsertBlock())
-		add(new InsertBlock(which, start, end));
-	      else if (current.isRenameInsertBlock())
-		{
-		  String text =
-		    ((Difference.RenameInsertBlock)current).getText();
-		  add(new RenameInsertBlock(which, start, end, text));
-		}		  
-	      else if (current.isRenameBlock())
-		{
-		  int common_start =
-		    ((Difference.MatchBlock)current).getMatchStartIndex();
-		  int common_end =
-		    ((Difference.MatchBlock)current).getMatchEndIndex();
-		  String text = ((Difference.RenameBlock)current).getText();
-		  add(new RenameBlock(which, start, end,
-				      common_start, common_end, text));
-		}
-	      _end_index = current.getEndIndex();
-	    }
-	  if ((current != null) && current.isUpBlock() &&
-	      (base_end >
-	       ((Difference.MatchBlock)current).getMatchStartIndex()))
-	    {
-	      int common_start =
-		((Difference.MatchBlock)current).getMatchStartIndex();
-	      add(new CommonBlock(common_start, base_end));
-	      _end_index =
-		((Difference.MatchBlock)current).mapMatchIndex(base_end);
-	    }
-	}
+              if (current.isUpBlock())
+                {
+                  int block_start =
+                    ((Difference.MatchBlock)current).getMatchStartIndex();
+                  int common_start = Math.max(base_start, block_start);
+                  int common_end =
+                    ((Difference.MatchBlock)current).getMatchEndIndex();
+                  add(new CommonBlock(common_start, common_end));
+                  if (block_start < base_start)
+                    _start_index = ((Difference.MatchBlock)current).
+                      mapMatchIndex(base_start);
+                }
+              else if (current.isCopyBlock())
+                {
+                  int common_start =
+                    ((Difference.MatchBlock)current).getMatchStartIndex();
+                  int common_end =
+                    ((Difference.MatchBlock)current).getMatchEndIndex();
+                  add(new MoveBlock(which, start, end,
+                                    common_start, common_end));
+                }
+              else if (current.isInsertBlock())
+                add(new InsertBlock(which, start, end));
+              else if (current.isRenameInsertBlock())
+                {
+                  String text =
+                    ((Difference.RenameInsertBlock)current).getText();
+                  add(new RenameInsertBlock(which, start, end, text));
+                }                 
+              else if (current.isRenameBlock())
+                {
+                  int common_start =
+                    ((Difference.MatchBlock)current).getMatchStartIndex();
+                  int common_end =
+                    ((Difference.MatchBlock)current).getMatchEndIndex();
+                  String text = ((Difference.RenameBlock)current).getText();
+                  add(new RenameBlock(which, start, end,
+                                      common_start, common_end, text));
+                }
+              _end_index = current.getEndIndex();
+            }
+          if ((current != null) && current.isUpBlock() &&
+              (base_end >
+               ((Difference.MatchBlock)current).getMatchStartIndex()))
+            {
+              int common_start =
+                ((Difference.MatchBlock)current).getMatchStartIndex();
+              add(new CommonBlock(common_start, base_end));
+              _end_index =
+                ((Difference.MatchBlock)current).mapMatchIndex(base_end);
+            }
+        }
       else if (base_start < base_end)
-	{
-	  add(new CommonBlock(base_start, base_end));
-	  _start_index =
-	    ((Difference.MatchBlock)current).mapMatchIndex(base_start);
-	  _end_index =
-	    ((Difference.MatchBlock)current).mapMatchIndex(base_end);
-	}
+        {
+          add(new CommonBlock(base_start, base_end));
+          _start_index =
+            ((Difference.MatchBlock)current).mapMatchIndex(base_start);
+          _end_index =
+            ((Difference.MatchBlock)current).mapMatchIndex(base_end);
+        }
     }
 
     public int getStartIndex() { return _start_index; }
@@ -431,7 +431,7 @@ public class Merge extends Chain implements Serializable
     public int print(PrintStream stream, int column)
     {
       for (int size = size(), index = 0; index < size; index++)
-	column = ((Block)get(index)).print(stream, column);
+        column = ((Block)get(index)).print(stream, column);
       return column;
     }
   }
@@ -446,16 +446,16 @@ public class Merge extends Chain implements Serializable
     private BlockList _right_blocks;
 
     protected ConflictBlock(int base_start, int base_end,
-			    Difference.Block left_current,
-			    Difference.Block left_next,
-			    Difference.Block right_current,
-			    Difference.Block right_next)
+                            Difference.Block left_current,
+                            Difference.Block left_next,
+                            Difference.Block right_current,
+                            Difference.Block right_next)
     {
       super(base_start, base_end);
       _left_blocks = new BlockList(LEFT, base_start, base_end,
-				   left_current, left_next);
+                                   left_current, left_next);
       _right_blocks = new BlockList(RIGHT, base_start, base_end,
-				    right_current, right_next);
+                                    right_current, right_next);
     }
 
     protected final BlockList getLeftBlockList() { return _left_blocks; }
@@ -532,28 +532,28 @@ public class Merge extends Chain implements Serializable
     {
       if (!(other instanceof ConflictBlock)) return false;
       else if (getLeftStart() != ((ConflictBlock)other).getLeftStart())
-	return false;
+        return false;
       else if (getLeftEnd() != ((ConflictBlock)other).getLeftEnd())
-	return false;
+        return false;
       else if (getRightStart() != ((ConflictBlock)other).getRightStart())
-	return false;
+        return false;
       else if (getRightEnd() != ((ConflictBlock)other).getRightEnd())
-	return false;
+        return false;
       else return super.equals(other);
     }
 
     private int writeConflict(PrintStream stream,
-			      ChunkList.Chunk chunk,
-			      ChunkList.Chunk last)
+                              ChunkList.Chunk chunk,
+                              ChunkList.Chunk last)
     {
       int column = 0;
       column = chunk.reposition(stream, column);
       for (; chunk != last; chunk = (ChunkList.Chunk)chunk.getNext())
-	{
-	  column = chunk.adjustIndent(stream, column);
-	  column = chunk.print(stream, column);
-	  column = chunk.advanceLine(stream, column);
-	}
+        {
+          column = chunk.adjustIndent(stream, column);
+          column = chunk.print(stream, column);
+          column = chunk.advanceLine(stream, column);
+        }
       column = chunk.adjustIndent(stream, column);
       column = chunk.print(stream, column);
       column = chunk.advanceLine(stream, column);
@@ -568,11 +568,11 @@ public class Merge extends Chain implements Serializable
       if (column > 0) stream.println();
       stream.println("========");
       if (getLength() > 0)
-	{
-	  column = writeConflict(stream, getStart(), getEnd());
-	  if (column > 0) stream.println();
-	  stream.println("========");
-	}
+        {
+          column = writeConflict(stream, getStart(), getEnd());
+          if (column > 0) stream.println();
+          stream.println("========");
+        }
       column = _right_blocks.print(stream, 0);
       if (column > 0) stream.println();
       stream.println(">>>>>>>>");
@@ -587,14 +587,14 @@ public class Merge extends Chain implements Serializable
     private boolean _which;
 
     protected DeleteConflictBlock(boolean which,
-				  int base_start, int base_end,
-				  Difference.Block current,
-				  Difference.Block next)
+                                  int base_start, int base_end,
+                                  Difference.Block current,
+                                  Difference.Block next)
     {
       super(which,
-	    adjustStart(base_start, current),
-	    adjustEnd(base_end, next, current.getDifference()),
-	    base_start, base_end);
+            adjustStart(base_start, current),
+            adjustEnd(base_end, next, current.getDifference()),
+            base_start, base_end);
       _blocks = new BlockList(which, base_start, base_end, current, next);
       _which = which;
     }
@@ -674,28 +674,28 @@ public class Merge extends Chain implements Serializable
     {
       if (!(other instanceof ConflictBlock)) return false;
       else if (getLeftStart() != ((ConflictBlock)other).getLeftStart())
-	return false;
+        return false;
       else if (getLeftEnd() != ((ConflictBlock)other).getLeftEnd())
-	return false;
+        return false;
       else if (getRightStart() != ((ConflictBlock)other).getRightStart())
-	return false;
+        return false;
       else if (getRightEnd() != ((ConflictBlock)other).getRightEnd())
-	return false;
+        return false;
       else return super.equals(other);
     }
 
     private int writeConflict(PrintStream stream,
-			      ChunkList.Chunk chunk,
-			      ChunkList.Chunk last)
+                              ChunkList.Chunk chunk,
+                              ChunkList.Chunk last)
     {
       int column = 0;
       column = chunk.reposition(stream, column);
       for (; chunk != last; chunk = (ChunkList.Chunk)chunk.getNext())
-	{
-	  column = chunk.adjustIndent(stream, column);
-	  column = chunk.print(stream, column);
-	  column = chunk.advanceLine(stream, column);
-	}
+        {
+          column = chunk.adjustIndent(stream, column);
+          column = chunk.print(stream, column);
+          column = chunk.advanceLine(stream, column);
+        }
       column = chunk.adjustIndent(stream, column);
       column = chunk.print(stream, column);
       column = chunk.advanceLine(stream, column);
@@ -707,22 +707,22 @@ public class Merge extends Chain implements Serializable
       if (column > 0) stream.println();
       stream.println("<<<<<<<<");
       if (_which == LEFT)
-	{
-	  column = _blocks.print(stream, 0);
-	  if (column > 0) stream.println();
-	  stream.println("########");
-	}
+        {
+          column = _blocks.print(stream, 0);
+          if (column > 0) stream.println();
+          stream.println("########");
+        }
       if (getLength() > 0)
-	{
-	  column = writeConflict(stream, getBaseStart(), getBaseEnd());
-	  if (column > 0) stream.println();
-	}
+        {
+          column = writeConflict(stream, getBaseStart(), getBaseEnd());
+          if (column > 0) stream.println();
+        }
       if (_which == RIGHT)
-	{
-	  stream.println("########");
-	  column = _blocks.print(stream, 0);
-	  if (column > 0) stream.println();
-	}
+        {
+          stream.println("########");
+          column = _blocks.print(stream, 0);
+          if (column > 0) stream.println();
+        }
       stream.println(">>>>>>>>");
       return 0;
     }
@@ -750,7 +750,7 @@ public class Merge extends Chain implements Serializable
   }
 
   private void addRenameInsertBlock(boolean which,
-				    Difference.RenameInsertBlock block)
+                                    Difference.RenameInsertBlock block)
   {
     int start = block.getStartIndex();
     int end = block.getEndIndex();
@@ -777,65 +777,65 @@ public class Merge extends Chain implements Serializable
    * @param right_next The block in the right variant following this range.
    */
   private void addConflictBlock(int start, int end,
-				Difference.Block left_current,
-				Difference.Block left_next,
-				Difference.Block right_current,
-				Difference.Block right_next)
+                                Difference.Block left_current,
+                                Difference.Block left_next,
+                                Difference.Block right_current,
+                                Difference.Block right_next)
   {
     append(new ConflictBlock(start, end,
-			     left_current, left_next,
-			     right_current, right_next));
+                             left_current, left_next,
+                             right_current, right_next));
   }
 
   private void addLeftDeleteConflictBlock(int start, int end,
-					     Difference.Block current,
-					     Difference.Block next)
+                                             Difference.Block current,
+                                             Difference.Block next)
   {
     append(new DeleteConflictBlock(LEFT, start, end, current, next));
   }
 
   private void addRightDeleteConflictBlock(int start, int end,
-					      Difference.Block current,
-					      Difference.Block next)
+                                              Difference.Block current,
+                                              Difference.Block next)
   {
     append(new DeleteConflictBlock(RIGHT, start, end, current, next));
   }
 
   private void addBlocks(boolean which, int start, int end,
-			 Difference.Block current, Difference.Block next)
+                         Difference.Block current, Difference.Block next)
   {
     for (;current != next; current = (Difference.Block)current.getNext())
       {
-	if (current.isCopyBlock())
-	  addMoveBlock(which, (Difference.MatchBlock)current);
-	else if (current.isInsertBlock())
-	  addInsertBlock(which, current);
-	else if (current.isRenameInsertBlock())
-	  addRenameInsertBlock(which, (Difference.RenameInsertBlock)current);
-	else if (current.isRenameBlock())
-	  addRenameBlock(which, (Difference.RenameBlock)current);
+        if (current.isCopyBlock())
+          addMoveBlock(which, (Difference.MatchBlock)current);
+        else if (current.isInsertBlock())
+          addInsertBlock(which, current);
+        else if (current.isRenameInsertBlock())
+          addRenameInsertBlock(which, (Difference.RenameInsertBlock)current);
+        else if (current.isRenameBlock())
+          addRenameBlock(which, (Difference.RenameBlock)current);
       }
   }
 
   public static Merge calculate(Language language,
-				SymbolTable left_table,
-				SymbolTable right_table,
-				Difference left_difference,
-				Difference right_difference)
+                                SymbolTable left_table,
+                                SymbolTable right_table,
+                                Difference left_difference,
+                                Difference right_difference)
   {
     ChunkList.Chunk[] base = left_difference.getBaseChunks();
     if (base != right_difference.getBaseChunks())
       throw new IllegalArgumentException("Bases not equal!");
     else
       {
-	ChunkList.Chunk[] left_variant = left_difference.getVariantChunks();
-	ChunkList.Chunk[] right_variant = right_difference.getVariantChunks();
-	Merge result = new Merge(base, left_variant, right_variant);
-	// Handle renaming
-	result.do_merge(language, left_table, right_table,
-			left_difference, right_difference, result);
-	// Resolve conflicts
-	return result;
+        ChunkList.Chunk[] left_variant = left_difference.getVariantChunks();
+        ChunkList.Chunk[] right_variant = right_difference.getVariantChunks();
+        Merge result = new Merge(base, left_variant, right_variant);
+        // Handle renaming
+        result.do_merge(language, left_table, right_table,
+                        left_difference, right_difference, result);
+        // Resolve conflicts
+        return result;
       }
   }
 
@@ -843,23 +843,23 @@ public class Merge extends Chain implements Serializable
   {
     if (block.isUpBlock())
       {
-	int match_index =
-	  ((Difference.MatchBlock)block).getMatchStartIndex();
-	return block.getStartIndex() + (base_start - match_index);
+        int match_index =
+          ((Difference.MatchBlock)block).getMatchStartIndex();
+        return block.getStartIndex() + (base_start - match_index);
       }
     else
       return block.getStartIndex();
   }
 
   private int adjustEnd(int base_end, Difference.Block block,
-			Difference difference)
+                        Difference difference)
   {
     if (block == null)
       return difference.getVariantLength();
     else if (block.isUpBlock())
       {
-	int match_index = ((Difference.MatchBlock)block).getMatchEndIndex();
-	return block.getEndIndex() + (base_end - match_index);
+        int match_index = ((Difference.MatchBlock)block).getMatchEndIndex();
+        return block.getEndIndex() + (base_end - match_index);
       }
     else
       return block.getEndIndex();
@@ -879,8 +879,8 @@ public class Merge extends Chain implements Serializable
     int _end;
 
     protected MergeHelper(Merge result,
-			  Difference left_difference,
-			  Difference right_difference)
+                          Difference left_difference,
+                          Difference right_difference)
     {
       _has_run = false;
       _result = result;
@@ -892,75 +892,75 @@ public class Merge extends Chain implements Serializable
     {
       if (_has_run) throw new RuntimeException();
       else
-	{
-	  _left_current = (Difference.Block)_left_difference.getFirst();
-	  _right_current = (Difference.Block)_right_difference.getFirst();
-	  _start = 0;
-	  while ((_left_current != null) && (_right_current != null))
-	    {
-	      align();
-	      fillGap();
-	      addCommon();
-	    }
-	}
+        {
+          _left_current = (Difference.Block)_left_difference.getFirst();
+          _right_current = (Difference.Block)_right_difference.getFirst();
+          _start = 0;
+          while ((_left_current != null) && (_right_current != null))
+            {
+              align();
+              fillGap();
+              addCommon();
+            }
+        }
     }
 
     private boolean aligned(Difference.Block left, Difference.Block right)
     {
       if ((left == null) && (right == null)) return true;
       else if ((left == null) || 
-	       (!left.isUpBlock() && !left.isRenameBlock()))
-	return false;
+               (!left.isUpBlock() && !left.isRenameBlock()))
+        return false;
       else if ((right == null) ||
-	       (!right.isUpBlock() && !right.isRenameBlock()))
-	return false;
+               (!right.isUpBlock() && !right.isRenameBlock()))
+        return false;
       else if (left.isUpBlock() != right.isUpBlock()) return false;
       else return ((((Difference.MatchBlock)left).getMatchStartIndex() <
-		    ((Difference.MatchBlock)right).getMatchEndIndex()) &&
-		   (((Difference.MatchBlock)right).getMatchStartIndex() <
-		    ((Difference.MatchBlock)left).getMatchEndIndex()));
+                    ((Difference.MatchBlock)right).getMatchEndIndex()) &&
+                   (((Difference.MatchBlock)right).getMatchStartIndex() <
+                    ((Difference.MatchBlock)left).getMatchEndIndex()));
     }
 
     private void align()
     {
       Difference.Block left, right;
       for (left = _left_current;
-	   (left != null) && !left.isUpBlock() && !left.isRenameBlock();
-	   left = (Difference.Block)left.getNext());
+           (left != null) && !left.isUpBlock() && !left.isRenameBlock();
+           left = (Difference.Block)left.getNext());
       for (right = _right_current;
-	   (right != null) && !right.isUpBlock() && !right.isRenameBlock();
-	   right = (Difference.Block)right.getNext());
+           (right != null) && !right.isUpBlock() && !right.isRenameBlock();
+           right = (Difference.Block)right.getNext());
       while (!aligned(left, right))
-	{
-	  if (left == null) right = null;
-	  else if (right == null) left = null;
-	  else if (!left.isUpBlock() && !left.isRenameBlock())
-	    while ((left != null) &&
-		   !left.isUpBlock() && !left.isRenameBlock())
-	      left = (Difference.Block)left.getNext();
-	  else if (!right.isUpBlock() && !right.isRenameBlock())
-	    while ((right != null) &&
-		   !right.isUpBlock() && !right.isRenameBlock())
-	      right = (Difference.Block)right.getNext();
-	  else if (left.isUpBlock() != right.isUpBlock())
-	    if (left.isUpBlock()) right = (Difference.Block)right.getNext();
-	    else left = (Difference.Block)left.getNext();
-	  else if (((Difference.MatchBlock)left).getMatchStartIndex() >=
-		   ((Difference.MatchBlock)right).getMatchEndIndex())
-	    right = (Difference.Block)right.getNext();
-	  else if (((Difference.MatchBlock)right).getMatchStartIndex() >=
-		   ((Difference.MatchBlock)left).getMatchEndIndex())
-	    left = (Difference.Block)left.getNext();
-	  else 
-	    throw new MergeException("Processing Error!");
-	}
+        {
+          if (left == null) right = null;
+          else if (right == null) left = null;
+          else if (!left.isUpBlock() && !left.isRenameBlock())
+            while ((left != null) &&
+                   !left.isUpBlock() && !left.isRenameBlock())
+              left = (Difference.Block)left.getNext();
+          else if (!right.isUpBlock() && !right.isRenameBlock())
+            while ((right != null) &&
+                   !right.isUpBlock() && !right.isRenameBlock())
+              right = (Difference.Block)right.getNext();
+          else if (left.isUpBlock() != right.isUpBlock())
+            if (left.isUpBlock()) right = (Difference.Block)right.getNext();
+            else left = (Difference.Block)left.getNext();
+          else if (((Difference.MatchBlock)left).getMatchStartIndex() >=
+                   ((Difference.MatchBlock)right).getMatchEndIndex())
+            right = (Difference.Block)right.getNext();
+          else if (((Difference.MatchBlock)right).getMatchStartIndex() >=
+                   ((Difference.MatchBlock)left).getMatchEndIndex())
+            left = (Difference.Block)left.getNext();
+          else 
+            throw new MergeException("Processing Error!");
+        }
       _left_next = left;
       _right_next = right;
       if (left != null)
-	_end = Math.max(((Difference.MatchBlock)left).getMatchStartIndex(),
-			((Difference.MatchBlock)right).getMatchStartIndex());
+        _end = Math.max(((Difference.MatchBlock)left).getMatchStartIndex(),
+                        ((Difference.MatchBlock)right).getMatchStartIndex());
       else
-	_end = _left_difference.getBaseLength();
+        _end = _left_difference.getBaseLength();
     }
 
     private boolean isLeftDelete()
@@ -968,7 +968,7 @@ public class Merge extends Chain implements Serializable
       int start = _left_current.getStartIndex();
       int end = _left_current.getEndIndex();
       return ((_left_current.getNext() == _left_next) &&
-	      (start == end) && (start == _start) && (end == _end));
+              (start == end) && (start == _start) && (end == _end));
     }
 
     private boolean isRightDelete()
@@ -976,7 +976,7 @@ public class Merge extends Chain implements Serializable
       int start = _right_current.getStartIndex();
       int end = _right_current.getEndIndex();
       return ((_right_current.getNext() == _right_next) &&
-	      (start == end) && (start == _start) && (end == _end));
+              (start == end) && (start == _start) && (end == _end));
     }
 
     private boolean isLeftUnchanged()
@@ -992,142 +992,142 @@ public class Merge extends Chain implements Serializable
     private boolean isEquivalentInsert()
     {
       if ((_left_next.getStartIndex()  - _left_current.getStartIndex()) !=
-	  (_right_next.getStartIndex() - _right_current.getStartIndex()))
-	return false;
+          (_right_next.getStartIndex() - _right_current.getStartIndex()))
+        return false;
       else
-	{
-	  for (ChunkList.Chunk end = _left_next.getStart(),
-		 left = _left_current.getStart(),
-		 right = _right_current.getStart();
-	       left != end;
-	       left = (ChunkList.Chunk)left.getNext(),
-		 right = (ChunkList.Chunk)right.getNext())
-	    if (!left.equals(right)) return false;
-	  return true;
-	}
+        {
+          for (ChunkList.Chunk end = _left_next.getStart(),
+                 left = _left_current.getStart(),
+                 right = _right_current.getStart();
+               left != end;
+               left = (ChunkList.Chunk)left.getNext(),
+                 right = (ChunkList.Chunk)right.getNext())
+            if (!left.equals(right)) return false;
+          return true;
+        }
     }
 
     private void fillGap()
     {
       if ((_left_current == _left_next) && (_right_current == _right_next));
       else if (isLeftDelete())
-	addRightInsertBlock(_start, _end, _right_current, _right_next);
+        addRightInsertBlock(_start, _end, _right_current, _right_next);
       else if (isRightDelete())
-	addLeftInsertBlock(_start,  _end, _left_current,  _left_next);
+        addLeftInsertBlock(_start,  _end, _left_current,  _left_next);
       else if (isLeftUnchanged())
-	addBlocks(RIGHT, _start, _end, _right_current, _right_next);
+        addBlocks(RIGHT, _start, _end, _right_current, _right_next);
       else if (isRightUnchanged())
-	addBlocks(LEFT,  _start, _end, _left_current,  _left_next);
+        addBlocks(LEFT,  _start, _end, _left_current,  _left_next);
       else if (isEquivalentInsert())
-	addBlocks(LEFT,  _start, _end, _left_current,  _left_next);
+        addBlocks(LEFT,  _start, _end, _left_current,  _left_next);
       else
-	addConflictBlock(_start, _end,
-			 _left_current, _left_next,
-			 _right_current, _right_next);
+        addConflictBlock(_start, _end,
+                         _left_current, _left_next,
+                         _right_current, _right_next);
     }
 
     private boolean isSafeDelete(Difference.Block current,
-				 Difference.Block next)
+                                 Difference.Block next)
     {
       while (current != next)
-	{
-	  if (!current.isUpBlock() && !current.isRenameBlock()) return false;
-	  else current = (Difference.Block)current.getNext();
-	}
+        {
+          if (!current.isUpBlock() && !current.isRenameBlock()) return false;
+          else current = (Difference.Block)current.getNext();
+        }
       return true;
     }
 
     private boolean containsMatch(Difference.Block current,
-				  Difference.Block next)
+                                  Difference.Block next)
     {
       while (current != next)
-	{
-	  if (current instanceof Difference.MatchBlock) return true;
-	  else current = (Difference.Block)current.getNext();
-	}
+        {
+          if (current instanceof Difference.MatchBlock) return true;
+          else current = (Difference.Block)current.getNext();
+        }
       return false;
     }
 
     private void addLeftInsertBlock(int base_start, int base_end,
-				       Difference.Block current,
-				       Difference.Block next)
+                                       Difference.Block current,
+                                       Difference.Block next)
     {
       if (base_start == base_end)
-	addBlocks(LEFT, base_start, base_end, current, next);
+        addBlocks(LEFT, base_start, base_end, current, next);
       else if (!isSafeDelete(current, next))
-	addLeftDeleteConflictBlock(base_start, base_end, current, next);
+        addLeftDeleteConflictBlock(base_start, base_end, current, next);
     }
 
     private void addRightInsertBlock(int base_start, int base_end,
-				       Difference.Block current,
-				       Difference.Block next)
+                                       Difference.Block current,
+                                       Difference.Block next)
     {
       if (base_start == base_end)
-	addBlocks(RIGHT, base_start, base_end, current, next);
+        addBlocks(RIGHT, base_start, base_end, current, next);
       else if (!isSafeDelete(current, next))
-	addRightDeleteConflictBlock(base_start, base_end, current, next);
+        addRightDeleteConflictBlock(base_start, base_end, current, next);
     }
 
     private void addCommon()
     {
       if (_left_next != null)
-	{
-	  Difference.MatchBlock left = (Difference.MatchBlock)_left_next;
-	  Difference.MatchBlock right = (Difference.MatchBlock)_right_next;
-	  int end = Math.min(left.getMatchEndIndex(),
-			     right.getMatchEndIndex());
-	  try
-	    {
-	      if (left.isRenameBlock())
-		addRenameBlock(LEFT, (Difference.RenameBlock)left);
-	      else
-		addCommonBlock(_end, end);
-	    }
+        {
+          Difference.MatchBlock left = (Difference.MatchBlock)_left_next;
+          Difference.MatchBlock right = (Difference.MatchBlock)_right_next;
+          int end = Math.min(left.getMatchEndIndex(),
+                             right.getMatchEndIndex());
+          try
+            {
+              if (left.isRenameBlock())
+                addRenameBlock(LEFT, (Difference.RenameBlock)left);
+              else
+                addCommonBlock(_end, end);
+            }
           catch (IllegalArgumentException arg) 
-	    {
-	      System.err.println(arg);
-	      System.err.println("   " + left.getMatchStartIndex() +
-				 " " + left.getMatchEndIndex());
-	      System.err.println("   " + right.getMatchStartIndex() +
-				 " " + right.getMatchEndIndex());
-	    }
-	  _start = end;
+            {
+              System.err.println(arg);
+              System.err.println("   " + left.getMatchStartIndex() +
+                                 " " + left.getMatchEndIndex());
+              System.err.println("   " + right.getMatchStartIndex() +
+                                 " " + right.getMatchEndIndex());
+            }
+          _start = end;
 
-	  if (left.getMatchEndIndex() == end)
-	    _left_current = (Difference.Block)left.getNext();
-	  else
-	    _left_current = left;
-	  if (right.getMatchEndIndex() == end)
-	    _right_current = (Difference.Block)right.getNext();
-	  else
-	    _right_current = right;
-	}
+          if (left.getMatchEndIndex() == end)
+            _left_current = (Difference.Block)left.getNext();
+          else
+            _left_current = left;
+          if (right.getMatchEndIndex() == end)
+            _right_current = (Difference.Block)right.getNext();
+          else
+            _right_current = right;
+        }
       else
-	{
-	  _start = _end;
-	  _left_current = null;
-	  _right_current = null;
-	}
+        {
+          _start = _end;
+          _left_current = null;
+          _right_current = null;
+        }
     }
   }
 
-  private void 	replaceConflict(ConflictBlock block,
-				Vector left_node_list, Vector right_node_list)
+  private void  replaceConflict(ConflictBlock block,
+                                Vector left_node_list, Vector right_node_list)
   {
     try
       {
-	if ((((Atom)left_node_list.lastElement()).getDepth() >
-	     ((Atom)right_node_list.lastElement()).getDepth()) ||
-	    (((Atom)left_node_list.firstElement()).getDepth() <
-	     ((Atom)right_node_list.firstElement()).getDepth()))
-	  replaceConflictRL(block);
-	else
-	  replaceConflictLR(block);
+        if ((((Atom)left_node_list.lastElement()).getDepth() >
+             ((Atom)right_node_list.lastElement()).getDepth()) ||
+            (((Atom)left_node_list.firstElement()).getDepth() <
+             ((Atom)right_node_list.firstElement()).getDepth()))
+          replaceConflictRL(block);
+        else
+          replaceConflictLR(block);
       }
     catch (NoSuchElementException exception) { replaceConflictLR(block); }
   }
 
-  private void 	replaceConflictLR(ConflictBlock block)
+  private void  replaceConflictLR(ConflictBlock block)
   {
     BlockList left = block.getLeftBlockList();
     BlockList right = block.getRightBlockList();
@@ -1138,7 +1138,7 @@ public class Merge extends Chain implements Serializable
     block.delete();
   }
 
-  private void 	replaceConflictRL(ConflictBlock block)
+  private void  replaceConflictRL(ConflictBlock block)
   {
     BlockList left = block.getLeftBlockList();
     BlockList right = block.getRightBlockList();
@@ -1170,19 +1170,19 @@ public class Merge extends Chain implements Serializable
     {
       boolean process = true;
       if (_start.getIndex() < _end.getIndex())
-	{
-	  while (_start.getDepth() > _end.getDepth())
-	    startStepUp();
-	  while (_start.getDepth() < _end.getDepth())
-	    process = endStepUp();
-	  while (process)
-	    {
-	      startStepUp();
-	      process = endStepUp();
-	    }
-	}
+        {
+          while (_start.getDepth() > _end.getDepth())
+            startStepUp();
+          while (_start.getDepth() < _end.getDepth())
+            process = endStepUp();
+          while (process)
+            {
+              startStepUp();
+              process = endStepUp();
+            }
+        }
       else if (_start.getIndex() == _end.getIndex())
-	add(_start);
+        add(_start);
     }
 
     /**
@@ -1196,20 +1196,20 @@ public class Merge extends Chain implements Serializable
       _is_first &= _start.isFirst();
       // System.err.println("Start Up " + _is_first + " " + _start + " " + _end);
       if (!_is_first)
-	{
-	  Atom result = addSiblings(_start);
-	  if (result == _end)
-	    _start = result;
-	  else
-	    _start =
-	      (Atom)((TokenAST)_start.getParent()).getNextSiblingOrComment();
-	}
+        {
+          Atom result = addSiblings(_start);
+          if (result == _end)
+            _start = result;
+          else
+            _start =
+              (Atom)((TokenAST)_start.getParent()).getNextSiblingOrComment();
+        }
       else if ((_start.getDepth() != _end.getDepth()) ||
-	       (_start.getParent() != _end.getParent()) ||
-	       (_start != _end) || (_is_last && _end.isLast()))
-	_start = _start.getParent();
+               (_start.getParent() != _end.getParent()) ||
+               (_start != _end) || (_is_last && _end.isLast()))
+        _start = _start.getParent();
       else
-	_start = addSiblings(_start);
+        _start = addSiblings(_start);
     }
 
     /**
@@ -1224,114 +1224,114 @@ public class Merge extends Chain implements Serializable
       // System.err.println("End Up " + _start + " " + _end);
       _is_last &= _end.isLast();
       if (_start == _end)
-	{
-	  add(_end);
-	  return false;
-	}
+        {
+          add(_end);
+          return false;
+        }
       else if (_is_last)
-	{
-	  _end = _end.getParent();
-	  return _end != null;
-	}
+        {
+          _end = _end.getParent();
+          return _end != null;
+        }
       else 
-	{
-	  Atom start =
-	    (Atom)((TokenAST)_end.getParent()).getFirstChildOrComment();
-	  addSiblings(start);
-	  add(_end);
-	  _end = _end.getParent();
-	  return _end != null;
-	}
+        {
+          Atom start =
+            (Atom)((TokenAST)_end.getParent()).getFirstChildOrComment();
+          addSiblings(start);
+          add(_end);
+          _end = _end.getParent();
+          return _end != null;
+        }
     }
 
     private Atom addSiblings(Atom start)
     {
       while ((start != null) && (start != _end))
-	{
-	  add(start);
-	  start = (Atom)((TokenAST)start).getNextSiblingOrComment();
-	}
+        {
+          add(start);
+          start = (Atom)((TokenAST)start).getNextSiblingOrComment();
+        }
       return start;
     }
   }
 
   // Not quite correct, probably also include definitions
   private boolean isReferenceCompatible(SymbolTable left_table,
-					SymbolTable right_table,
-					ChunkList.Chunk left_start,
-					ChunkList.Chunk left_end,
-					ChunkList.Chunk right_start,
-					ChunkList.Chunk right_end)
+                                        SymbolTable right_table,
+                                        ChunkList.Chunk left_start,
+                                        ChunkList.Chunk left_end,
+                                        ChunkList.Chunk right_start,
+                                        ChunkList.Chunk right_end)
   {
     Hashtable left_references = new Hashtable();
     Hashtable right_references = new Hashtable();
     Reference reference = null;
     for (ChunkList.Chunk current = left_start;
-	 current != left_end;
-	 current = (ChunkList.Chunk)current.getNext())
+         current != left_end;
+         current = (ChunkList.Chunk)current.getNext())
       if (null != (reference = left_table.lookupRef(current.getValue())))
-	left_references.put(reference.getName(), reference);
+        left_references.put(reference.getName(), reference);
     for (ChunkList.Chunk current = right_start;
-	 current != right_end;
-	 current = (ChunkList.Chunk)current.getNext())
+         current != right_end;
+         current = (ChunkList.Chunk)current.getNext())
       if (null != (reference = right_table.lookupRef(current.getValue())))
-	right_references.put(reference.getName(), reference);
+        right_references.put(reference.getName(), reference);
     Enumeration keys = left_references.keys();
     while (keys.hasMoreElements())
       {
-	Object key = keys.nextElement();
-	if (key == null);
-	else if (null == (reference = (Reference)right_references.get(key)));
-	else if ((!reference.isPureReference()) ||
-		 (!((Reference)left_references.get(key)).isPureReference()))
-	  return false;
+        Object key = keys.nextElement();
+        if (key == null);
+        else if (null == (reference = (Reference)right_references.get(key)));
+        else if ((!reference.isPureReference()) ||
+                 (!((Reference)left_references.get(key)).isPureReference()))
+          return false;
       }
     return true;
   }
 
   // Not quite correct, should skip over definition body!
   private boolean isNameCompatible(SymbolTable left_table,
-				   SymbolTable right_table,
-				   ChunkList.Chunk left_start,
-				   ChunkList.Chunk left_end,
-				   ChunkList.Chunk right_start,
-				   ChunkList.Chunk right_end,
-				   Vector left_node_list,
-				   Vector right_node_list)
+                                   SymbolTable right_table,
+                                   ChunkList.Chunk left_start,
+                                   ChunkList.Chunk left_end,
+                                   ChunkList.Chunk right_start,
+                                   ChunkList.Chunk right_end,
+                                   Vector left_node_list,
+                                   Vector right_node_list)
 
   {
     Hashtable left_definitions = new Hashtable();
     Hashtable right_definitions = new Hashtable();
     Definition definition;
     for (ChunkList.Chunk current = left_start;
-	 current != left_end;
-	 current = (ChunkList.Chunk)current.getNext())
+         current != left_end;
+         current = (ChunkList.Chunk)current.getNext())
       if (null != (definition = left_table.findDefinition(current.getValue())))
-	left_definitions.put(definition.getName(), definition);
+        left_definitions.put(definition.getName(), definition);
     for (ChunkList.Chunk current = right_start;
-	 current != right_end;
-	 current = (ChunkList.Chunk)current.getNext())
+         current != right_end;
+         current = (ChunkList.Chunk)current.getNext())
       if (null != (definition = right_table.findDefinition(current.getValue())))
-	right_definitions.put(definition.getName(), definition);
+        right_definitions.put(definition.getName(), definition);
     Enumeration keys = left_definitions.keys();
     while (keys.hasMoreElements())
       {
-	Object key = keys.nextElement();
-	if (key == null);
-	else if (null != right_definitions.get(key))
-	  return false;
+        Object key = keys.nextElement();
+        if (key == null);
+        else if (null != right_definitions.get(key))
+          return false;
       }
     return true;
   }
 
   private boolean isSignatureCompatible(SymbolTable left_table,
-					SymbolTable right_table,
-					ChunkList.Chunk left_start,
-					ChunkList.Chunk left_end,
-					ChunkList.Chunk right_start,
-					ChunkList.Chunk right_end,
-					Vector left_node_list,
-					Vector right_node_list)
+                                        SymbolTable right_table,
+                                        ChunkList.Chunk left_start,
+                                        ChunkList.Chunk left_end,
+                                        ChunkList.Chunk right_start,
+                                        ChunkList.Chunk right_end,
+                                        Vector left_node_list,
+                                        Vector right_node_list)
 
   {
     return false;
@@ -1344,9 +1344,9 @@ public class Merge extends Chain implements Serializable
   }
   */
   private void resolveConflictBlock(Language language,
-				    SymbolTable left_table,
-				    SymbolTable right_table,
-				    ConflictBlock block)
+                                    SymbolTable left_table,
+                                    SymbolTable right_table,
+                                    ConflictBlock block)
   {
     // block.print(System.err, 0);
     ChunkList.Chunk left_start = _left_variant[block.getLeftStartIndex()];
@@ -1354,80 +1354,80 @@ public class Merge extends Chain implements Serializable
     ChunkList.Chunk right_start = _right_variant[block.getRightStartIndex()];
     ChunkList.Chunk right_end = _right_variant[block.getRightEndIndex() - 1];
     Vector left_node_list = new NodeList(left_start.getValue(),
-					 left_end.getValue());
+                                         left_end.getValue());
     Vector right_node_list = new NodeList(right_start.getValue(),
-					  right_end.getValue());
+                                          right_end.getValue());
     /*
     System.err.println("nodes " + left_start.getText() +
-		       " " + left_end.getText() +
-		       " " + left_node_list.size());
+                       " " + left_end.getText() +
+                       " " + left_node_list.size());
     System.err.println("      " + right_start.getText() +
-		       " " + right_end.getText() +
-		       " " + right_node_list.size());
+                       " " + right_end.getText() +
+                       " " + right_node_list.size());
     */
     switch (language.compatibility(left_node_list, right_node_list))
       {
       case Language.INCOMPATIBLE:
-	// System.err.println("Incompatible");
-	break;
+        // System.err.println("Incompatible");
+        break;
       case Language.REFERENCE_COMPATIBLE:
-	// System.err.println("Reference Compatible");
-	if (isReferenceCompatible(left_table, right_table,
-				  left_start, left_end,
-				  right_start, right_end))
-	  replaceConflict(block, left_node_list, right_node_list);
-	break;
+        // System.err.println("Reference Compatible");
+        if (isReferenceCompatible(left_table, right_table,
+                                  left_start, left_end,
+                                  right_start, right_end))
+          replaceConflict(block, left_node_list, right_node_list);
+        break;
       case Language.NAME_COMPATIBLE:
-	// System.err.println("Name Compatible");
-	if (isNameCompatible(left_table, right_table,
-			     left_start, left_end,
-			     right_start, right_end,
-			     left_node_list, right_node_list))
-	  replaceConflict(block, left_node_list, right_node_list);
-	break;
+        // System.err.println("Name Compatible");
+        if (isNameCompatible(left_table, right_table,
+                             left_start, left_end,
+                             right_start, right_end,
+                             left_node_list, right_node_list))
+          replaceConflict(block, left_node_list, right_node_list);
+        break;
       case Language.SIGNATURE_COMPATIBLE:
-	// System.err.println("Signature Compatible");
-	if (isNameCompatible(left_table, right_table,
-			     left_start, left_end,
-			     right_start, right_end,
-			     left_node_list, right_node_list))
-	  replaceConflict(block, left_node_list, right_node_list);
-	break;
+        // System.err.println("Signature Compatible");
+        if (isNameCompatible(left_table, right_table,
+                             left_start, left_end,
+                             right_start, right_end,
+                             left_node_list, right_node_list))
+          replaceConflict(block, left_node_list, right_node_list);
+        break;
       case Language.COMPATIBLE:
-	// System.err.println("Compatible");
-	replaceConflict(block, left_node_list, right_node_list);
-	break;
+        // System.err.println("Compatible");
+        replaceConflict(block, left_node_list, right_node_list);
+        break;
       }
   }
 
   private Merge resolveConflicts(Language language,
-				 SymbolTable left_table,
-				 SymbolTable right_table,
-				 Merge result)
+                                 SymbolTable left_table,
+                                 SymbolTable right_table,
+                                 Merge result)
   {
     for (Block next, current = (Block)result.getFirst();
-	 current != null;
-	 current = next)
+         current != null;
+         current = next)
       {
-	next = (Block)current.getNext();
-	if (current.isConflictBlock())
-	  resolveConflictBlock(language, left_table, right_table,
-			       (ConflictBlock)current);
-	else if (current.isLeftDeleteConflictBlock())
-	  {
-	  }
-	else if (current.isRightDeleteConflictBlock())
-	  {
-	  }
+        next = (Block)current.getNext();
+        if (current.isConflictBlock())
+          resolveConflictBlock(language, left_table, right_table,
+                               (ConflictBlock)current);
+        else if (current.isLeftDeleteConflictBlock())
+          {
+          }
+        else if (current.isRightDeleteConflictBlock())
+          {
+          }
       }
     return result;
   }
 
   private Merge do_merge(Language language,
-			 SymbolTable left_table, SymbolTable right_table,
-			 Difference left_difference,
-			 Difference right_difference,
-			 Merge result)
+                         SymbolTable left_table, SymbolTable right_table,
+                         Difference left_difference,
+                         Difference right_difference,
+                         Merge result)
   {
     MergeHelper helper =
       new MergeHelper(result, left_difference, right_difference);

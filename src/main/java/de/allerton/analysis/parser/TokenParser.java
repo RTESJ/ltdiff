@@ -33,21 +33,21 @@ public abstract class TokenParser extends Parser
     if (root == null || !root.isNil()) return root;
     TokenAST first = (TokenAST)root.getFirstChildOrComment();
     for (TokenAST node = first; node != null;
-	 node = (TokenAST)node.getNextSiblingOrComment())
+         node = (TokenAST)node.getNextSiblingOrComment())
       node.setParent(null);
     return first;
   }
 
   protected Object recoverFromMismatchedToken(IntStream input, int type,
-					      BitSet follow)
+                                              BitSet follow)
     throws RecognitionException
   {
     throw new MismatchedTokenException(type, input);
   }
 
   public Object recoverFromMismatchedSet(IntStream input,
-					 RecognitionException e,
-					 BitSet follow)
+                                         RecognitionException e,
+                                         BitSet follow)
     throws RecognitionException
   {
     throw e;

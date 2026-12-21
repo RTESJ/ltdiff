@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.analysis package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1999--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.analysis package.               *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1999--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/renaming/Renaming.java.rca $
@@ -65,7 +65,7 @@ public abstract class Renaming
   private Renaming() { /* illegal */ }
 
   public Renaming(Difference diff, ParserResult base_parse,
-		  ParserResult variant_parse)
+                  ParserResult variant_parse)
   {
     // System.err.println("renaming...");
 
@@ -97,35 +97,35 @@ public abstract class Renaming
     java.net.URL url = getRuleFile();
     if (url == null)
       System.err.println("  renaming rules for " + mapping.getLanguage() +
-			 " not found!");
+                         " not found!");
     else
       {
-	try
-	  {
-	    session = kieBaseFor(url).newKieSession();
-	    session.setGlobal("renaming", this);
-	    for (Enumeration defs = baseTable.getDefinitions().elements();
-		 defs.hasMoreElements();)
-	      {
-		Definition def = (Definition)defs.nextElement();
-		DefinitionFact fact = createDefinitionFact(def);
-		if (fact != null)
-		  {
-		    session.insert(fact);
-		    putInMapping(def);
-		  }
-	      }
-	    session.fireAllRules();
-	  }
-	catch (RuntimeException e)
-	  {
-	    e.printStackTrace();
-	  }
-	finally
-	  {
-	    if (session != null) session.dispose();
-	    session = null;
-	  }
+        try
+          {
+            session = kieBaseFor(url).newKieSession();
+            session.setGlobal("renaming", this);
+            for (Enumeration defs = baseTable.getDefinitions().elements();
+                 defs.hasMoreElements();)
+              {
+                Definition def = (Definition)defs.nextElement();
+                DefinitionFact fact = createDefinitionFact(def);
+                if (fact != null)
+                  {
+                    session.insert(fact);
+                    putInMapping(def);
+                  }
+              }
+            session.fireAllRules();
+          }
+        catch (RuntimeException e)
+          {
+            e.printStackTrace();
+          }
+        finally
+          {
+            if (session != null) session.dispose();
+            session = null;
+          }
       }
     referenceMapping = null;
     comparisons = null;
@@ -138,8 +138,8 @@ public abstract class Renaming
     KieBase base = KIE_BASES.get(key);
     if (base == null)
       {
-	base = buildKieBase(ruleFile);
-	KIE_BASES.put(key, base);
+        base = buildKieBase(ruleFile);
+        KIE_BASES.put(key, base);
       }
     return base;
   }
@@ -157,23 +157,23 @@ public abstract class Renaming
       "1.0.0"));
     try (java.io.InputStream in = ruleFile.openStream())
       {
-	byte[] rules = in.readAllBytes();
-	// Drools expects a rule file in the folder of the package it declares.
-	java.util.regex.Matcher pkg = RULE_PACKAGE.matcher(
-	  new String(rules, java.nio.charset.StandardCharsets.UTF_8));
-	String folder = pkg.find() ? pkg.group(1).replace('.', '/') + "/" : "";
-	kfs.write("src/main/resources/" + folder + file, rules);
+        byte[] rules = in.readAllBytes();
+        // Drools expects a rule file in the folder of the package it declares.
+        java.util.regex.Matcher pkg = RULE_PACKAGE.matcher(
+          new String(rules, java.nio.charset.StandardCharsets.UTF_8));
+        String folder = pkg.find() ? pkg.group(1).replace('.', '/') + "/" : "";
+        kfs.write("src/main/resources/" + folder + file, rules);
       }
     catch (java.io.IOException e)
       {
-	throw new java.io.UncheckedIOException("Cannot read " + ruleFile, e);
+        throw new java.io.UncheckedIOException("Cannot read " + ruleFile, e);
       }
     KieBuilder builder =
       services.newKieBuilder(kfs).buildAll(ExecutableModelProject.class);
     Results results = builder.getResults();
     if (results.hasMessages(Message.Level.ERROR))
       throw new IllegalStateException("Errors in " + ruleFile + ":\n" +
-				      results.getMessages(Message.Level.ERROR));
+                                      results.getMessages(Message.Level.ERROR));
     return services.newKieContainer(builder.getKieModule().getReleaseId())
       .getKieBase();
   }
@@ -187,10 +187,10 @@ public abstract class Renaming
       variantBlocks[i] = new Blocks();
     // variant...
     for (Enumeration blocks = variantTable.enumerateBlocks();
-	 blocks.hasMoreElements();)
+         blocks.hasMoreElements();)
       {
-	Block b = (Block)blocks.nextElement();
-	variantBlocks[b.getType()].addBlock(b);
+        Block b = (Block)blocks.nextElement();
+        variantBlocks[b.getType()].addBlock(b);
       }
   }
 
@@ -199,7 +199,7 @@ public abstract class Renaming
     xRefs = new ExternalReferences();
     if (xRefFiles != null)
       xRefs.load(xRefFiles, baseTable);
-    //  	System.err.println(xRefs);
+    //          System.err.println(xRefs);
   }
 
   public void putInMapping(Definition from) { mapping.addMapping(from); }
@@ -213,15 +213,15 @@ public abstract class Renaming
     Hashtable fromTable = (Hashtable)referenceMapping.get(from);
     if (fromTable != null)
       {
-	Vector pairs = (Vector)fromTable.get(to);
-	if (pairs != null)
-	  { 
-	    for (Enumeration elements = pairs.elements(); elements.hasMoreElements();)
-	      {
-		Pair pair = (Pair)elements.nextElement();
-		mapping.addMapping(pair.from, pair.to);
-	      }
-	  }
+        Vector pairs = (Vector)fromTable.get(to);
+        if (pairs != null)
+          { 
+            for (Enumeration elements = pairs.elements(); elements.hasMoreElements();)
+              {
+                Pair pair = (Pair)elements.nextElement();
+                mapping.addMapping(pair.from, pair.to);
+              }
+          }
       }
   }
 
@@ -243,11 +243,11 @@ public abstract class Renaming
     ChunkList.Chunk[] chunksB = mapper.mapToVariants(baseIndex+1);
     Atom result = null;
     if (chunksA.length > 0 && chunksB.length > 0 &&
-	chunksB[0].getIndex() - chunksA[0].getIndex() == 2 &&
-	variantAtomList[chunksA[0].getIndex() + 1].getType() ==
-	baseAtom.getType())
+        chunksB[0].getIndex() - chunksA[0].getIndex() == 2 &&
+        variantAtomList[chunksA[0].getIndex() + 1].getType() ==
+        baseAtom.getType())
       {
-	result = variantAtomList[chunksA[0].getIndex()+1];
+        result = variantAtomList[chunksA[0].getIndex()+1];
       }
   
     if (result == null) return null;
@@ -269,43 +269,43 @@ public abstract class Renaming
 //      int upIndex = -1;
 
 //      //      if (baseAtom.getOwner() == null) {
-//      //  	    System.err.println("No Owner: "+baseAtom);
-//      //  	    return null;
-//      //  	}
+//      //          System.err.println("No Owner: "+baseAtom);
+//      //          return null;
+//      //      }
 //      int baseIndex = baseAtom.getOwner().getIndex();
 //      ChunkList.Chunk[] chunksA = mapper.mapToVariants(baseIndex-1);
 //      ChunkList.Chunk[] chunksB = mapper.mapToVariants(baseIndex+1);
 //      for (int i = 0; i < chunksA.length; i++)
 //        for (int j = 0; j < chunksB.length; j++)
-//  	{
-//  	  if (chunksB[j].getIndex() - chunksA[i].getIndex() == 2 &&
-//  	      variantAtomList[chunksA[i].getIndex() + 1].getType() ==
-//  	      baseAtom.getType())
-//  	    {
-//  	      if (i == mapper.upBlockIndex(baseIndex - 1) &&
-//  		  j == mapper.upBlockIndex(baseIndex + 1))
-//  		upIndex = collection.size();
-//  	      collection.addElement(variantAtomList[chunksA[i].getIndex()+1]);
-//  	    }
-//  	}
+//      {
+//        if (chunksB[j].getIndex() - chunksA[i].getIndex() == 2 &&
+//            variantAtomList[chunksA[i].getIndex() + 1].getType() ==
+//            baseAtom.getType())
+//          {
+//            if (i == mapper.upBlockIndex(baseIndex - 1) &&
+//                j == mapper.upBlockIndex(baseIndex + 1))
+//              upIndex = collection.size();
+//            collection.addElement(variantAtomList[chunksA[i].getIndex()+1]);
+//          }
+//      }
 //      if (collection.size() == 0) return null;
 //      Atom[] result = new Atom[collection.size() + (upIndex == -1 ? 1 : 0)];
 //      result[0] = (Atom)(upIndex == -1 ? null :
-//  		       collection.elementAt(upIndex));
+//                     collection.elementAt(upIndex));
 //      for (int i = 0, pos = 1, length = collection.size(); i < length; i++)
 //        if (i != upIndex)
-//  	result[pos++] = (Atom)collection.elementAt(i);
+//      result[pos++] = (Atom)collection.elementAt(i);
 //      return result;
 //    }
     
   /** Called from the rules (via the compare methods) while they fire. */
   protected void assertComparison(String type, Definition name,
-				  Definition similarTo, int similarity,
-				  int relevance)
+                                  Definition similarTo, int similarity,
+                                  int relevance)
   {
     if (similarity == 0 || relevance == 0) return;  // ????
-    // 	if (similarTo == null) {
-    // 	  System.err.println(" %%% "+name+" %%% "+similarTo+" %%% "+type);
+    //  if (similarTo == null) {
+    //    System.err.println(" %%% "+name+" %%% "+similarTo+" %%% "+type);
     //  }
     Comparison c =
       new Comparison(type, name, similarTo, similarity, relevance);
@@ -318,20 +318,20 @@ public abstract class Renaming
   {
     try
       {
-	//System.err.println("### " + def);
-	Atom[] variantAtom = findInVariant(def.getAtom());
-	if (variantAtom == null) return; 
-	for (int i = 0; i < variantAtom.length; i++)
-	  {
-	  if (variantAtom[i] != null)
-	    {
-	      Definition variantDef =
-		variantTable.findDefinition(variantAtom[i]);
-	      if (variantDef != null)
-		assertComparison(Comparison.DEFINITION, def, variantDef,
-				 (i == 0 ? 100 : 80), 1);
-	    }
-	}
+        //System.err.println("### " + def);
+        Atom[] variantAtom = findInVariant(def.getAtom());
+        if (variantAtom == null) return; 
+        for (int i = 0; i < variantAtom.length; i++)
+          {
+          if (variantAtom[i] != null)
+            {
+              Definition variantDef =
+                variantTable.findDefinition(variantAtom[i]);
+              if (variantDef != null)
+                assertComparison(Comparison.DEFINITION, def, variantDef,
+                                 (i == 0 ? 100 : 80), 1);
+            }
+        }
       }
     catch(Throwable e) { e.printStackTrace(System.err); }
   }
@@ -345,88 +345,88 @@ public abstract class Renaming
     // key: similarTo      element: vector of references
     if (references != null && references.size() > 0)
       {
-	Definition[] defs = new Definition[10];
-	for (int i = 0, size = references.size(); i < size; i++)
-	  {
-	    Reference fromRef = (Reference)references.elementAt(i);
-	    Atom[] atom = findInVariant(fromRef.getAtom());
-	    if (atom == null) continue;
-	
-	    defs = (atom.length > defs.length ?
-		    new Definition[atom.length] : defs);
-	  inner:
-	    for (int j = 0; j < atom.length; j++)
-	      {
-		defs[j] = null;
-		if (atom[j] == null)
-		  continue inner;
-		Reference ref = (Reference)variantTable.lookupRef(atom[j]);
-		/* System.err.println("### " + j + ": " +
-				   ((Reference)references.
-				    elementAt(i)).getAtom() +
-				    " -> " + atom[j]); */
-		if (ref != null && (defs[j] = ref.getDefinition()) != null)
-		  {
-		    // System.err.print("  continue(skip)?  ");
-		    for (int k = 0; k < j; k++)
-		      if (defs[j] == defs[k])
-			{
-			  // System.err.println("yes!");
-			  continue inner;
-			}
-		    // System.err.println("no!");
-		    Pair pair;
-		    Vector tmp = (Vector)definitions.get(defs[j]);
-		    if (tmp == null)
-		      definitions.put(defs[j], tmp = new Vector());
-		    tmp.addElement(pair = new Pair(fromRef, ref));
-	    
-		    Hashtable fromTable = (Hashtable)referenceMapping.get(def);
-		    if (fromTable == null)
-		      referenceMapping.put(def, fromTable = new Hashtable());
-		    Vector pairs = (Vector)fromTable.get(defs[j]);
-		    if (pairs == null)
-		      fromTable.put(defs[j], pairs = new Vector());
-		    pairs.addElement(pair);
-		  }
-	      }
-	  }
+        Definition[] defs = new Definition[10];
+        for (int i = 0, size = references.size(); i < size; i++)
+          {
+            Reference fromRef = (Reference)references.elementAt(i);
+            Atom[] atom = findInVariant(fromRef.getAtom());
+            if (atom == null) continue;
+        
+            defs = (atom.length > defs.length ?
+                    new Definition[atom.length] : defs);
+          inner:
+            for (int j = 0; j < atom.length; j++)
+              {
+                defs[j] = null;
+                if (atom[j] == null)
+                  continue inner;
+                Reference ref = (Reference)variantTable.lookupRef(atom[j]);
+                /* System.err.println("### " + j + ": " +
+                                   ((Reference)references.
+                                    elementAt(i)).getAtom() +
+                                    " -> " + atom[j]); */
+                if (ref != null && (defs[j] = ref.getDefinition()) != null)
+                  {
+                    // System.err.print("  continue(skip)?  ");
+                    for (int k = 0; k < j; k++)
+                      if (defs[j] == defs[k])
+                        {
+                          // System.err.println("yes!");
+                          continue inner;
+                        }
+                    // System.err.println("no!");
+                    Pair pair;
+                    Vector tmp = (Vector)definitions.get(defs[j]);
+                    if (tmp == null)
+                      definitions.put(defs[j], tmp = new Vector());
+                    tmp.addElement(pair = new Pair(fromRef, ref));
+            
+                    Hashtable fromTable = (Hashtable)referenceMapping.get(def);
+                    if (fromTable == null)
+                      referenceMapping.put(def, fromTable = new Hashtable());
+                    Vector pairs = (Vector)fromTable.get(defs[j]);
+                    if (pairs == null)
+                      fromTable.put(defs[j], pairs = new Vector());
+                    pairs.addElement(pair);
+                  }
+              }
+          }
       }
     // the external references
     ExternalReferences.ExternalReference ref =
       xRefs.getExternalReference(def.getSignature());
-    //	System.err.print(ref);
+    //  System.err.print(ref);
     if (ref != null) {
       String[] signatures = ref.getVariantDefinitions();
       int[] times = ref.getTimesReferenced();
       for (int i = 0, s = ref.size(); i < s; i++)
-	{
-	  Definition variant =
-	    (Definition)variantTable.findSignature(signatures[i]);
-	  if (variant == null) continue; // def. from other file
-	  Vector tmp;
-	  if (!definitions.containsKey(variant))
-	    definitions.put(variant, tmp = new Vector());
-	  else
-	    tmp = (Vector)definitions.get(variant);
-	  for (int j = 0; j < times[i]; j++)
-	    tmp.addElement(signatures[i]);
-	}
+        {
+          Definition variant =
+            (Definition)variantTable.findSignature(signatures[i]);
+          if (variant == null) continue; // def. from other file
+          Vector tmp;
+          if (!definitions.containsKey(variant))
+            definitions.put(variant, tmp = new Vector());
+          else
+            tmp = (Vector)definitions.get(variant);
+          for (int j = 0; j < times[i]; j++)
+            tmp.addElement(signatures[i]);
+        }
     }
-	
+        
     Definition similarTo;
     Vector foundReferences;
     for (Enumeration keys = definitions.keys(); keys.hasMoreElements();)
       {
-	similarTo = (Definition)keys.nextElement();
-	foundReferences = (Vector)definitions.get(similarTo);
-	if (foundReferences != null) 
-	  {
-	    int size = ((references == null ? 0 : references.size()) +
-			(ref == null ? 0 : ref.sumOfReferences()));
-	    assertComparison(Comparison.REFERENCES, def, similarTo,
-			     (foundReferences.size() * 100) / size, size);
-	  }
+        similarTo = (Definition)keys.nextElement();
+        foundReferences = (Vector)definitions.get(similarTo);
+        if (foundReferences != null) 
+          {
+            int size = ((references == null ? 0 : references.size()) +
+                        (ref == null ? 0 : ref.sumOfReferences()));
+            assertComparison(Comparison.REFERENCES, def, similarTo,
+                             (foundReferences.size() * 100) / size, size);
+          }
       }
   }
 
@@ -438,49 +438,49 @@ public abstract class Renaming
     
     for (int i = 0, l = externalDefs.size(); i < l; i++)
       {
-	Definition definition = (Definition)externalDefs.elementAt(i);
+        Definition definition = (Definition)externalDefs.elementAt(i);
       
-	Vector refs = definition.getReferences();
-	//System.err.println("### "+definition+"  ### "+refs);
-	if (refs != null && refs.size() > 0)
-	  {
-	    for (int j = 0, size = refs.size(); j < size; j++)
-	      {
-		Atom[] atom = 
-		  findInVariant(((Reference)refs.elementAt(j)).getAtom());
-		if (atom == null) continue;
-		HashSet defs = new HashSet();
-	  
-	      inner:
-		for (int k=0; k<atom.length; k++)
-		  {
-		    if (atom[k] == null) continue inner;
-		    Reference ref = (Reference)variantTable.lookupRef(atom[k]);
-		    Definition variantDefinition;
-		    if (ref != null &&
-			(variantDefinition = ref.getDefinition()) != null)
-		      {
-			//System.err.print("  continue(skip)?  ");
-			if (!defs.add(variantDefinition))
-			  {
-			    // System.err.println("yes!");
-			    continue inner;
-			  }
-			// System.err.println("no!");
-			String baseSignature = definition.getSignature();
-			String variantSignature =
-			  variantDefinition.getSignature();
-			//System.err.println(baseSignature+" - "+variantSignature);
-			if (baseSignature != null && variantSignature != null)
-			  references.
-			    addExternalReference(baseTable.getFile(),
-						 baseSignature,
-						 variantTable.getFile(),
-						 variantSignature);
-		      }
-		  }
-	      }
-	  }
+        Vector refs = definition.getReferences();
+        //System.err.println("### "+definition+"  ### "+refs);
+        if (refs != null && refs.size() > 0)
+          {
+            for (int j = 0, size = refs.size(); j < size; j++)
+              {
+                Atom[] atom = 
+                  findInVariant(((Reference)refs.elementAt(j)).getAtom());
+                if (atom == null) continue;
+                HashSet defs = new HashSet();
+          
+              inner:
+                for (int k=0; k<atom.length; k++)
+                  {
+                    if (atom[k] == null) continue inner;
+                    Reference ref = (Reference)variantTable.lookupRef(atom[k]);
+                    Definition variantDefinition;
+                    if (ref != null &&
+                        (variantDefinition = ref.getDefinition()) != null)
+                      {
+                        //System.err.print("  continue(skip)?  ");
+                        if (!defs.add(variantDefinition))
+                          {
+                            // System.err.println("yes!");
+                            continue inner;
+                          }
+                        // System.err.println("no!");
+                        String baseSignature = definition.getSignature();
+                        String variantSignature =
+                          variantDefinition.getSignature();
+                        //System.err.println(baseSignature+" - "+variantSignature);
+                        if (baseSignature != null && variantSignature != null)
+                          references.
+                            addExternalReference(baseTable.getFile(),
+                                                 baseSignature,
+                                                 variantTable.getFile(),
+                                                 variantSignature);
+                      }
+                  }
+              }
+          }
       }
     return references;
   }
@@ -489,88 +489,88 @@ public abstract class Renaming
   {
     try
       {
-	//System.err.println("### "+def);
-	int type = 1;
-	Block baseBlock = baseTable.findBlock(def.getAtom());
-	if (baseBlock == null) return;
-	type = baseBlock.getType();
-	//System.err.println("### "+baseBlock);
+        //System.err.println("### "+def);
+        int type = 1;
+        Block baseBlock = baseTable.findBlock(def.getAtom());
+        if (baseBlock == null) return;
+        type = baseBlock.getType();
+        //System.err.println("### "+baseBlock);
       
-	int[] blockIndex = new int[variantBlocks[type].size()];
-	boolean[] blockSeen = new boolean[variantBlocks[type].size()];
-	int[] refs = new int[10];
-	for (int i = baseBlock.getBegin(), end = baseBlock.getEnd();
-	     i <= end; i++)
-	  {
-	    ChunkList.Chunk[] chunks = mapper.mapToVariants(i); 
-	    refs = (chunks.length > refs.length ?
-		    new int[chunks.length] : refs);
-	    //System.err.print("{");
-	    for (int j = (blockSeen.length - 1); j >= 0; j--)
-	      blockSeen[j] = false;
-	    for (int j = 0; j < chunks.length; j++)
-	      {
-		int variantIndex = chunks[j].getIndex();
-		int k = variantBlocks[type].find(variantIndex);
-		if (k != -1)
-		  {
-		    //System.err.print("(");
-		    if (blockSeen[k])
-		      {
-			//System.err.print("["+k+"] ");
-			continue;
-		      }
-		    blockSeen[k] = true;
-		    //System.err.print(k+" ");
-		    blockIndex[k]++;
-	    
-		    Block block = variantBlocks[type].getBlockAt(k);
-		  inner:
-		    while (block.getParent() != null)
-		      {
-			block = block.getParent();
-			k = variantBlocks[type].find(block.getBegin());
-			if (k != -1)
-			  {
-			    if (blockSeen[k])
-			      {
-				//System.err.print("["+k+"] ");
-				continue inner;
-			      }
-			    blockSeen[k] = true;
-			    //System.err.print(k+" ");
-			    blockIndex[k]++;
-			  }
-			else
-			  {
-			    System.err.println("OOPS! Problem in "+
-					       "Renaming! " + block+"\n" +
-					       variantBlocks[type]);
-			  }
-		      }
-		    //System.err.print(")");
-		  } 
-		// else System.err.print("- ");
-	      }
-	    //System.err.print("} ");       
-	  }
+        int[] blockIndex = new int[variantBlocks[type].size()];
+        boolean[] blockSeen = new boolean[variantBlocks[type].size()];
+        int[] refs = new int[10];
+        for (int i = baseBlock.getBegin(), end = baseBlock.getEnd();
+             i <= end; i++)
+          {
+            ChunkList.Chunk[] chunks = mapper.mapToVariants(i); 
+            refs = (chunks.length > refs.length ?
+                    new int[chunks.length] : refs);
+            //System.err.print("{");
+            for (int j = (blockSeen.length - 1); j >= 0; j--)
+              blockSeen[j] = false;
+            for (int j = 0; j < chunks.length; j++)
+              {
+                int variantIndex = chunks[j].getIndex();
+                int k = variantBlocks[type].find(variantIndex);
+                if (k != -1)
+                  {
+                    //System.err.print("(");
+                    if (blockSeen[k])
+                      {
+                        //System.err.print("["+k+"] ");
+                        continue;
+                      }
+                    blockSeen[k] = true;
+                    //System.err.print(k+" ");
+                    blockIndex[k]++;
+            
+                    Block block = variantBlocks[type].getBlockAt(k);
+                  inner:
+                    while (block.getParent() != null)
+                      {
+                        block = block.getParent();
+                        k = variantBlocks[type].find(block.getBegin());
+                        if (k != -1)
+                          {
+                            if (blockSeen[k])
+                              {
+                                //System.err.print("["+k+"] ");
+                                continue inner;
+                              }
+                            blockSeen[k] = true;
+                            //System.err.print(k+" ");
+                            blockIndex[k]++;
+                          }
+                        else
+                          {
+                            System.err.println("OOPS! Problem in "+
+                                               "Renaming! " + block+"\n" +
+                                               variantBlocks[type]);
+                          }
+                      }
+                    //System.err.print(")");
+                  } 
+                // else System.err.print("- ");
+              }
+            //System.err.print("} ");       
+          }
       
-	//System.err.println();
-	Block b;
-	for (int j=0, l=blockIndex.length; j < l; j++)
-	  if (blockIndex[j] > 0)
-	    {
-	      b = variantBlocks[type].getBlockAt(j);
-	      assertComparison(Comparison.BLOCK, def, b.getDefinition(),
-			       (blockIndex[j]*200 /
-				(baseBlock.getLength() + b.getLength())),
-			       baseBlock.getLength());
-	    }
+        //System.err.println();
+        Block b;
+        for (int j=0, l=blockIndex.length; j < l; j++)
+          if (blockIndex[j] > 0)
+            {
+              b = variantBlocks[type].getBlockAt(j);
+              assertComparison(Comparison.BLOCK, def, b.getDefinition(),
+                               (blockIndex[j]*200 /
+                                (baseBlock.getLength() + b.getLength())),
+                               baseBlock.getLength());
+            }
       }
     catch (Exception e)
       {
-	System.err.println(def);
-	e.printStackTrace(System.err);
+        System.err.println(def);
+        e.printStackTrace(System.err);
       }
   }
 

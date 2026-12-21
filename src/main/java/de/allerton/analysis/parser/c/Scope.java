@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -35,13 +35,13 @@ public class Scope
 
     if (ast.getType() == CLexer.INODE_NAME)
       {
-	StringBuffer name = new StringBuffer();
+        StringBuffer name = new StringBuffer();
 
-	for (TokenAST current = (TokenAST)ast.getFirstChild();
-	     current != null;
-	     current = (TokenAST)current.getNextSibling())
-	  name.append(current.getText());
-	scope = scope.getNewNamedScope(name.toString());
+        for (TokenAST current = (TokenAST)ast.getFirstChild();
+             current != null;
+             current = (TokenAST)current.getNextSibling())
+          name.append(current.getText());
+        scope = scope.getNewNamedScope(name.toString());
       }
     return scope;
   }
@@ -84,9 +84,9 @@ public class Scope
     if (ast == null) return toString();
     else
       {
-	TokenAST first = (TokenAST)ast.getFirstChild();
-	String name = (first == null) ? ast.getText() : first.getText();
-	return toStringBuffer(new StringBuffer(name)).toString();
+        TokenAST first = (TokenAST)ast.getFirstChild();
+        String name = (first == null) ? ast.getText() : first.getText();
+        return toStringBuffer(new StringBuffer(name)).toString();
       }
   }
 
@@ -124,15 +124,15 @@ public class Scope
     if (_name == null) return postfix;
     else if (_parent == null)
       {
-	postfix.insert(0, '.');
-	postfix.insert(0, _name);
-	return postfix;
+        postfix.insert(0, '.');
+        postfix.insert(0, _name);
+        return postfix;
       }
     else
       {
-	postfix.insert(0, '.');
-	postfix.insert(0, _name);
-	return _parent.toStringBuffer(postfix);
+        postfix.insert(0, '.');
+        postfix.insert(0, _name);
+        return _parent.toStringBuffer(postfix);
       }
   }
 }

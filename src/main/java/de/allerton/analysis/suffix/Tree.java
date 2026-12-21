@@ -1,13 +1,13 @@
 /* * Last edited: Aug 27 16:34 1997 (jjh) */
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -52,7 +52,7 @@ import de.allerton.util.Walker;
 
 public class Tree extends Hash
 {
-  private Node _root = null;	// root of suffix tree
+  private Node _root = null;    // root of suffix tree
   private int _next_id = 0;
 
   /**
@@ -60,9 +60,9 @@ public class Tree extends Hash
    */
   private Node _split_Arc(Element old_node, int label, int length, int start)
   {
-    Node new_node;		// split point node
+    Node new_node;              // split point node
 
-    removeEntry(old_node);	// will get a new label
+    removeEntry(old_node);      // will get a new label
 
     // Create new node, which hashes to the same location as old node had.
     new_node = _insert_Node(old_node, label, length, start);
@@ -74,7 +74,7 @@ public class Tree extends Hash
     old_node.setFather(new_node);
     old_node.trimLabels(length);
 
-    putEntry(old_node);		// rehash old node to new location.
+    putEntry(old_node);         // rehash old node to new location.
 
     return new_node;
   }
@@ -100,7 +100,7 @@ public class Tree extends Hash
   private Node _insert_Node(Element old, int label, int length, int start)
   {
     Node node = new Node(_new_id(), old.getFather(), label, length,
-			 old, _chunks);
+                         old, _chunks);
     node.addStart(start);
     putEntry(node);
     return node;
@@ -112,8 +112,8 @@ public class Tree extends Hash
    */
   private class PlaceHolder
   {
-    public Element alpha_locus;	// The "c" node in Mr. McCreight's paper
-    public Node prev_head;	// head[i] pointer
+    public Element alpha_locus; // The "c" node in Mr. McCreight's paper
+    public Node prev_head;      // head[i] pointer
     public int rest;
     public int alpha_length;
     public int beta_length;
@@ -126,23 +126,23 @@ public class Tree extends Hash
   {
     if (place.prev_head == _root)
       {
-	place.alpha_length = 0;
-	place.beta_length = 0;
-	place.alpha_locus = _root;
+        place.alpha_length = 0;
+        place.beta_length = 0;
+        place.alpha_locus = _root;
       }
     else if (place.prev_head.getFather() == _root)
       {
-	place.alpha_length = 0;
-	place.beta_length = place.prev_head.getLabelLength() - 1;
-	place.alpha_locus = _root;
+        place.alpha_length = 0;
+        place.beta_length = place.prev_head.getLabelLength() - 1;
+        place.alpha_locus = _root;
       }
     else
       {
-	place.beta_length = place.prev_head.getLabelLength();
-	place.alpha_length = (_chunks.length - position -
-			      place.beta_length - tail_length);
-	// get suffix link from father of head[i - 1]
-	place.alpha_locus = place.prev_head.getFather().getSuffixLink();
+        place.beta_length = place.prev_head.getLabelLength();
+        place.alpha_length = (_chunks.length - position -
+                              place.beta_length - tail_length);
+        // get suffix link from father of head[i - 1]
+        place.alpha_locus = place.prev_head.getFather().getSuffixLink();
       }
   }
 
@@ -161,40 +161,40 @@ public class Tree extends Hash
     int old_rest = position;
 
     for (beta_rest_length = place.beta_length,
-	   first = true,
-	   old_rest = position,
-	   place.rest = position + place.alpha_length;
-	 beta_rest_length > 0;
-	 beta_rest_length -= match_length,
-	   first = false,
-	   old_rest = place.rest,
-	   place.rest += match_length)
+           first = true,
+           old_rest = position,
+           place.rest = position + place.alpha_length;
+         beta_rest_length > 0;
+         beta_rest_length -= match_length,
+           first = false,
+           old_rest = place.rest,
+           place.rest += match_length)
       {
-	// find offspring of *alpha_locus that begins w/ current tail of beta
-	place.alpha_locus = getEntry(_chunks[place.rest],
-				     (Node)place.alpha_locus);
-	match_length = place.alpha_locus.getLabelLength();
+        // find offspring of *alpha_locus that begins w/ current tail of beta
+        place.alpha_locus = getEntry(_chunks[place.rest],
+                                     (Node)place.alpha_locus);
+        match_length = place.alpha_locus.getLabelLength();
 
-	if (match_length <= beta_rest_length)
-	  ((Node)place.alpha_locus).addStart(position);
+        if (match_length <= beta_rest_length)
+          ((Node)place.alpha_locus).addStart(position);
 
-	if (first) place.alpha_locus.ancestorsAddStart(position);
+        if (first) place.alpha_locus.ancestorsAddStart(position);
       }
 
     if (0 > beta_rest_length)
       {
-	// overshot; must split arc prev_father--->*alpha_locus
-	Node new_root = _split_Arc(place.alpha_locus,
-				   old_rest,
-				   match_length + beta_rest_length,
-				   position);
-	place.prev_head.setSuffixLink(new_root);
-	place.prev_head = new_root;
+        // overshot; must split arc prev_father--->*alpha_locus
+        Node new_root = _split_Arc(place.alpha_locus,
+                                   old_rest,
+                                   match_length + beta_rest_length,
+                                   position);
+        place.prev_head.setSuffixLink(new_root);
+        place.prev_head = new_root;
       }
-    else				// beta_rest_length == 0
+    else                                // beta_rest_length == 0
       {
-	// found exact match for beta at place.alpha_locus
-	place.prev_head.setSuffixLink(place.alpha_locus);
+        // found exact match for beta at place.alpha_locus
+        place.prev_head.setSuffixLink(place.alpha_locus);
       }
     return beta_rest_length;
   }
@@ -205,12 +205,12 @@ public class Tree extends Hash
   private int _insert_Tail(int position, PlaceHolder place)
   {
     int tail_length = (_chunks.length - position -
-		       place.alpha_length - place.beta_length);
-    // insert tail	
+                       place.alpha_length - place.beta_length);
+    // insert tail      
     if (0 < tail_length)
       _insert_Leaf(place.prev_head,
-		   position + place.alpha_length + place.beta_length,
-		   position);
+                   position + place.alpha_length + place.beta_length,
+                   position);
     return tail_length;
   }
 
@@ -226,49 +226,49 @@ public class Tree extends Hash
 
     place.rest = position + place.alpha_length + place.beta_length;
     for (place.prev_head = (Node)place.alpha_locus;
-	 place.rest < _chunks.length &&
-	   (null != (place.alpha_locus =
-		     getEntry(_chunks[place.rest], place.prev_head)));
-	 place.prev_head = (Node)place.alpha_locus)
+         place.rest < _chunks.length &&
+           (null != (place.alpha_locus =
+                     getEntry(_chunks[place.rest], place.prev_head)));
+         place.prev_head = (Node)place.alpha_locus)
       {
-	Element.Match temp;
+        Element.Match temp;
 
-	old_rest = place.rest;
-	temp = place.alpha_locus.matchRest(place.rest);
-	match_length = temp.length;
-	place.rest = temp.rest;
+        old_rest = place.rest;
+        temp = place.alpha_locus.matchRest(place.rest);
+        match_length = temp.length;
+        place.rest = temp.rest;
 
-	// Can not match entire label--split the arc
-	if (match_length != place.alpha_locus.getLabelLength())
-	  break;
-	else
-	  ((Node)place.alpha_locus).addStart(position);
+        // Can not match entire label--split the arc
+        if (match_length != place.alpha_locus.getLabelLength())
+          break;
+        else
+          ((Node)place.alpha_locus).addStart(position);
       }
 
     // now act on various termination conditions
     if ((place.rest == _chunks.length) &&
-	(place.alpha_locus == place.prev_head))
+        (place.alpha_locus == place.prev_head))
       {
-	// found a complete match of suffix[i], no split necessary
-	tail_length = 0;
+        // found a complete match of suffix[i], no split necessary
+        tail_length = 0;
       }
     else if (place.alpha_locus == null)
       {
-	// incomplete match--add new leaf
-	_insert_Leaf(place.prev_head, place.rest, position);
-	tail_length = _chunks.length - place.rest;
-	place.alpha_locus = place.prev_head;
+        // incomplete match--add new leaf
+        _insert_Leaf(place.prev_head, place.rest, position);
+        tail_length = _chunks.length - place.rest;
+        place.alpha_locus = place.prev_head;
       }
     else
       {
-	// split last edge
-	Node new_root =
-	  _split_Arc(place.alpha_locus, old_rest, match_length, position);
-	tail_length = _chunks.length - place.rest;
-	// insert tail
-	if (tail_length > 0) _insert_Leaf(new_root, place.rest, position);
+        // split last edge
+        Node new_root =
+          _split_Arc(place.alpha_locus, old_rest, match_length, position);
+        tail_length = _chunks.length - place.rest;
+        // insert tail
+        if (tail_length > 0) _insert_Leaf(new_root, place.rest, position);
 
-	place.prev_head = new_root; 
+        place.prev_head = new_root; 
       }
     return tail_length;
   }
@@ -283,36 +283,36 @@ public class Tree extends Hash
   {
     if (0 < _chunks.length)
       {
-	// chunk being examined
-	PlaceHolder place = new PlaceHolder();
+        // chunk being examined
+        PlaceHolder place = new PlaceHolder();
 
-	int tail_length = 0;
+        int tail_length = 0;
 
-	// set up _root
-	// note: The _root and some other node x could have the same
-	//       hashcode and the same first label character. To avoid
-	//       that the _root and x might be confused by Hash::Lookup,
-	//       they need a different father pointer. Therefore, we give _root
-	//       an impossible father pointer: the first leaf.
-	//       This is a trick. Could also use the length to distinguish,
-	//       but that's slower.
+        // set up _root
+        // note: The _root and some other node x could have the same
+        //       hashcode and the same first label character. To avoid
+        //       that the _root and x might be confused by Hash::Lookup,
+        //       they need a different father pointer. Therefore, we give _root
+        //       an impossible father pointer: the first leaf.
+        //       This is a trick. Could also use the length to distinguish,
+        //       but that's slower.
 
-	// System.err.println(chunks);
+        // System.err.println(chunks);
 
-	place.prev_head = _root = new Node(_new_id(), _chunks);
-	putEntry(_root);
+        place.prev_head = _root = new Node(_new_id(), _chunks);
+        putEntry(_root);
 
-	for (int position = 0; position < _chunks.length; position++)
-	  {
-	    _find_Alpha(position, place, tail_length);
+        for (int position = 0; position < _chunks.length; position++)
+          {
+            _find_Alpha(position, place, tail_length);
 
-	    if (0 > _rescan_Beta(position, place))
-	      tail_length = _insert_Tail(position, place);
-	    else
-	      tail_length = _scan_Rest(position, place);
-	  }
+            if (0 > _rescan_Beta(position, place))
+              tail_length = _insert_Tail(position, place);
+            else
+              tail_length = _scan_Rest(position, place);
+          }
 
-	return _chunks.length; // number of chunks placed into suffix tree.
+        return _chunks.length; // number of chunks placed into suffix tree.
       }
     else return 0;
   }
@@ -338,7 +338,7 @@ public class Tree extends Hash
    * This routine is only called to add matches to a MatrixMatrix.
    */
   int match(MatchMatrix matrix, ChunkList.Chunk[] chunks,
-	    int start, int end, int base_start, int base_end)
+            int start, int end, int base_start, int base_end)
   {
     Element last;
     int label, tp, lp;
@@ -350,33 +350,33 @@ public class Tree extends Hash
     if ((base_start == 0) && (base_end == _chunks.length)) base_start = -1;
 
     for (tp = start, rest_length = 0, last = _root;
-	 // last match must be complete
-	 (tp < chunks.length) && (rest_length == 0);
-	 last = current)
+         // last match must be complete
+         (tp < chunks.length) && (rest_length == 0);
+         last = current)
       {
-	// first, try to find suitable offspring
-	if (last.isLeaf()) break;
-	else if (null == (next = getEntry(chunks[tp], (Node)last))) break;
-	else if (!next.isInRange(base_start, base_end)) break;
-	else current = next;
+        // first, try to find suitable offspring
+        if (last.isLeaf()) break;
+        else if (null == (next = getEntry(chunks[tp], (Node)last))) break;
+        else if (!next.isInRange(base_start, base_end)) break;
+        else current = next;
 
-	// second, trace label
-	label = current.getIndex();
-	label_length = current.getLabelLength();
-	total_length += label_length;
+        // second, trace label
+        label = current.getIndex();
+        label_length = current.getLabelLength();
+        total_length += label_length;
 
-	for (rest_length = label_length - 1, tp++, lp = label + 1;
-	     (rest_length > 0) && (tp < end) && _chunks[lp].equals(chunks[tp]);
-	     rest_length--, tp++, lp++);
+        for (rest_length = label_length - 1, tp++, lp = label + 1;
+             (rest_length > 0) && (tp < end) && _chunks[lp].equals(chunks[tp]);
+             rest_length--, tp++, lp++);
       }
 
     if (current != null)
       {
-	int limit = Math.min(base_end - base_start, end - start);
-	int length = Math.min(total_length - rest_length, limit);
-	MatchMatrix.Row target = matrix.expand(start, length);
-	current.walk(matrix, target);
-	return length;
+        int limit = Math.min(base_end - base_start, end - start);
+        int length = Math.min(total_length - rest_length, limit);
+        MatchMatrix.Row target = matrix.expand(start, length);
+        current.walk(matrix, target);
+        return length;
       }
     else return 0;
   }
@@ -409,8 +409,8 @@ public class Tree extends Hash
     String result = "[Suffix Tree";
     for (int i = 0; i < HASH_TABLE_SIZE; i++)
       if (_table[i] != null)
-	for (entry = _table[i]; entry != null; entry = entry.getBucketLink())
-	  result += "\n" + entry.toString("  ");
+        for (entry = _table[i]; entry != null; entry = entry.getBucketLink())
+          result += "\n" + entry.toString("  ");
 
     return result + "]";
   }

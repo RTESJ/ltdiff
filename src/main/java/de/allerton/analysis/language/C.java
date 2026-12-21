@@ -29,27 +29,27 @@ public class C extends Language
     ParserResult result = new ParserResult();
     try (InputStream input = new FileInputStream(inputFile))
       {
-	result.setTree(CTokenParser.makeAST(input, null));
-	return result;
+        result.setTree(CTokenParser.makeAST(input, null));
+        return result;
       }
     catch (org.antlr.runtime.RecognitionException e)
       {
-	System.err.println("Parser Exception: " + e);
-	return null;
+        System.err.println("Parser Exception: " + e);
+        return null;
       }
   }
 
   public void saveXReferences(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, File file)
+                              ParserResult variant_parse, File file)
   {
     // null
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, Vector xRefs)
+                              ParserResult variant_parse, Vector xRefs)
   {
     return TokenRenaming.find(diff, base_parse, variant_parse,
-			      (Atom atom) -> atom.getType() == CLexer.IDENT,
-			      getName());
+                              (Atom atom) -> atom.getType() == CLexer.IDENT,
+                              getName());
   }
 }

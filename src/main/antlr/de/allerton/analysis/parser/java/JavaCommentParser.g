@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any usage without the permission of the author is prohibitted.	*
- *									*
- * Copyright 1997--2001 by James J. Hunt				*
- * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any usage without the permission of the author is prohibitted.       *
+ *                                                                      *
+ * Copyright 1997--2001 by James J. Hunt                                *
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
+ *                                                                      *
  ************************************************************************/
 
 //----------------------------------------------------------------------------
@@ -38,9 +38,9 @@ lineComment
     SL_COMMENT_BEGIN
     ( WORD | PUNCTUATION | SPECIALS | P_STAR | ML_COMMENT_BEGIN |
       DOC_COMMENT_BEGIN | ML_COMMENT_END)* (NEWLINE!)?
-	{ root_0 = TokenAST.tree(INODE_COMMENT, "lineComment", root_0);
-	  root_0.setComment(true);
-	}
+        { root_0 = TokenAST.tree(INODE_COMMENT, "lineComment", root_0);
+          root_0.setComment(true);
+        }
   ;
 
 docComment
@@ -49,9 +49,9 @@ docComment
     ( WORD | PUNCTUATION | SPECIALS | NEWLINE! | P_STAR | ML_COMMENT_BEGIN |
       DOC_COMMENT_BEGIN)*
     ML_COMMENT_END
-	{ root_0 = TokenAST.tree(INODE_COMMENT, "docComment", root_0);
-	  root_0.setComment(true);
-	}
+        { root_0 = TokenAST.tree(INODE_COMMENT, "docComment", root_0);
+          root_0.setComment(true);
+        }
   ;
 
 mlComment
@@ -60,7 +60,7 @@ mlComment
     ( WORD | PUNCTUATION | SPECIALS | NEWLINE! | P_STAR | ML_COMMENT_BEGIN |
       DOC_COMMENT_BEGIN)*
     ML_COMMENT_END
-	{ root_0 = TokenAST.tree(INODE_COMMENT, "mlComment", root_0);
-	  root_0.setComment(true);
-	}
+        { root_0 = TokenAST.tree(INODE_COMMENT, "mlComment", root_0);
+          root_0.setComment(true);
+        }
   ;

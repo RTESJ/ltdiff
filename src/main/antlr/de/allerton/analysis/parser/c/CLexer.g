@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any usage without the permission of the author is prohibitted.	*
- *									*
- * Copyright 1997--2001 by James J. Hunt				*
- * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any usage without the permission of the author is prohibitted.       *
+ *                                                                      *
+ * Copyright 1997--2001 by James J. Hunt                                *
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
+ *                                                                      *
  ************************************************************************/
 
 //----------------------------------------------------------------------------
@@ -263,94 +263,94 @@ tokens
     parser.setTreeAdaptor(new TokenAdaptor());
     try
       {
-	ParserRuleReturnScope tree = (type == SL_COMMENT_BEGIN)
-	  ? parser.lineComment() : parser.mlComment();
-	comment((TokenAST)tree.getTree());
+        ParserRuleReturnScope tree = (type == SL_COMMENT_BEGIN)
+          ? parser.lineComment() : parser.mlComment();
+        comment((TokenAST)tree.getTree());
       }
     catch (RecognitionException e)
       {
-	reportError(e);
+        reportError(e);
       }
   }
 }
 
 // OPERATORS
-QUESTION	:	'?'	;
-LPAREN		:	'('	{ balance(RPAREN, true); } ;
-RPAREN		:	')'	{ terminate(LPAREN); } ;
-LBRACK		:	'['	{ balance(RBRACK, true); } ;
-RBRACK		:	']'	{ terminate(LBRACK); } ;
-LCURLY		:	'{'	{ balance(RCURLY, true); } ;
-RCURLY		:	'}'	{ terminate(LCURLY); } ;
-COLON		:	':'	;
-COMMA		:	','	;
-ASSIGN		:	'='	;
-EQUAL		:	'=='	;
-LNOT		:	'!'	;
-BNOT		:	'~'	;
-NOT_EQUAL	:	'!='	;
-DIV		:	'/'	;
-DIV_ASSIGN	:	'/='	;
-PLUS		:	'+'	;
-PLUS_ASSIGN	:	'+='	;
-INC		:	'++'	;
-MINUS		:	'-'	;
-ARROW		:	'->'	;
-MINUS_ASSIGN	:	'-='	;
-DEC		:	'--'	;
-STAR		:	'*'	;
-STAR_ASSIGN	:	'*='	;
-MOD		:	'%'	;
-MOD_ASSIGN	:	'%='	;
-SR		:	'>>'	;
-SR_ASSIGN	:	'>>='	;
-BSR		:	'>>>'	;
-BSR_ASSIGN	:	'>>>='	;
-GE		:	'>='	;
-GT		:	'>'	;
-SL		:	'<<'	;
-SL_ASSIGN	:	'<<='	;
-LE		:	'<='	;
-LT		:	'<'	;
-BXOR		:	'^'	;
-BXOR_ASSIGN	:	'^='	;
-BOR		:	'|'	;
-BOR_ASSIGN	:	'|='	;
-LOR		:	'||'	;
-BAND		:	'&'	;
-BAND_ASSIGN	:	'&='	;
-LAND		:	'&&'	;
-SEMI		:	';'	{ terminate(); } ;
-HASH		:	'#'	{ _hashStartsLine = startsLine(); } ;
-HASHHASH	:	'##'	;
-BACKSLASH	:	'\\'	;
-AT		:	'@'	;
-BACKQUOTE	:	'`'	;
+QUESTION        :       '?'     ;
+LPAREN          :       '('     { balance(RPAREN, true); } ;
+RPAREN          :       ')'     { terminate(LPAREN); } ;
+LBRACK          :       '['     { balance(RBRACK, true); } ;
+RBRACK          :       ']'     { terminate(LBRACK); } ;
+LCURLY          :       '{'     { balance(RCURLY, true); } ;
+RCURLY          :       '}'     { terminate(LCURLY); } ;
+COLON           :       ':'     ;
+COMMA           :       ','     ;
+ASSIGN          :       '='     ;
+EQUAL           :       '=='    ;
+LNOT            :       '!'     ;
+BNOT            :       '~'     ;
+NOT_EQUAL       :       '!='    ;
+DIV             :       '/'     ;
+DIV_ASSIGN      :       '/='    ;
+PLUS            :       '+'     ;
+PLUS_ASSIGN     :       '+='    ;
+INC             :       '++'    ;
+MINUS           :       '-'     ;
+ARROW           :       '->'    ;
+MINUS_ASSIGN    :       '-='    ;
+DEC             :       '--'    ;
+STAR            :       '*'     ;
+STAR_ASSIGN     :       '*='    ;
+MOD             :       '%'     ;
+MOD_ASSIGN      :       '%='    ;
+SR              :       '>>'    ;
+SR_ASSIGN       :       '>>='   ;
+BSR             :       '>>>'   ;
+BSR_ASSIGN      :       '>>>='  ;
+GE              :       '>='    ;
+GT              :       '>'     ;
+SL              :       '<<'    ;
+SL_ASSIGN       :       '<<='   ;
+LE              :       '<='    ;
+LT              :       '<'     ;
+BXOR            :       '^'     ;
+BXOR_ASSIGN     :       '^='    ;
+BOR             :       '|'     ;
+BOR_ASSIGN      :       '|='    ;
+LOR             :       '||'    ;
+BAND            :       '&'     ;
+BAND_ASSIGN     :       '&='    ;
+LAND            :       '&&'    ;
+SEMI            :       ';'     { terminate(); } ;
+HASH            :       '#'     { _hashStartsLine = startsLine(); } ;
+HASHHASH        :       '##'    ;
+BACKSLASH       :       '\\'    ;
+AT              :       '@'     ;
+BACKQUOTE       :       '`'     ;
 
 
 // Whitespace -- ignored; the SourceStream ends every line in '\n'.  A
 // backslash that ends a line continues it, as in a macro definition.
 WS
   : ( ' ' | '\t' | '\f' | '\n' | ('\\' '\n')=> '\\' '\n' | U_SPACE )+
-	{ skip(); }
+        { skip(); }
   ;
 
 // A comment is ignored by the parser, which gets the tree CCommentParser
 // makes of it.  A single-line comment includes the end of its line.
 SL_COMMENT
   : '//' ~'\n'* '\n'?
-	{ comment(SL_COMMENT_BEGIN, 2); skip(); }
+        { comment(SL_COMMENT_BEGIN, 2); skip(); }
   ;
 
 // multiple-line comments
 ML_COMMENT
   : '/*' ( options { greedy = false; } : . )* '*/'
-	{ comment(ML_COMMENT_BEGIN, 2); skip(); }
+        { comment(ML_COMMENT_BEGIN, 2); skip(); }
   ;
 
 // character literals, which may hold several characters.  An unclosed one,
 // as an apostrophe in #error text, ends with its line.
-CHAR_LITERAL :	'\'' ( ESC | ~('\''|'\\'|'\n') )* ( '\'' )? ;
+CHAR_LITERAL :  '\'' ( ESC | ~('\''|'\\'|'\n') )* ( '\'' )? ;
 
 // string literals; an unclosed one ends with its line.  A prefix such as
 // L or u8 is an identifier of its own.
@@ -368,8 +368,8 @@ ESC : '\\' . ;
 // start or continue it, and combining marks and digits may continue it.
 IDENT
   : ('a'..'z'|'A'..'Z'|'_'|'$'|U_LETTER)
-	('a'..'z'|'A'..'Z'|'_'|'0'..'9'|'$'|U_LETTER|U_MARK)*
-	{ $type = word(getText()); }
+        ('a'..'z'|'A'..'Z'|'_'|'0'..'9'|'$'|U_LETTER|U_MARK)*
+        { $type = word(getText()); }
   ;
 
 // a numeric literal, a DOT or an ELLIPSIS.  A number is a preprocessing
@@ -379,9 +379,9 @@ IDENT
 // Only a number that begins with a '.' is a NUM_FLOAT.
 NUM_INT
   :  '.' { $type = DOT; }
-	(  '..' { $type = ELLIPSIS; }
-	|  '0'..'9' PP_NUMBER_REST { $type = NUM_FLOAT; }
-	)?
+        (  '..' { $type = ELLIPSIS; }
+        |  '0'..'9' PP_NUMBER_REST { $type = NUM_FLOAT; }
+        )?
   |  '0'..'9' PP_NUMBER_REST
   ;
 

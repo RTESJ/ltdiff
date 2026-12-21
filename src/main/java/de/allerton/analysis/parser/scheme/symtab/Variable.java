@@ -60,7 +60,7 @@ public class Variable implements java.io.Serializable, Definition {
 
   public String toString() {
     return "(VAR:"+getName()+"|"+(getAtom()!=null? ""+getAtom().getLine()
-				  : "no Atom")+")";
+                                  : "no Atom")+")";
   }
 
   /** This method is called every time a refernce to this Definition was

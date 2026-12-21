@@ -1,15 +1,15 @@
 /************************************************************************
- *									*
- * This file is part of the RCE widget package,				*
- * but is properly part of James J. Hunt's Doctoral thesis work.	*
- *									*
- * 	Copyright © 1999--2009						*
- *	James J. Hunt							*
- *	Neue Straße 33							*
- *	D-76297 Stutensee, Germany					*
- *									*
- * Any use without the authors permission is prohibited.		*
- *									*
+ *                                                                      *
+ * This file is part of the RCE widget package,                         *
+ * but is properly part of James J. Hunt's Doctoral thesis work.        *
+ *                                                                      *
+ *      Copyright © 1999--2009                                          *
+ *      James J. Hunt                                                   *
+ *      Neue Straße 33                                                  *
+ *      D-76297 Stutensee, Germany                                      *
+ *                                                                      *
+ * Any use without the authors permission is prohibited.                *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/Differencer.java.rca $
@@ -114,13 +114,13 @@ public class Differencer extends DifferencePanel
     Locale locale = Locale.getDefault();
     try
       {
-	_bundle = ResourceBundle.getBundle(name, locale);
+        _bundle = ResourceBundle.getBundle(name, locale);
       }
     catch (MissingResourceException mre)
       {
-	System.err.println(mre);
-	System.err.println("No " + name.replace('.', File.separatorChar) +
-			   ".properties!");
+        System.err.println(mre);
+        System.err.println("No " + name.replace('.', File.separatorChar) +
+                           ".properties!");
       }
   }
 
@@ -208,8 +208,8 @@ public class Differencer extends DifferencePanel
     _variant = new MarkedTextArea(2, font);
     _bar = new LineDifferenceBar();
     new Constrain(this, _bar, 1, 1, 1, 1,
-		  GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-		  0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                  0, 1.0, 2, 2, 2, 2);
     _metrics = getFontMetrics(font);
 
     _bar.getLeft().addMouseListener(new ClickListener(_bar, _base));
@@ -277,10 +277,10 @@ public class Differencer extends DifferencePanel
   {
     try
       {
-	_base.load(_left);
-	_variant.load(_right);
-	_bar.initialize(_base, _variant);
-	new ComputeLocalDifference(_language, _left, _right, _do_renaming);
+        _base.load(_left);
+        _variant.load(_right);
+        _bar.initialize(_base, _variant);
+        new ComputeLocalDifference(_language, _left, _right, _do_renaming);
       }
     catch (FileNotFoundException no_file) { System.err.println(no_file); }
     catch (Exception io) { io.printStackTrace(System.err); }
@@ -290,17 +290,17 @@ public class Differencer extends DifferencePanel
   {
     if (mapper != null)
       {
-	_mapper = mapper;
-	_bar.display(_mapper);
+        _mapper = mapper;
+        _bar.display(_mapper);
 
-	_base.initialize_highlighter(_mapper.getBaseRanges(), _delete_painter,
+        _base.initialize_highlighter(_mapper.getBaseRanges(), _delete_painter,
                                      DELETED);
-	_variant.initialize_highlighter(_mapper.getVariantRanges(),
-					  _insert_painter, ADDED);
+        _variant.initialize_highlighter(_mapper.getVariantRanges(),
+                                          _insert_painter, ADDED);
         pairReplacements();
         _base.showChanges();
         _variant.showChanges();
-	repaint();
+        repaint();
       }
     else
       {
@@ -375,11 +375,11 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setForeground(color);
     else if (!color.equals(getBackground()) ||
-	     !color.equals(_bar.getBackground()))
+             !color.equals(_bar.getBackground()))
       {
-	super.setBackground(color);
-	_bar.setBackground(color);
-	repaint();
+        super.setBackground(color);
+        _bar.setBackground(color);
+        repaint();
       }
   }
 
@@ -391,15 +391,15 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setForeground(color);
     else if (!color.equals(getForeground()) ||
-	     !color.equals(_bar.getForeground()) ||
-	     !color.equals(_base.getForeground()) ||
-	     !color.equals(_variant.getForeground()))
+             !color.equals(_bar.getForeground()) ||
+             !color.equals(_base.getForeground()) ||
+             !color.equals(_variant.getForeground()))
       {
-	super.setForeground(color);
-	_bar.setForeground(color);
-	_base.setForeground(color);
-	_variant.setForeground(color);
-	repaint();
+        super.setForeground(color);
+        _bar.setForeground(color);
+        _base.setForeground(color);
+        _variant.setForeground(color);
+        repaint();
       }
   }
 
@@ -411,13 +411,13 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setDeleteColor(color);
     else if (!color.equals(getDeleteColor()) ||
-	     !color.equals(_bar.getDeleteColor()) ||
-	     !color.equals(_delete_painter._color))
+             !color.equals(_bar.getDeleteColor()) ||
+             !color.equals(_delete_painter._color))
       {
-	super.setDeleteColor(color);
-	_bar.setDeleteColor(color);
-	_delete_painter._color = color;
-	repaint();
+        super.setDeleteColor(color);
+        _bar.setDeleteColor(color);
+        _delete_painter._color = color;
+        repaint();
       }
   }
 
@@ -429,13 +429,13 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setInsertColor(color);
     else if (!color.equals(getInsertColor()) ||
-	     !color.equals(_bar.getInsertColor()) ||
-	     !color.equals(_insert_painter._color))
+             !color.equals(_bar.getInsertColor()) ||
+             !color.equals(_insert_painter._color))
       {
-	super.setInsertColor(color);
-	_bar.setInsertColor(color);
-	_insert_painter._color = color;
-	repaint();
+        super.setInsertColor(color);
+        _bar.setInsertColor(color);
+        _insert_painter._color = color;
+        repaint();
       }
   }
 
@@ -447,13 +447,13 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setCopyColor(color);
     else if (!color.equals(getCopyColor()) ||
-	     !color.equals(_bar.getCopyColor()) ||
-	     !color.equals(_copy_painter._color))
+             !color.equals(_bar.getCopyColor()) ||
+             !color.equals(_copy_painter._color))
       {
-	super.setCopyColor(color);
-	_bar.setCopyColor(color);
-	_copy_painter._color = color;
-	repaint();
+        super.setCopyColor(color);
+        _bar.setCopyColor(color);
+        _copy_painter._color = color;
+        repaint();
       }
   }
 
@@ -465,13 +465,13 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setMultipleCopyColor(color);
     else if (!color.equals(getMultipleCopyColor()) ||
-	     !color.equals(_bar.getMultipleCopyColor()) ||
-	     !color.equals(_multiple_copy_painter._color))
+             !color.equals(_bar.getMultipleCopyColor()) ||
+             !color.equals(_multiple_copy_painter._color))
       {
-	super.setMultipleCopyColor(color);
-	_bar.setMultipleCopyColor(color);
-	_multiple_copy_painter._color = color;
-	repaint();
+        super.setMultipleCopyColor(color);
+        _bar.setMultipleCopyColor(color);
+        _multiple_copy_painter._color = color;
+        repaint();
       }
   }
 
@@ -483,13 +483,13 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setRenameColor(color);
     else if (!color.equals(getRenameColor()) ||
-	     !color.equals(_bar.getRenameColor()) ||
-	     !color.equals(_rename_painter._color))
+             !color.equals(_bar.getRenameColor()) ||
+             !color.equals(_rename_painter._color))
       {
-	super.setRenameColor(color);
-	_bar.setRenameColor(color);
-	_rename_painter._color = color;
-	repaint();
+        super.setRenameColor(color);
+        _bar.setRenameColor(color);
+        _rename_painter._color = color;
+        repaint();
       }
   }
 
@@ -501,13 +501,13 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setRenameInsertColor(color);
     else if (!color.equals(getRenameInsertColor()) ||
-	     !color.equals(_bar.getRenameInsertColor()) ||
-	     !color.equals(_rename_insert_painter._color))
+             !color.equals(_bar.getRenameInsertColor()) ||
+             !color.equals(_rename_insert_painter._color))
       {
-	super.setRenameInsertColor(color);
-	_bar.setRenameInsertColor(color);
-	_rename_insert_painter._color = color;
-	repaint();
+        super.setRenameInsertColor(color);
+        _bar.setRenameInsertColor(color);
+        _rename_insert_painter._color = color;
+        repaint();
       }
   }
 
@@ -520,17 +520,17 @@ public class Differencer extends DifferencePanel
     if (color == null);
     else if (_bar == null) super.setUpSequenceColor(color);
     else if (!color.equals(getUpSequenceColor()) ||
-	     !color.equals(_base.getBackground()) ||
-	     !color.equals(_variant.getBackground()) ||
-	     !color.equals(_bar.getUpSequenceColor()) ||
-	     !color.equals(_up_sequence_painter._color))
+             !color.equals(_base.getBackground()) ||
+             !color.equals(_variant.getBackground()) ||
+             !color.equals(_bar.getUpSequenceColor()) ||
+             !color.equals(_up_sequence_painter._color))
       {
-	super.setUpSequenceColor(color);
-	_bar.setUpSequenceColor(color);
-	_base.setBackground(color);
-	_variant.setBackground(color);
-	_up_sequence_painter._color = color;
-	repaint();
+        super.setUpSequenceColor(color);
+        _bar.setUpSequenceColor(color);
+        _base.setBackground(color);
+        _variant.setBackground(color);
+        _up_sequence_painter._color = color;
+        repaint();
       }
   }
 
@@ -542,18 +542,18 @@ public class Differencer extends DifferencePanel
     String old = getLanguage();
     try
       {
-	// Report vetoable property update to registered listeners.
-	fireVetoableChange("language", old, language);
-	_language = language;
-	// Report bound property update to registered listeners.
-	firePropertyChange("language", old, language);
+        // Report vetoable property update to registered listeners.
+        fireVetoableChange("language", old, language);
+        _language = language;
+        // Report bound property update to registered listeners.
+        firePropertyChange("language", old, language);
       }
     catch (PropertyVetoException e)
       {
-	/* 
-	 * A listener rejected the property change so don't change the value
-	 * of the property.
-	 */
+        /* 
+         * A listener rejected the property change so don't change the value
+         * of the property.
+         */
       }
   }
 
@@ -572,21 +572,21 @@ public class Differencer extends DifferencePanel
     File old = getBase();
     try
       {
-	// Report vetoable property update to registered listeners.
-	fireVetoableChange("base name", old, name);
-	_base_file = name;
-	_base.load(name);
-	// Report bound property update to registered listeners.
-	firePropertyChange("base name", old, name);
+        // Report vetoable property update to registered listeners.
+        fireVetoableChange("base name", old, name);
+        _base_file = name;
+        _base.load(name);
+        // Report bound property update to registered listeners.
+        firePropertyChange("base name", old, name);
       }
     catch (FileNotFoundException fnf_e) {}
     catch (IOException io_e) {}
     catch (PropertyVetoException e)
       {
-	/* 
-	 * A listener rejected the property change so don't change the value
-	 * of the property.
-	 */
+        /* 
+         * A listener rejected the property change so don't change the value
+         * of the property.
+         */
       }
   }
 
@@ -605,21 +605,21 @@ public class Differencer extends DifferencePanel
     File old = getVariant();
     try
       {
-	// Report vetoable property update to registered listeners.
-	fireVetoableChange("variant name", old, name);
-	_variant_file = name;
-	_variant.load(name);
-	// Report bound property update to registered listeners.
-	firePropertyChange("variant name", old, name);
+        // Report vetoable property update to registered listeners.
+        fireVetoableChange("variant name", old, name);
+        _variant_file = name;
+        _variant.load(name);
+        // Report bound property update to registered listeners.
+        firePropertyChange("variant name", old, name);
       }
     catch (FileNotFoundException fnf_e) {}
     catch (IOException io_e) {}
     catch (PropertyVetoException e)
       {
-	/* 
-	 * A listener rejected the property change so don't change the value
-	 * of the property.
-	 */
+        /* 
+         * A listener rejected the property change so don't change the value
+         * of the property.
+         */
       }
   }
 
@@ -634,7 +634,7 @@ public class Differencer extends DifferencePanel
   public Dimension getMinimumSize()
   {
     return new Dimension(10 * _metrics.getMaxAdvance() + 10,
-			 4 * _metrics.getHeight() + 10);
+                         4 * _metrics.getHeight() + 10);
   }
 
   /*
@@ -644,7 +644,7 @@ public class Differencer extends DifferencePanel
   {
     /* replace this code with source code specific to your bean */
     return new Dimension(80 * _metrics.getMaxAdvance() + 10,
-			 30 * _metrics.getHeight() + 10);
+                         30 * _metrics.getHeight() + 10);
   }
 
   class Painter implements Highlighter.HighlightPainter
@@ -667,29 +667,29 @@ public class Differencer extends DifferencePanel
       // should just be able to use box.width, but that is always 1!
       String last_char = content.getAtIndex(AccessibleText.CHARACTER, end - 1);
 
-      if (end == 0);		// do nothing.
+      if (end == 0);            // do nothing.
       else if (last_char == null) // This should never happen!!
-	System.err.println("Bad end char " + (end - 1));
+        System.err.println("Bad end char " + (end - 1));
       else if (first_box.y == last_box.y)
-	{
-	  int last_width = _metrics.charWidth(last_char.charAt(0));
-	  target.fillRect(first_box.x, first_box.y,
-			  (last_box.x - first_box.x) + last_width,
-			  first_box.height);
-	}
+        {
+          int last_width = _metrics.charWidth(last_char.charAt(0));
+          target.fillRect(first_box.x, first_box.y,
+                          (last_box.x - first_box.x) + last_width,
+                          first_box.height);
+        }
       else
-	{
-	  int last_width = _metrics.charWidth(last_char.charAt(0));
-	  int first_base = first_box.y + first_box.height;
+        {
+          int last_width = _metrics.charWidth(last_char.charAt(0));
+          int first_base = first_box.y + first_box.height;
 
-	  target.fillRect(first_box.x, first_box.y,
-			  bounds.width - first_box.x, first_box.height);
-	  target.fillRect(bounds.x, last_box.y,
-			  last_box.x + last_width, last_box.height);
-	  if (first_base < last_box.y)
-	    target.fillRect(bounds.x, first_base,
-			    bounds.width, last_box.y - first_base);
-	}
+          target.fillRect(first_box.x, first_box.y,
+                          bounds.width - first_box.x, first_box.height);
+          target.fillRect(bounds.x, last_box.y,
+                          last_box.x + last_width, last_box.height);
+          if (first_base < last_box.y)
+            target.fillRect(bounds.x, first_base,
+                            bounds.width, last_box.y - first_base);
+        }
     }
   }
 
@@ -739,8 +739,8 @@ public class Differencer extends DifferencePanel
       header.add(_search, BorderLayout.SOUTH);
       header.setBorder(new BevelBorder(BevelBorder.RAISED));
       new Constrain(Differencer.this, header, x_pos, 0, 1, 1,
-		    GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-		    1.0, 0);
+                    GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                    1.0, 0);
 
       setFont(font);
       setBorder(new EmptyBorder(2, 2, 2, 2));
@@ -748,8 +748,8 @@ public class Differencer extends DifferencePanel
 
       Differencer.this.add(scroller);
       new Constrain(Differencer.this, scroller, x_pos, 1, 1, 1,
-		    GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-		    1.0, 1.0, 2, 2, 2, 2);
+                    GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                    1.0, 1.0, 2, 2, 2, 2);
     }
 
     protected MapCaretListener getListener() { return _listener; }
@@ -889,7 +889,7 @@ public class Differencer extends DifferencePanel
     }
 
     protected void load(File name, String version, Reader reader)
-	 throws FileNotFoundException, IOException
+         throws FileNotFoundException, IOException
     {
       Highlighter highlighter = getHighlighter();
       highlighter.removeAllHighlights();
@@ -909,7 +909,7 @@ public class Differencer extends DifferencePanel
      */
     protected void
     initialize_highlighter(DifferenceMapper.MapperRanges pattern,
-			   Painter default_painter, int own_kind)
+                           Painter default_painter, int own_kind)
     {
       DefaultHighlighter highlighter = (DefaultHighlighter)getHighlighter();
       String text = getText();
@@ -920,61 +920,61 @@ public class Differencer extends DifferencePanel
       _current = -1;
 
       for (int i = 0, start = 0, size = pattern.getSizeOf(); i < size; i++)
-	{
-	  i = pattern.getSequenceEnd(i);
+        {
+          i = pattern.getSequenceEnd(i);
 
-	  try 
-	    {
-	      int end, fat_end = pattern.getPointAt(i);
-	      DifferenceMapper.Translator next, current =
-		(DifferenceMapper.Translator)pattern.getPropertyAt(i);
+          try 
+            {
+              int end, fat_end = pattern.getPointAt(i);
+              DifferenceMapper.Translator next, current =
+                (DifferenceMapper.Translator)pattern.getPropertyAt(i);
 
-	      if (current == null)
-		if ((i + 1) >= size)
-		  end = fat_end;
-		else if (null == (next = (DifferenceMapper.Translator)
-				  pattern.getPropertyAt(i + 1)))
-		  end = fat_end;
-		else
-		  end = next.getPrefixPosition();
-	      else
-		if (current.getType() == DifferenceMapper.UP_BLOCK)
-		  end = fat_end;
-		else if ((i + 1) > size)
-		  end = fat_end;
-		else
-		  end = current.getEndPosition();
+              if (current == null)
+                if ((i + 1) >= size)
+                  end = fat_end;
+                else if (null == (next = (DifferenceMapper.Translator)
+                                  pattern.getPropertyAt(i + 1)))
+                  end = fat_end;
+                else
+                  end = next.getPrefixPosition();
+              else
+                if (current.getType() == DifferenceMapper.UP_BLOCK)
+                  end = fat_end;
+                else if ((i + 1) > size)
+                  end = fat_end;
+                else
+                  end = current.getEndPosition();
 
               // A renamed name in inserted text is inserted text too.
-	      if (current == null ||
+              if (current == null ||
                   current.getType() == DifferenceMapper.RENAME_INSERT)
                 addChange(text, start, end, own_kind);
               else if (current.getType() != DifferenceMapper.UP_BLOCK)
                 addChange(text, start, end, CHANGED);
 
-	      if (current == null)
-		highlighter.addHighlight(start, end, default_painter);
-	      else switch (current.getType())
-		{
-		case DifferenceMapper.COPY_BLOCK:
-		  highlighter.addHighlight(start, end, _copy_painter);
-		  break;
-		case DifferenceMapper.MULTIPLE_COPY:
-		  highlighter.addHighlight(start, end, _multiple_copy_painter);
-		  break;
-		case DifferenceMapper.RENAME:
-		  highlighter.addHighlight(start, end, _rename_painter);
-		  break;
-		case DifferenceMapper.RENAME_INSERT:
-		  highlighter.addHighlight(start, end, _rename_insert_painter);
-		  break;
-		default:
-		}
-	    }
-	  catch (javax.swing.text.BadLocationException e) {}	  
+              if (current == null)
+                highlighter.addHighlight(start, end, default_painter);
+              else switch (current.getType())
+                {
+                case DifferenceMapper.COPY_BLOCK:
+                  highlighter.addHighlight(start, end, _copy_painter);
+                  break;
+                case DifferenceMapper.MULTIPLE_COPY:
+                  highlighter.addHighlight(start, end, _multiple_copy_painter);
+                  break;
+                case DifferenceMapper.RENAME:
+                  highlighter.addHighlight(start, end, _rename_painter);
+                  break;
+                case DifferenceMapper.RENAME_INSERT:
+                  highlighter.addHighlight(start, end, _rename_insert_painter);
+                  break;
+                default:
+                }
+            }
+          catch (javax.swing.text.BadLocationException e) {}      
 
-	  start = pattern.getPointAt(i);
-	}
+          start = pattern.getPointAt(i);
+        }
       caretMoved();
     }
 
@@ -1008,60 +1008,60 @@ public class Differencer extends DifferencePanel
 
       private int getVisibleLine(MarkedTextArea area, int mark)
       {
-	try
-	  {
-	    int position =
-	      area.viewToModel(area.getVisibleRect().getLocation());
-	    return area.getLineOfOffset(mark) - area.getLineOfOffset(position);
-	  }
-	catch (BadLocationException error) { return 0; }
+        try
+          {
+            int position =
+              area.viewToModel(area.getVisibleRect().getLocation());
+            return area.getLineOfOffset(mark) - area.getLineOfOffset(position);
+          }
+        catch (BadLocationException error) { return 0; }
       }
 
       private void setVisibleLine(MarkedTextArea area,
-				  int line, int mark, int dot)
+                                  int line, int mark, int dot)
       {
-	MapCaretListener listener = area.getListener();
-	listener.setEnabled(false);
-	try
-	  {
-	    Rectangle visible = area.getVisibleRect();
-	    int top_line = area.getLineOfOffset(mark) - line;
-	    int position = area.getLineStartOffset(top_line);
-	    visible.setLocation(area.modelToView(position).getLocation());
-	    area.scrollRectToVisible(visible);
-	  }
-	catch (BadLocationException error) {} // really just do nothing!
-	area.setCaretPosition(mark);
-	area.moveCaretPosition(dot);
-	area.getCaret().setSelectionVisible(true);
-	listener.setEnabled(true);
+        MapCaretListener listener = area.getListener();
+        listener.setEnabled(false);
+        try
+          {
+            Rectangle visible = area.getVisibleRect();
+            int top_line = area.getLineOfOffset(mark) - line;
+            int position = area.getLineStartOffset(top_line);
+            visible.setLocation(area.modelToView(position).getLocation());
+            area.scrollRectToVisible(visible);
+          }
+        catch (BadLocationException error) {} // really just do nothing!
+        area.setCaretPosition(mark);
+        area.moveCaretPosition(dot);
+        area.getCaret().setSelectionVisible(true);
+        listener.setEnabled(true);
       }
 
       public void caretUpdate(CaretEvent event)
       {
-	if (_enabled && (_mapper != null))
-	  {
-	    int dot = event.getDot();
-	    int mark = event.getMark();
-	    try
-	      {
-		if (event.getSource() == _base)
-		  {
-		    int other_mark = _mapper.baseToVariant(mark);
-		    int other_dot = _mapper.baseToVariant(dot);
-		    int line = getVisibleLine(_base, mark);
-		    setVisibleLine(_variant, line, other_mark, other_dot);
-		  }
-		else if (event.getSource() == _variant)
-		  {
-		    int other_mark = _mapper.variantToBase(mark);
-		    int other_dot = _mapper.variantToBase(dot);
-		    int line = getVisibleLine(_variant, mark);
-		    setVisibleLine(_base, line, other_mark, other_dot);
-		  }
-	      }
-	    catch (IllegalArgumentException error) {}
-	  }
+        if (_enabled && (_mapper != null))
+          {
+            int dot = event.getDot();
+            int mark = event.getMark();
+            try
+              {
+                if (event.getSource() == _base)
+                  {
+                    int other_mark = _mapper.baseToVariant(mark);
+                    int other_dot = _mapper.baseToVariant(dot);
+                    int line = getVisibleLine(_base, mark);
+                    setVisibleLine(_variant, line, other_mark, other_dot);
+                  }
+                else if (event.getSource() == _variant)
+                  {
+                    int other_mark = _mapper.variantToBase(mark);
+                    int other_dot = _mapper.variantToBase(dot);
+                    int line = getVisibleLine(_variant, mark);
+                    setVisibleLine(_base, line, other_mark, other_dot);
+                  }
+              }
+            catch (IllegalArgumentException error) {}
+          }
       }
 
       public void setEnabled(boolean value) { _enabled = value; }
@@ -1099,34 +1099,34 @@ public class Differencer extends DifferencePanel
       add(new JLabel(label("label.find", "Find:")));
       add(_field);
       add(button(label("action.find_previous", "Find previous")
-		 + " (Shift+Enter, Up)",
-		 "images/help_up.gif", event -> find(false)));
+                 + " (Shift+Enter, Up)",
+                 "images/help_up.gif", event -> find(false)));
       add(button(label("action.find_next", "Find next") + " (Enter, Down)",
-		 "images/help_down.gif", event -> find(true)));
+                 "images/help_down.gif", event -> find(true)));
       add(button(label("action.close", "Close") + " (Escape)",
-		 "images/help_close.gif", event -> close()));
+                 "images/help_close.gif", event -> close()));
       add(_status);
       setVisible(false);
 
       _toggle = button(label("action.find", "Find") + " (Ctrl+F)",
-		       "images/help_find.gif", event -> toggle());
+                       "images/help_find.gif", event -> toggle());
 
       _field.getDocument().addDocumentListener(new DocumentListener()
-	{
-	  public void insertUpdate(DocumentEvent event) { incremental(); }
-	  public void removeUpdate(DocumentEvent event) { incremental(); }
-	  public void changedUpdate(DocumentEvent event) { incremental(); }
-	});
-      _field.addActionListener(event -> find(true));	// Enter
+        {
+          public void insertUpdate(DocumentEvent event) { incremental(); }
+          public void removeUpdate(DocumentEvent event) { incremental(); }
+          public void changedUpdate(DocumentEvent event) { incremental(); }
+        });
+      _field.addActionListener(event -> find(true));    // Enter
       bind(_field, KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK,
-	   "find-previous", event -> find(false));
+           "find-previous", event -> find(false));
       bind(_field, KeyEvent.VK_UP, 0, "find-previous", event -> find(false));
       bind(_field, KeyEvent.VK_DOWN, 0, "find-next", event -> find(true));
       bind(_field, KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK,
-	   "find-next", event -> find(true));
+           "find-next", event -> find(true));
       bind(_field, KeyEvent.VK_ESCAPE, 0, "close-find", event -> close());
       bind(_area, KeyEvent.VK_F, InputEvent.CTRL_DOWN_MASK,
-	   "open-find", event -> open());
+           "open-find", event -> open());
     }
 
     /**
@@ -1144,7 +1144,7 @@ public class Differencer extends DifferencePanel
     protected JButton getToggle() { return _toggle; }
 
     private JButton button(String tip, String icon_path,
-			   ActionListener listener)
+                           ActionListener listener)
     {
       return smallButton(tip, icon_path, listener);
     }
@@ -1175,13 +1175,13 @@ public class Differencer extends DifferencePanel
     private void incremental()
     {
       if (_field.getText().isEmpty())
-	{
-	  showStatus(true, "");
-	  _area.setCaretPosition(Math.min(_start,
-					  _area.getDocument().getLength()));
-	}
+        {
+          showStatus(true, "");
+          _area.setCaretPosition(Math.min(_start,
+                                          _area.getDocument().getLength()));
+        }
       else
-	search(_start, true);
+        search(_start, true);
     }
 
     /** Go to the next or previous match, and search on from there. */
@@ -1192,9 +1192,9 @@ public class Differencer extends DifferencePanel
       String text = _area.getText();
       int selected = _area.getSelectionStart();
       boolean on_match = (_area.getSelectionEnd() - selected
-			  == query.length())
-	&& text.regionMatches(ignoreCase(query), selected,
-			      query, 0, query.length());
+                          == query.length())
+        && text.regionMatches(ignoreCase(query), selected,
+                              query, 0, query.length());
       int from;
       if (!forward) from = selected - 1;
       else if (on_match) from = selected + 1;
@@ -1215,19 +1215,19 @@ public class Differencer extends DifferencePanel
       boolean wrapped = false;
       int found = indexOf(text, query, from, forward, fold);
       if (found < 0)
-	{
-	  found = indexOf(text, query, forward ? 0 : text.length(),
-			  forward, fold);
-	  wrapped = true;
-	}
+        {
+          found = indexOf(text, query, forward ? 0 : text.length(),
+                          forward, fold);
+          wrapped = true;
+        }
       if (found < 0)
-	{
-	  showStatus(false, label("error.message.string_not_found",
-				  "Search String not found"));
-	  return false;
-	}
+        {
+          showStatus(false, label("error.message.string_not_found",
+                                  "Search String not found"));
+          return false;
+        }
       showStatus(true, wrapped ? label("label.search_wrapped", "Wrapped")
-		                : "");
+                                : "");
       select(found, found + query.length());
       return true;
     }
@@ -1239,21 +1239,21 @@ public class Differencer extends DifferencePanel
     }
 
     private int indexOf(String text, String query,
-			int from, boolean forward, boolean fold)
+                        int from, boolean forward, boolean fold)
     {
       int last = text.length() - query.length();
       if (forward)
-	{
-	  for (int i = Math.max(from, 0); i <= last; i++)
-	    if (text.regionMatches(fold, i, query, 0, query.length()))
-	      return i;
-	}
+        {
+          for (int i = Math.max(from, 0); i <= last; i++)
+            if (text.regionMatches(fold, i, query, 0, query.length()))
+              return i;
+        }
       else
-	{
-	  for (int i = Math.min(from, last); i >= 0; i--)
-	    if (text.regionMatches(fold, i, query, 0, query.length()))
-	      return i;
-	}
+        {
+          for (int i = Math.min(from, last); i >= 0; i--)
+            if (text.regionMatches(fold, i, query, 0, query.length()))
+              return i;
+        }
       return -1;
     }
 
@@ -1401,8 +1401,8 @@ public class Differencer extends DifferencePanel
     private boolean _do_renaming;
 
     public ComputeLocalDifference(String language,
-				  File base_file, File variant_file,
-				  boolean do_renaming)
+                                  File base_file, File variant_file,
+                                  boolean do_renaming)
     {
       super();
       _language = language;
@@ -1413,7 +1413,7 @@ public class Differencer extends DifferencePanel
     }
 
     public ComputeLocalDifference(String language,
-				  File base_file, File variant_file)
+                                  File base_file, File variant_file)
     {
       this(language, base_file, variant_file, false);
     }
@@ -1441,30 +1441,30 @@ public class Differencer extends DifferencePanel
     private Object compute()
     {
       try
-	{
-	  long last = System.currentTimeMillis();
-	  VersionSet base = new VersionSet();
-	  VersionSet variant = new VersionSet();
-	  base.addEntry(_base_file, _base_file);
-	  variant.addEntry(_base_file, _variant_file);
-	  _differencer = new DifferencerEngine(_do_renaming);
-	  /*
-	  System.err.println("Base = " + _base_file +
-			     " " + base.getEntry(_base_file));
-	  System.err.println("Variant = " + _variant_file +
-			     " " + variant.getEntry(_base_file));
-	  */
-	  _differencer.initialize(_language, base, variant);
-	  Difference difference = _differencer.difference(_base_file);
-	  DifferenceMapper mapper = new DifferenceMapper();
-	  mapper.initialize(difference);
-	  return mapper;
-	}
+        {
+          long last = System.currentTimeMillis();
+          VersionSet base = new VersionSet();
+          VersionSet variant = new VersionSet();
+          base.addEntry(_base_file, _base_file);
+          variant.addEntry(_base_file, _variant_file);
+          _differencer = new DifferencerEngine(_do_renaming);
+          /*
+          System.err.println("Base = " + _base_file +
+                             " " + base.getEntry(_base_file));
+          System.err.println("Variant = " + _variant_file +
+                             " " + variant.getEntry(_base_file));
+          */
+          _differencer.initialize(_language, base, variant);
+          Difference difference = _differencer.difference(_base_file);
+          DifferenceMapper mapper = new DifferenceMapper();
+          mapper.initialize(difference);
+          return mapper;
+        }
       catch (IOException e)
-	{
-	  System.err.println(e);
-	  return null;
-	}
+        {
+          System.err.println(e);
+          return null;
+        }
     }
 
     public void update(Object value) { display((DifferenceMapper)value); }

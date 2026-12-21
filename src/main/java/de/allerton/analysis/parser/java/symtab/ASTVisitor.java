@@ -55,36 +55,36 @@ public class ASTVisitor extends de.allerton.analysis.parser.ASTVisitor {
     for (Enumeration elements = refs.elements(); elements.hasMoreElements(); ) {
       Reference ref = (Reference)elements.nextElement();
       out.print("\t\t> "+ ref.getName() +
-		        (ref.isPureReference() ? " (TRUE)" : " (FALSE)"));
+                        (ref.isPureReference() ? " (TRUE)" : " (FALSE)"));
       Definition def = (ref != null ? (Definition)ref.getDefinition():null);
       if (def != null /*&& 
-  			!(def instanceof DummyVariable ||
-  			def instanceof DummyClass ||
-  			def instanceof DummyMethod)*/)
-  	out.println(" [resolved]"); //"+def.getQualifiedName()+"]");
+                        !(def instanceof DummyVariable ||
+                        def instanceof DummyClass ||
+                        def instanceof DummyMethod)*/)
+        out.println(" [resolved]"); //"+def.getQualifiedName()+"]");
       else
-	out.println();
+        out.println();
     }
     refs.clear();
   }
   
   private void visitNode(TokenAST startNode) {
     TokenAST node;
-	
+        
     for (node = startNode; node != null;
-	 node = ((TokenAST)node).getNextSiblingOrComment()) {
-	    
+         node = ((TokenAST)node).getNextSiblingOrComment()) {
+            
       if (((TokenAST)node).getFirstChildOrComment() == null) {
-//  	Definition def = (ref != null ? (Definition)ref.getDefinition():null);
-//  	if (def != null /*&& 
-//  			  !(def instanceof DummyVariable ||
-//  			  def instanceof DummyClass ||
-//  			  def instanceof DummyMethod)*/)
-//  	  out.println(def+" ["+def.getQualifiedName()+"]");
+//      Definition def = (ref != null ? (Definition)ref.getDefinition():null);
+//      if (def != null /*&& 
+//                        !(def instanceof DummyVariable ||
+//                        def instanceof DummyClass ||
+//                        def instanceof DummyMethod)*/)
+//        out.println(def+" ["+def.getQualifiedName()+"]");
 
-	print(node);
+        print(node);
       } else {
-	visitNode(((TokenAST)node).getFirstChildOrComment());
+        visitNode(((TokenAST)node).getFirstChildOrComment());
       }
     }
   }

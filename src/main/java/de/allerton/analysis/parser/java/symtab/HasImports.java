@@ -32,7 +32,7 @@ public abstract class HasImports extends ScopeDef implements Type {
   }
 
   HasImports(String name, ScopeDef parentScope, Atom atom,
-	     SymbolTable table) {
+             SymbolTable table) {
     super(name, parentScope, atom, table);
     //importedClasses = new Hashtable();
     //importedPackages = new Hashtable();
@@ -54,10 +54,10 @@ public abstract class HasImports extends ScopeDef implements Type {
     //System.err.println("TEST1: "+getName());
     if (getParentScope()!=null && !getParentScope().getDorBScope()) {
       if ((tmp = getParentScope().getSignature()) != null)
-	return tmp + (getParentScope() instanceof HasImports ? "$":".")
-	  + getName();
+        return tmp + (getParentScope() instanceof HasImports ? "$":".")
+          + getName();
       else
-	return null;
+        return null;
     } else return getName();
   }
 
@@ -66,8 +66,8 @@ public abstract class HasImports extends ScopeDef implements Type {
   public String getQualifiedName() {
     if (getParentScope()!=null && !getParentScope().getDorBScope()) {
       return getParentScope().getQualifiedName()+
-	( getParentScope() instanceof HasImports ? "$" : "." ) +
-	getName();
+        ( getParentScope() instanceof HasImports ? "$" : "." ) +
+        getName();
     } else return getName();
   }
 
@@ -75,19 +75,19 @@ public abstract class HasImports extends ScopeDef implements Type {
 
   void resolveTypes(SymbolTable sym) {
     for (Enumeration keys = importedClasses.keys();
-	 keys.hasMoreElements();) {
+         keys.hasMoreElements();) {
       Object key = keys.nextElement();
-	    
+            
       if (importedClasses.get(key) instanceof String) {
-	String className = (String)importedClasses.get(key);
-	HasImports cl = sym.loadClass(className);
-	if (cl!=null) {
-	  //System.err.println("  put in: "+className);
-	  importedClasses.put(key, cl);
-	} else {
-	  //System.err.println("  put out: "+className);
-	  importedClasses.remove(key);
-	}
+        String className = (String)importedClasses.get(key);
+        HasImports cl = sym.loadClass(className);
+        if (cl!=null) {
+          //System.err.println("  put in: "+className);
+          importedClasses.put(key, cl);
+        } else {
+          //System.err.println("  put out: "+className);
+          importedClasses.remove(key);
+        }
       }
     }
   }

@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/HTMLFactory.java.rca $
@@ -89,12 +89,12 @@ public class HTMLFactory
     HTMLDocument document = null;
     try
       {
-	document = fromString(html.toString());
+        document = fromString(html.toString());
       }
     catch (IOException e)
       {
-	System.out.println("Warning: could not create error page: " + e);
-	System.out.flush();
+        System.out.println("Warning: could not create error page: " + e);
+        System.out.flush();
       }
     return document;
   }
@@ -111,11 +111,11 @@ public class HTMLFactory
     HTMLDocument document = new HTMLDocument(kit.getStyleSheet());
     try
       {
-	kit.read(reader, document, 0);
+        kit.read(reader, document, 0);
       }
     catch (BadLocationException e)
       {
-	throw new IOException("bad location in html page: " + e);
+        throw new IOException("bad location in html page: " + e);
       }
     return document;
   }
@@ -143,11 +143,11 @@ public class HTMLFactory
     FileReader reader;
     try
       {
-	reader = new FileReader(filepath);
+        reader = new FileReader(filepath);
       }
     catch (FileNotFoundException e)
       {
-	throw new IOException("could not load html page: " + e);
+        throw new IOException("could not load html page: " + e);
       }
     return fromReader(reader);
   }

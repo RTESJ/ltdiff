@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -89,10 +89,10 @@ public class SymbolTable
       return id;
     else
       {
-	id = _base + _symbols.size();
-	_symbols.addElement(new Descriptor(name, visibility, alias));
-	_identifiers.put(name, Integer.valueOf(id));
-	return id;
+        id = _base + _symbols.size();
+        _symbols.addElement(new Descriptor(name, visibility, alias));
+        _identifiers.put(name, Integer.valueOf(id));
+        return id;
       }
   }
 
@@ -122,14 +122,14 @@ public class SymbolTable
     public String toString()
     {
       switch (_visibility)
-	{
-	case GLOBAL_VISIBILITY:	return "Global " + _name;
-	case MODULE_VISIBILITY:	return "Module " + _name;
-	case OBJECT_VISIBILITY:	return "Object " + _name;
-	case LOCAL_VISIBILITY:	return "Local  " + _name;
-	case FILE_VISIBILITY:	return "File   " + _name;
-	default:		return "?????? " + _name;
-	}
+        {
+        case GLOBAL_VISIBILITY: return "Global " + _name;
+        case MODULE_VISIBILITY: return "Module " + _name;
+        case OBJECT_VISIBILITY: return "Object " + _name;
+        case LOCAL_VISIBILITY:  return "Local  " + _name;
+        case FILE_VISIBILITY:   return "File   " + _name;
+        default:                return "?????? " + _name;
+        }
     }
   }
 }

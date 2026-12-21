@@ -36,7 +36,7 @@ abstract class ScopeDef extends Definition implements Scope
   private /*transient*/ Vector unresolved = null;
 
   ScopeDef(String name, ScopeDef parentScope, Atom atom,
-	   SymbolTable table) {
+           SymbolTable table) {
     super(name, parentScope, atom, table);
     children = new Hashtable();
   }
@@ -44,10 +44,10 @@ abstract class ScopeDef extends Definition implements Scope
   public boolean equals(Object other)
   {
     return ((other instanceof ScopeDef) &&
-	    getName().equals((ScopeDef)other) &&
-	    ((getScope() == null) ?
-	     (((ScopeDef)other).getScope() == null) :
-	     getScope().equals(((ScopeDef)other).getScope())));
+            getName().equals((ScopeDef)other) &&
+            ((getScope() == null) ?
+             (((ScopeDef)other).getScope() == null) :
+             getScope().equals(((ScopeDef)other).getScope())));
   }
   */
   /** This method is empty */
@@ -62,28 +62,28 @@ abstract class ScopeDef extends Definition implements Scope
     //System.err.println("\nIn: "+getQualifiedName());
     if (unresolved!=null) {
       for (int i=0, l=unresolved.size(); i<l; i++) {
-	Object o = unresolved.elementAt(i);
-	Definition def;
-	if (o instanceof TokenAST) {
-	  TokenAST ref = (TokenAST)o;
-	  def = sym.lookup(ref);
-	  if (def!=null) {
-	    /*System.err.println("  Resolved: "+
-	      SymbolTable.traverse(ref)+" to: "+
-	      def.toString()+" ["+
-	      def.getQualifiedName()+"]");*/
-	  } /*else
-	      System.err.println("  Not resolved: "+
-	      SymbolTable.traverse(ref));   */
-	} else {
-	  // ok, this must be a label then...
-	  def = sym.lookupLabel((Reference)o);
-	  if (def != null) {
-	    def.addReference((Reference)o);
-	    //System.err.println("  LabelRef: "+o+" -> "+
-	    //	   def.getQualifiedName());
-	  } //else System.err.println("  Label not found: "+o);
-	}
+        Object o = unresolved.elementAt(i);
+        Definition def;
+        if (o instanceof TokenAST) {
+          TokenAST ref = (TokenAST)o;
+          def = sym.lookup(ref);
+          if (def!=null) {
+            /*System.err.println("  Resolved: "+
+              SymbolTable.traverse(ref)+" to: "+
+              def.toString()+" ["+
+              def.getQualifiedName()+"]");*/
+          } /*else
+              System.err.println("  Not resolved: "+
+              SymbolTable.traverse(ref));   */
+        } else {
+          // ok, this must be a label then...
+          def = sym.lookupLabel((Reference)o);
+          if (def != null) {
+            def.addReference((Reference)o);
+            //System.err.println("  LabelRef: "+o+" -> "+
+            //     def.getQualifiedName());
+          } //else System.err.println("  Label not found: "+o);
+        }
       }
     }
     unresolved = null;
@@ -100,11 +100,11 @@ abstract class ScopeDef extends Definition implements Scope
       children.put(def.getName(),def);
     } else {
       if (!(oldDef instanceof MultiDef)) {
-	children.remove(oldDef.getName());
-	MultiDef mDef = new MultiDef(oldDef, oldDef.getTable());
-	mDef.addDef(oldDef);
-	oldDef = mDef;
-	children.put(mDef.getName(),mDef);
+        children.remove(oldDef.getName());
+        MultiDef mDef = new MultiDef(oldDef, oldDef.getTable());
+        mDef.addDef(oldDef);
+        oldDef = mDef;
+        children.put(mDef.getName(),mDef);
       }
       ((MultiDef)oldDef).addDef(def);
     }
@@ -132,11 +132,11 @@ abstract class ScopeDef extends Definition implements Scope
     String erg="";
     if (unresolved!=null)
       for (Enumeration e=unresolved.elements(); e.hasMoreElements(); ) {
-	Object o = e.nextElement();
-	if (o instanceof Reference)
-	  erg += "   "+((Reference)o).getText()+"\n";
-	else
-	  erg += "   "+SymbolTable.traverse((TokenAST)o, true)+"\n";
+        Object o = e.nextElement();
+        if (o instanceof Reference)
+          erg += "   "+((Reference)o).getText()+"\n";
+        else
+          erg += "   "+SymbolTable.traverse((TokenAST)o, true)+"\n";
       }
     return erg;
   }
@@ -153,25 +153,25 @@ abstract class ScopeDef extends Definition implements Scope
   /** serializing... */
   private void writeObject(ObjectOutputStream out) throws IOException {
     boolean saveSummary = isSaveSummary();
-	
+        
     out.writeBoolean(saveSummary);
     if (saveSummary) {
       out.writeBoolean(DorBScope);
       int i=0;
       for (Enumeration e=children.elements(); e.hasMoreElements(); ) {
-	Definition child = (Definition)e.nextElement();
-	if (child.save_me()) i++;
+        Definition child = (Definition)e.nextElement();
+        if (child.save_me()) i++;
       }
       out.writeInt(i);
       for (Enumeration e=children.elements(); e.hasMoreElements(); ) {
-	Definition child = (Definition)e.nextElement();
-	if (child.save_me()) {
-	  //System.err.println("SPEICHER: "+getQualifiedName()+" - "+
-	  //		   ((Definition)child).getQualifiedName());
-	  out.writeObject(child);
-	}
-	/*else System.err.println("NICHT: "+
-	  ((Definition)child).getQualifiedName());*/
+        Definition child = (Definition)e.nextElement();
+        if (child.save_me()) {
+          //System.err.println("SPEICHER: "+getQualifiedName()+" - "+
+          //               ((Definition)child).getQualifiedName());
+          out.writeObject(child);
+        }
+        /*else System.err.println("NICHT: "+
+          ((Definition)child).getQualifiedName());*/
       }
     } else 
       out.defaultWriteObject();
@@ -187,8 +187,8 @@ abstract class ScopeDef extends Definition implements Scope
       int anz = in.readInt();
       children = new Hashtable();
       for (int i=0; i<anz; i++) {
-	Definition child = (Definition)in.readObject();
-	children.put(child.getName(),child);
+        Definition child = (Definition)in.readObject();
+        children.put(child.getName(),child);
       }
     } else
       in.defaultReadObject();

@@ -1,13 +1,13 @@
 /* Last edited: Aug 21 16:28 2000 (jjh) */
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -97,14 +97,14 @@ public class MatchMatrix implements Walker
 
     for (index = start; index < end; index += length)
       {
-	length = _tree.match(this, chunks, index, end, _base_start, _base_end);
-	if (length == 0)
-	  {
-	    // System.err.println(_tree.getEntry(chunks[index], null) +
-	    // " " + chunks[index]);
-	    index++;
-	  }
-	else result = true;
+        length = _tree.match(this, chunks, index, end, _base_start, _base_end);
+        if (length == 0)
+          {
+            // System.err.println(_tree.getEntry(chunks[index], null) +
+            // " " + chunks[index]);
+            index++;
+          }
+        else result = true;
       }
     return result;
   }
@@ -120,20 +120,20 @@ public class MatchMatrix implements Walker
     Tile old = _north_east;
     if (_north_east == null)
       {
-	int width = _base_end - _base_start;
-	_north_east = _south_west =
-	  new Tile(_base_start, start, width, length);
-	return new Row(_north_east, start, length, old);
+        int width = _base_end - _base_start;
+        _north_east = _south_west =
+          new Tile(_base_start, start, width, length);
+        return new Row(_north_east, start, length, old);
       }
     else if (start >= (y = _north_east.endY()))
       {
-	int height = length + (start - y);
-	int width = _base_end - _base_start;
-	Tile current = new Tile(_base_start, y, width, height);
-	current.setSouth(_north_east);
-	for (Tile next = _north_east; next != null; next = next.getWest())
-	  next.setNorth(current);
-	return new Row(_north_east = current, start, length, old);
+        int height = length + (start - y);
+        int width = _base_end - _base_start;
+        Tile current = new Tile(_base_start, y, width, height);
+        current.setSouth(_north_east);
+        for (Tile next = _north_east; next != null; next = next.getWest())
+          next.setNorth(current);
+        return new Row(_north_east = current, start, length, old);
       }
     else
       return null;
@@ -153,8 +153,8 @@ public class MatchMatrix implements Walker
     else if (x >= _base_end) return true;
     else
       {
-	Tile current = target.getTile().insert(x, target);
-	return true;
+        Tile current = target.getTile().insert(x, target);
+        return true;
       }
   }
 
@@ -169,14 +169,14 @@ public class MatchMatrix implements Walker
   {
     if (getMatches(chunks, start, end))
       {
-	Tile best_start = findBestPath();
-	Difference result = makeUpSequence(best_start, chunks, start, end);    
-	(new TreeTrimmer(result, best_start, start, end)).run();
-	mapCopyBlocks(result, best_start);
-	fillGaps(result, start, end);
-	realignCopyBlocks(chunks, start, end, result);
-	removeCopies(result);
-	return result;
+        Tile best_start = findBestPath();
+        Difference result = makeUpSequence(best_start, chunks, start, end);    
+        (new TreeTrimmer(result, best_start, start, end)).run();
+        mapCopyBlocks(result, best_start);
+        fillGaps(result, start, end);
+        realignCopyBlocks(chunks, start, end, result);
+        removeCopies(result);
+        return result;
       }
     else return new Difference(_tree.getSequence(), chunks, start, end);
   }
@@ -201,9 +201,9 @@ public class MatchMatrix implements Walker
     Tile current = _south_west.isEmpty() ? _south_west.getEast() : _south_west;
     while (current != null)
       {
-	current.setDownLink(last);
-	last = current;
-	current = findNextUp(current.getEast(), current.endX());
+        current.setDownLink(last);
+        last = current;
+        current = findNextUp(current.getEast(), current.endX());
       }
     return last;
   }
@@ -212,11 +212,11 @@ public class MatchMatrix implements Walker
   {
     int end;
     for (Tile north = current.getNorth();
-	 (north != null) && ((end = north.endX()) < current.endX());
-	 north = north.getEast())
+         (north != null) && ((end = north.endX()) < current.endX());
+         north = north.getEast())
       if ((north.getUpLink() != north.getEast().getUpLink()) ||
-	  (north.getMaxLength() != north.getEast().getMaxLength()))
-	return current.splitVertically(end);
+          (north.getMaxLength() != north.getEast().getMaxLength()))
+        return current.splitVertically(end);
     return current;
   }
 
@@ -226,7 +226,7 @@ public class MatchMatrix implements Walker
     Tile previous = (east == null) ? null : east.getNorth();
     if (previous == null);
     else if ((previous.getUpLink() == null) &&
-	     (previous.getX() <= last_end.getX()))
+             (previous.getX() <= last_end.getX()))
       previous = last_end;
 
     current.setMatchUpLink(previous);
@@ -241,30 +241,30 @@ public class MatchMatrix implements Walker
     if (null == north) current.setUpLink(east);
     else
       {
-	if ((north.getUpLink() == null) && (north.getX() <= last_end.getX()))
-	  north = last_end;
+        if ((north.getUpLink() == null) && (north.getX() <= last_end.getX()))
+          north = last_end;
 
-	Tile last = null;
-	while ((north != null) && (north.endX() < limit))
-	  {
-	    if (max(last, north) == last)
-	      {
-		Tile split = current.splitVertically(last.endX());
-		split.setUpLink(last.isEmpty() ? last.getUpLink() : last);
-	      }
-	    else if (max(east, north) == east) break;
-	    last = north;
-	    north = north.getEast();
-	  }
-	if ((last != null) && max(last, north) == last)
-	  {
-	    Tile split = current.splitVertically(last.endX());
-	    split.setUpLink(last.isEmpty() ? last.getUpLink() : last);
-	  }
-	Tile best = max(east, north);
-	if (best == null) current.setUpLink(null);
-	else if (best.isEmpty()) current.setUpLink(best.getUpLink());
-	else current.setUpLink(best);
+        Tile last = null;
+        while ((north != null) && (north.endX() < limit))
+          {
+            if (max(last, north) == last)
+              {
+                Tile split = current.splitVertically(last.endX());
+                split.setUpLink(last.isEmpty() ? last.getUpLink() : last);
+              }
+            else if (max(east, north) == east) break;
+            last = north;
+            north = north.getEast();
+          }
+        if ((last != null) && max(last, north) == last)
+          {
+            Tile split = current.splitVertically(last.endX());
+            split.setUpLink(last.isEmpty() ? last.getUpLink() : last);
+          }
+        Tile best = max(east, north);
+        if (best == null) current.setUpLink(null);
+        else if (best.isEmpty()) current.setUpLink(best.getUpLink());
+        else current.setUpLink(best);
       }
   }
 
@@ -312,46 +312,46 @@ public class MatchMatrix implements Walker
     Tile longest = _north_east.isEmpty() ? _north_east.getWest() : _north_east;
     Tile last_end = longest;
     for (Tile start = _north_east.getSouth();
-	 start != null;
-	 start = start.getSouth())
+         start != null;
+         start = start.getSouth())
       {
-	Tile next_last_end = last_end;
-	limit = advanceLimit(limit, start);
-	for (Tile current = findFirst(limit, start);
-	     current != null;
-	     current = current.getWest())
-	  {
-	    if (current.isEmpty())
-	      {
-		// splitEmpty(current);
-		updateEmptyMaxLength(current, last_end);
-	      }
-	    else
-	      {
-		updateMatchMaxLength(current, last_end);
-		longest = max(current, longest);
-		next_last_end = current;
-		if (current.endX() <= last_end.getX())
-		  break;
-	      }
-	  }
-	if (next_last_end.getX() <= last_end.getX())
-	  last_end = next_last_end;
+        Tile next_last_end = last_end;
+        limit = advanceLimit(limit, start);
+        for (Tile current = findFirst(limit, start);
+             current != null;
+             current = current.getWest())
+          {
+            if (current.isEmpty())
+              {
+                // splitEmpty(current);
+                updateEmptyMaxLength(current, last_end);
+              }
+            else
+              {
+                updateMatchMaxLength(current, last_end);
+                longest = max(current, longest);
+                next_last_end = current;
+                if (current.endX() <= last_end.getX())
+                  break;
+              }
+          }
+        if (next_last_end.getX() <= last_end.getX())
+          last_end = next_last_end;
       }
     return longest;
   }
 
   private Difference makeUpSequence(Tile first, ChunkList.Chunk[] chunks,
-				    int start, int end)
+                                    int start, int end)
   {
     Difference result =
       new Difference(_tree.getSequence(), chunks, start, end);
     for (Tile last = null, current = first;
-	 current != null;
-	 current = current.getUpLink())
+         current != null;
+         current = current.getUpLink())
       {
-	current.mark(result);
-	last = current;
+        current.mark(result);
+        last = current;
       }
     return result;
   }
@@ -387,7 +387,7 @@ public class MatchMatrix implements Walker
     private int treeTrim(int start, int end)
     {
       while ((_block != null) && (_tile != null) && (start < end))
-	start = walkBlock(start, end);
+        start = walkBlock(start, end);
       return start;
     }
 
@@ -397,33 +397,33 @@ public class MatchMatrix implements Walker
       Tile tile = _tile, last = _last;
       int limit = (_block == null) ? end : Math.min(end, _block.getEndIndex());
       for (;start < limit; start++)
-	{
-	  ChunkList.Chunk chunk = _chunks[start];
-	  if (chunk.isGroupStart())
-	    {
-	      ChunkList.Chunk balance = chunk.findBalanceChunk();
-	      /* System.err.println("Matching: " + chunk.getText() +
-				 "\t" + chunk.getIndex() +
-				 "\t" + balance.getText() +
-				 "\t" + balance.getIndex() +
-				 "\t" + entry.contains(chunk)); */
-	      start = treeTrim(start + 1, balance.getIndex());
-	      /* System.err.println("Matched:  " + _chunks[start].getText() +
-		 "\t" + _chunks[start].getIndex()); */
+        {
+          ChunkList.Chunk chunk = _chunks[start];
+          if (chunk.isGroupStart())
+            {
+              ChunkList.Chunk balance = chunk.findBalanceChunk();
+              /* System.err.println("Matching: " + chunk.getText() +
+                                 "\t" + chunk.getIndex() +
+                                 "\t" + balance.getText() +
+                                 "\t" + balance.getIndex() +
+                                 "\t" + entry.contains(chunk)); */
+              start = treeTrim(start + 1, balance.getIndex());
+              /* System.err.println("Matched:  " + _chunks[start].getText() +
+                 "\t" + _chunks[start].getIndex()); */
 
-	      if (entry.contains(chunk))
-		{
-		  if ((_block != null) &&
-		      !inBase((Difference.MatchBlock)entry, chunk))
-		    shorten(start);
-		}
-	      else if ((entry.contains((ChunkList.Chunk)chunk.getNext())) &&
-		       steal((Difference.MatchBlock)entry, tile, last, chunk));
-	      else if (_block != null) shorten(start);
-	    }
-	  /* else System.err.println("No match: " + chunk.getText() +
-	     "\t" + chunk.getIndex()); */
-	}
+              if (entry.contains(chunk))
+                {
+                  if ((_block != null) &&
+                      !inBase((Difference.MatchBlock)entry, chunk))
+                    shorten(start);
+                }
+              else if ((entry.contains((ChunkList.Chunk)chunk.getNext())) &&
+                       steal((Difference.MatchBlock)entry, tile, last, chunk));
+              else if (_block != null) shorten(start);
+            }
+          /* else System.err.println("No match: " + chunk.getText() +
+             "\t" + chunk.getIndex()); */
+        }
       if ((_block == entry) && (start >= _block.getEndIndex())) advance();
       return start;
     }
@@ -440,24 +440,24 @@ public class MatchMatrix implements Walker
     }
 
     private boolean steal(Difference.MatchBlock block,
-			  Tile tile, Tile last_tile, ChunkList.Chunk chunk)
+                          Tile tile, Tile last_tile, ChunkList.Chunk chunk)
     {
       Difference.Block last_block = (Difference.Block)block.getPrev();
       if (last_block == null) return false;
       else if (_chunks[last_block.getEndIndex() - 1].equals(chunk))
-	{
-	  tile.adjust(last_tile, 1, BASE_MARKED);
-	  last_block.setLength(last_block.getLength() - 1);
-	  block.setStartIndex(block.getStartIndex() - 1);
-	  block.setMatchStartIndex(block.getMatchStartIndex() - 1);
-	  block.setLength(block.getLength() + 1);
+        {
+          tile.adjust(last_tile, 1, BASE_MARKED);
+          last_block.setLength(last_block.getLength() - 1);
+          block.setStartIndex(block.getStartIndex() - 1);
+          block.setMatchStartIndex(block.getMatchStartIndex() - 1);
+          block.setLength(block.getLength() + 1);
 
-	  // System.err.println("Stealing " + chunk +
-	  //	     " " + _chunks[last_block.getEndIndex() - 1]);
-	  // System.err.println("         " + tile);
-	  // System.err.println("         " + last_tile);
-	  return true;
-	}
+          // System.err.println("Stealing " + chunk +
+          //         " " + _chunks[last_block.getEndIndex() - 1]);
+          // System.err.println("         " + tile);
+          // System.err.println("         " + last_tile);
+          return true;
+        }
       else return false;
     }
 
@@ -474,7 +474,7 @@ public class MatchMatrix implements Walker
       _block = (Difference.MatchBlock)_block.getNext();
       _last = _tile;
       while ((_block != null) && (_tile.getVariant() < _block.getStartIndex()))
-	_tile = _tile.getUpLink();
+        _tile = _tile.getUpLink();
     }
   }
 
@@ -484,35 +484,35 @@ public class MatchMatrix implements Walker
     Tile current, match, last = null;
     Difference.MatchBlock match_block;
     for (current = _south_west,
-	   match_block = (Difference.MatchBlock)result.getFirst();
-	 (current != null) && (match_block != null);
-	 current = current.getNorth(),
-	   up = up.getUpLink(),
-	   match_block = (Difference.MatchBlock)match_block.getNext())
+           match_block = (Difference.MatchBlock)result.getFirst();
+         (current != null) && (match_block != null);
+         current = current.getNorth(),
+           up = up.getUpLink(),
+           match_block = (Difference.MatchBlock)match_block.getNext())
       {
-	for (; (current.getY() + current.getHeight()) <
-	       match_block.getEndIndex();
-	     current = current.getNorth())
-	  {
-	    if (null == (match = current.findMatch()))
-	      refineError(current, match_block);
-	    else
-	      {
-		match.select(match_block, last);
-		last = match;
-	      }
-	  }
-	last = up;
+        for (; (current.getY() + current.getHeight()) <
+               match_block.getEndIndex();
+             current = current.getNorth())
+          {
+            if (null == (match = current.findMatch()))
+              refineError(current, match_block);
+            else
+              {
+                match.select(match_block, last);
+                last = match;
+              }
+          }
+        last = up;
       }
     for (;current != null; current = current.getNorth())
       {
-	if (null == (match = current.findMatch()))
-	  refineError(current, null);
-	else
-	  {
-	    match.select(result, last);
-	    last = match;
-	  }
+        if (null == (match = current.findMatch()))
+          refineError(current, null);
+        else
+          {
+            match.select(result, last);
+            last = match;
+          }
       }
   }
 
@@ -521,59 +521,59 @@ public class MatchMatrix implements Walker
   {
     Difference.MatchBlock match_block;
     for (match_block = (Difference.MatchBlock)result.getFirst();
-	 match_block != null;
-	 match_block = (Difference.MatchBlock)match_block.getNext())
+         match_block != null;
+         match_block = (Difference.MatchBlock)match_block.getNext())
       result.fillGap(match_block, start);
     result.fillEnd(start, end);
   }
 
   /** try to expand copy blocks */
   private void realignCopyBlocks(ChunkList.Chunk[] chunks, int start, int end,
-				 Difference result)
+                                 Difference result)
   {
     Difference.MatchBlock last = null;
     if (result.getLength() > 1)
       for (Difference.Block block = (Difference.Block)result.getFirst();
-	   block != null;)
-	if (block.isUpBlock())
-	  {
-	    last = (Difference.MatchBlock)block;
-	    block = (Difference.Block)block.getNext();
-	  }
-	else
-	  {
-	    Difference.Block head = block, tail = block, longest = null;
-	    boolean recurs = (last != null) && last.isShortened();
-	    int new_start =
-	      (last == null) ? _base_start : last.getMatchEndIndex();
-	    while ((block != null) && !block.isUpBlock())
-	      {
-		if (block.isCopyBlock())
-		  {
-		    recurs = true;
-		    if ((longest == null) ||
-			(block.getLength() > longest.getLength()))
-		      longest = block;
-		  }
-		tail = block;
-		block = (Difference.Block)block.getNext();
-	      }
-	    if (recurs)
-	      {
-		int new_end = (block == null) ? _base_end :
-		  ((Difference.MatchBlock)block).getMatchStartIndex();
-		/*
-		if ((longest != null) &&
-		    (longest.getLength() > (new_end - new_start)))
-		  {
-		    System.err.println("C " + new_start + " " + new_end +
-				       " " + (new_end - new_start));
-		    System.err.println("  " + longest);
-		  }
-		*/
-		recurseGetDifference(chunks, head, tail, new_start, new_end);
-	      }
-	  }
+           block != null;)
+        if (block.isUpBlock())
+          {
+            last = (Difference.MatchBlock)block;
+            block = (Difference.Block)block.getNext();
+          }
+        else
+          {
+            Difference.Block head = block, tail = block, longest = null;
+            boolean recurs = (last != null) && last.isShortened();
+            int new_start =
+              (last == null) ? _base_start : last.getMatchEndIndex();
+            while ((block != null) && !block.isUpBlock())
+              {
+                if (block.isCopyBlock())
+                  {
+                    recurs = true;
+                    if ((longest == null) ||
+                        (block.getLength() > longest.getLength()))
+                      longest = block;
+                  }
+                tail = block;
+                block = (Difference.Block)block.getNext();
+              }
+            if (recurs)
+              {
+                int new_end = (block == null) ? _base_end :
+                  ((Difference.MatchBlock)block).getMatchStartIndex();
+                /*
+                if ((longest != null) &&
+                    (longest.getLength() > (new_end - new_start)))
+                  {
+                    System.err.println("C " + new_start + " " + new_end +
+                                       " " + (new_end - new_start));
+                    System.err.println("  " + longest);
+                  }
+                */
+                recurseGetDifference(chunks, head, tail, new_start, new_end);
+              }
+          }
   }
 
   private void removeCopies(Difference diff)
@@ -581,49 +581,49 @@ public class MatchMatrix implements Walker
     Difference.Block last = null, current = (Difference.Block)diff.getFirst();
     while (current != null)
       {
-	/*
-	if ((current instanceof Difference.MatchBlock) &&
-	    (((Difference.MatchBlock)current).getMatchStartIndex() >=
-	     ((Difference.MatchBlock)current).getMatchEndIndex()))
-	  System.err.println("$$$ " + current + " " +
-			     ((Difference.MatchBlock)current).
-			     getMatchStartIndex() + " " +
-			     ((Difference.MatchBlock)current).
-			     getMatchEndIndex());
-	*/
-	if ((!current.isCopyBlock()) ||
-	    (getCoverage(((Difference.MatchBlock)current).getMatchStartIndex())
-	     == (BASE_USED | BASE_COVERED)))
-	  {
-	    last = current;
-	    current = (Difference.Block)current.getNext();
-	  }
-	else if ((last == null) || !last.isInsertBlock())
-	  {
-	    Difference.Block next = (Difference.Block)current.getNext();
-	    last = ((Difference.MatchBlock)current).demote();
-	    current = next;
-	  }
-	else
-	  {
-	    Difference.Block next = (Difference.Block)current.getNext();
-	    ((Difference.InsertBlock)last).
-	      extend((Difference.MatchBlock)current);
-	    current = next;
-	  }
+        /*
+        if ((current instanceof Difference.MatchBlock) &&
+            (((Difference.MatchBlock)current).getMatchStartIndex() >=
+             ((Difference.MatchBlock)current).getMatchEndIndex()))
+          System.err.println("$$$ " + current + " " +
+                             ((Difference.MatchBlock)current).
+                             getMatchStartIndex() + " " +
+                             ((Difference.MatchBlock)current).
+                             getMatchEndIndex());
+        */
+        if ((!current.isCopyBlock()) ||
+            (getCoverage(((Difference.MatchBlock)current).getMatchStartIndex())
+             == (BASE_USED | BASE_COVERED)))
+          {
+            last = current;
+            current = (Difference.Block)current.getNext();
+          }
+        else if ((last == null) || !last.isInsertBlock())
+          {
+            Difference.Block next = (Difference.Block)current.getNext();
+            last = ((Difference.MatchBlock)current).demote();
+            current = next;
+          }
+        else
+          {
+            Difference.Block next = (Difference.Block)current.getNext();
+            ((Difference.InsertBlock)last).
+              extend((Difference.MatchBlock)current);
+            current = next;
+          }
       }
   }
 
   private void recurseGetDifference(ChunkList.Chunk[] chunks,
-				    Difference.Block first,
-				    Difference.Block last,
-				    int base_start,
-				    int base_end)
+                                    Difference.Block first,
+                                    Difference.Block last,
+                                    int base_start,
+                                    int base_end)
   {
     Difference.Block previous = (Difference.Block)first.getPrev();
     boolean shorter = (previous == null) ? false : previous.isShortened();
     int delta = ((previous instanceof Difference.MatchBlock) ?
-		 ((Difference.MatchBlock)previous).depthDelta() : 0);
+                 ((Difference.MatchBlock)previous).depthDelta() : 0);
     int variant_start =
       first.getStartIndex() + (shorter && (delta > 0) ? 1 : 0);
     int variant_end = last.getEndIndex();
@@ -633,12 +633,12 @@ public class MatchMatrix implements Walker
 
     if (base_length > 0)
       {
-	MatchMatrix plane = new MatchMatrix(_tree, base_start, base_end);
-	Difference result = plane.getDifference(chunks,
-						variant_start,
-						variant_end);
-	setCoverage(result);
-	((Difference)first.getParent()).join(result, first);
+        MatchMatrix plane = new MatchMatrix(_tree, base_start, base_end);
+        Difference result = plane.getDifference(chunks,
+                                                variant_start,
+                                                variant_end);
+        setCoverage(result);
+        ((Difference)first.getParent()).join(result, first);
       }
   }
 
@@ -649,9 +649,9 @@ public class MatchMatrix implements Walker
     try { _coverage[i - _base_start] |= value; }
     catch (ArrayIndexOutOfBoundsException bounds)
       {
-	System.err.println("Coverage " + i + "\t" +
-			   _base_start + "\t" + _coverage.length);
-	bounds.printStackTrace();
+        System.err.println("Coverage " + i + "\t" +
+                           _base_start + "\t" + _coverage.length);
+        bounds.printStackTrace();
       }
   }
   
@@ -672,14 +672,14 @@ public class MatchMatrix implements Walker
   private void setCoverage(Difference difference)
   {
     for (Difference.Block block = (Difference.Block)difference.getFirst();
-	 block != null;
-	 block = (Difference.Block)block.getNext())
+         block != null;
+         block = (Difference.Block)block.getNext())
       if (block.isUpBlock())
-	setCoverage((Difference.MatchBlock)block, BASE_MARKED);
+        setCoverage((Difference.MatchBlock)block, BASE_MARKED);
       else if (block.isCopyBlock())
-	setCoverage((Difference.MatchBlock)block, BASE_USED);
+        setCoverage((Difference.MatchBlock)block, BASE_USED);
       else if (block.isRenameBlock())
-	setCoverage((Difference.MatchBlock)block, BASE_MARKED);
+        setCoverage((Difference.MatchBlock)block, BASE_MARKED);
   }
 
   private final int _margin = 1;
@@ -762,12 +762,12 @@ public class MatchMatrix implements Walker
     {
       int extend = 0;
       for (int i = getBase() - 1, j = getVariant() - 1;
-	   ((i >= x_limit) || (j >= y_limit)) &&
-	     (i >= 0) && (j >= 0) &&
-	     _tree.isEqual(i, _chunks[j]) &&
-	     (i >= _base_start);
-	   i--, j--)
-	extend++;
+           ((i >= x_limit) || (j >= y_limit)) &&
+             (i >= 0) && (j >= 0) &&
+             _tree.isEqual(i, _chunks[j]) &&
+             (i >= _base_start);
+           i--, j--)
+        extend++;
       return extend;
     }
 
@@ -777,14 +777,14 @@ public class MatchMatrix implements Walker
       previous._trim -= amount;
       
       for (int index = amount,
-	     from = previous.getBase() + previous.getLength() - 1,
-	     to = getBase() - 1;
-	   index > 0;
-	   index--, from--, to--)
-	{
-	  setCoverage(from, BASE_COVERED);
-	  setCoverage(to, coverage_type);
-	}
+             from = previous.getBase() + previous.getLength() - 1,
+             to = getBase() - 1;
+           index > 0;
+           index--, from--, to--)
+        {
+          setCoverage(from, BASE_COVERED);
+          setCoverage(to, coverage_type);
+        }
     }
 
     /**
@@ -807,48 +807,48 @@ public class MatchMatrix implements Walker
       int y_limit = down.getVariant();
       int max_extend = findMaximumExtend(x_limit, y_limit);
       if (max_extend > 0)
-	return findBestSplit(getBase(), getVariant(), max_extend);
+        return findBestSplit(getBase(), getVariant(), max_extend);
       else
-	return 0;
+        return 0;
     }
 
     protected void mark(Difference result)
     {
       if (_up_link == null);
       else if (_overlap != 0)
-	{
-	  int x_limit = getBase();
-	  int y_limit = getVariant();
-	  int max_extend = _up_link.findMaximumExtend(x_limit, y_limit);
-	  int split = findBestSplit(_up_link.getBase() + _overlap,
-				    _up_link.getVariant() + _overlap,
-				    max_extend + _overlap);
-	  _trim = split;
-	  _up_link._extend = split - _overlap;
-	}
+        {
+          int x_limit = getBase();
+          int y_limit = getVariant();
+          int max_extend = _up_link.findMaximumExtend(x_limit, y_limit);
+          int split = findBestSplit(_up_link.getBase() + _overlap,
+                                    _up_link.getVariant() + _overlap,
+                                    max_extend + _overlap);
+          _trim = split;
+          _up_link._extend = split - _overlap;
+        }
       else if (((getBase() + getLength()) == _up_link.getBase()) ||
-	       ((getVariant() + getLength()) == _up_link.getVariant()))
-	_trim = _up_link._extend = _up_link.extendInto(this);
+               ((getVariant() + getLength()) == _up_link.getVariant()))
+        _trim = _up_link._extend = _up_link.extendInto(this);
       else
-	_up_link._extend = _up_link.extendTo(this);
+        _up_link._extend = _up_link.extendTo(this);
 
       int length = getLength();
       if (length > 0)
-	{
-	  Difference.MatchBlock match =
-	    result.appendMatch(length, getBase(), getVariant());
-	  if ((match instanceof Difference.MatchBlock) &&
-	      (((Difference.MatchBlock)match).getMatchStartIndex() >=
-	       ((Difference.MatchBlock)match).getMatchEndIndex()))
-	    System.err.println("+++ " + match + " " +
-			       ((Difference.MatchBlock)match).
-			       getMatchStartIndex() + " " +
-			       ((Difference.MatchBlock)match).
-			       getMatchEndIndex());
-	  setCoverage(this, BASE_MARKED);
-	  _best = true;
-	  match.mark();
-	}
+        {
+          Difference.MatchBlock match =
+            result.appendMatch(length, getBase(), getVariant());
+          if ((match instanceof Difference.MatchBlock) &&
+              (((Difference.MatchBlock)match).getMatchStartIndex() >=
+               ((Difference.MatchBlock)match).getMatchEndIndex()))
+            System.err.println("+++ " + match + " " +
+                               ((Difference.MatchBlock)match).
+                               getMatchStartIndex() + " " +
+                               ((Difference.MatchBlock)match).
+                               getMatchEndIndex());
+          setCoverage(this, BASE_MARKED);
+          _best = true;
+          match.mark();
+        }
     }
 
     /**
@@ -863,13 +863,13 @@ public class MatchMatrix implements Walker
       else _extend = extendTo(last);
 
       Difference.MatchBlock match =
-	result.appendMatch(getLength(), getBase(), getVariant());
+        result.appendMatch(getLength(), getBase(), getVariant());
       setCoverage(this, BASE_USED);
       return match;
     }
 
     private Difference.MatchBlock select(Difference.MatchBlock block,
-					 Tile last)
+                                         Tile last)
     {
       if (last == null);
       else if (last._trim == 0);
@@ -920,34 +920,34 @@ public class MatchMatrix implements Walker
       _trim = 0;
       _up_link = value;
       if (value == null) 
-	_max_length = isEmpty() ? 0 : _length;
+        _max_length = isEmpty() ? 0 : _length;
       else if (isEmpty())
-	_max_length = value.getMaxLength();
+        _max_length = value.getMaxLength();
       else if (endX() <= value.getX())
-	_max_length = value.getMaxLength() + _length;
+        _max_length = value.getMaxLength() + _length;
       else if (endX() >= value.endX())
-	setUpLink(value.getUpLink());
+        setUpLink(value.getUpLink());
       else
-	{
-	  _overlap = overlap(value);
-	  _max_length = value.getMaxLength() + _length - _overlap;
-	}
+        {
+          _overlap = overlap(value);
+          _max_length = value.getMaxLength() + _length - _overlap;
+        }
     }
     protected final void setMatchUpLink(Tile value)
     {
       if ((value != null) && value.isEmpty()) value = value.getUpLink();
       if ((value == null) || !overlaps(value)) setUpLink(value);
       else 
-	{
-	  Tile next = value.getEast();
-	  while ((next != null) && next.isEmpty()) next = next.getEast();
-	  if (next == null)
-	    setUpLink(value);
-	  else if ((value._max_length - overlap(value)) < next._max_length)
-	    setUpLink(next);
-	  else
-	    setUpLink(value);
-	}
+        {
+          Tile next = value.getEast();
+          while ((next != null) && next.isEmpty()) next = next.getEast();
+          if (next == null)
+            setUpLink(value);
+          else if ((value._max_length - overlap(value)) < next._max_length)
+            setUpLink(next);
+          else
+            setUpLink(value);
+        }
     }
 
     public final Tile getDownLink() { return _down_link; }
@@ -973,7 +973,7 @@ public class MatchMatrix implements Walker
     {
       Tile next = this;
       while ((next.getWest() != null) && (limit <= next.getX()))
-	next = next.getWest();
+        next = next.getWest();
       return next;
     }
 
@@ -981,8 +981,8 @@ public class MatchMatrix implements Walker
     {
       Tile next = this;
       while ((next.getEast() != null) &&
-	     (limit >= next.getX() + next.getWidth()))
-	next = next.getEast();
+             (limit >= next.getX() + next.getWidth()))
+        next = next.getEast();
       return next;
     }
 
@@ -1011,12 +1011,12 @@ public class MatchMatrix implements Walker
       chunk = (ChunkList.Chunk)chunk.getPrev();
       int index, min_depth = chunk.getDepth();
       for (index = 0;
-	   index < overlap;
-	   index++, chunk = (ChunkList.Chunk)chunk.getPrev())
-	{
-	  int depth = chunk.getDepth();
-	  if (depth < min_depth) min_depth = depth;
-	}
+           index < overlap;
+           index++, chunk = (ChunkList.Chunk)chunk.getPrev())
+        {
+          int depth = chunk.getDepth();
+          if (depth < min_depth) min_depth = depth;
+        }
       return min_depth;
     }
 
@@ -1028,35 +1028,35 @@ public class MatchMatrix implements Walker
     {
       int split = 0;
       try
-	{
-	  ChunkList.Chunk chunk_x = _tree.getSequence()[start_x];
-	  ChunkList.Chunk chunk_y = _chunks[start_y];
-	  int last_depth = 0; // chunk_y.getDepth();
-	  int min_depth = minDepth(chunk_y, overlap);
-	  // System.err.println(last_depth + " " + min_depth);
-	  for (split = 0, chunk_y = (ChunkList.Chunk)chunk_y.getPrev();
-	       split < overlap;
-	       split++, chunk_y = (ChunkList.Chunk)chunk_y.getPrev())
-	    {
-	      int depth = chunk_y.getDepth();
+        {
+          ChunkList.Chunk chunk_x = _tree.getSequence()[start_x];
+          ChunkList.Chunk chunk_y = _chunks[start_y];
+          int last_depth = 0; // chunk_y.getDepth();
+          int min_depth = minDepth(chunk_y, overlap);
+          // System.err.println(last_depth + " " + min_depth);
+          for (split = 0, chunk_y = (ChunkList.Chunk)chunk_y.getPrev();
+               split < overlap;
+               split++, chunk_y = (ChunkList.Chunk)chunk_y.getPrev())
+            {
+              int depth = chunk_y.getDepth();
 
-	      if ((last_depth == min_depth) && (depth > last_depth)) break;
-	      else if (depth > min_depth) last_depth = depth;
-	      else if (chunk_y.isTerminator()) break;
-	      else last_depth = depth;
-	    }
-	  /*
-	  System.err.println("Split " + _chunks[start_y - overlap].getDepth() +
-	                     " " + _chunks[start_y - overlap] +
-	                     " " + _chunks[start_x - overlap]);
+              if ((last_depth == min_depth) && (depth > last_depth)) break;
+              else if (depth > min_depth) last_depth = depth;
+              else if (chunk_y.isTerminator()) break;
+              else last_depth = depth;
+            }
+          /*
+          System.err.println("Split " + _chunks[start_y - overlap].getDepth() +
+                             " " + _chunks[start_y - overlap] +
+                             " " + _chunks[start_x - overlap]);
           System.err.println("  ... " + _chunks[start_y].getDepth() +
-	                     " " + _chunks[start_y] +
-	                     " " + _chunks[start_x]);
-	  System.err.println("   at " +  _chunks[start_y - split].getDepth() +
-	                     " " +  _chunks[start_y - split] +
-	                     " " +  _chunks[start_x - split]);
-	  */
-	}
+                             " " + _chunks[start_y] +
+                             " " + _chunks[start_x]);
+          System.err.println("   at " +  _chunks[start_y - split].getDepth() +
+                             " " +  _chunks[start_y - split] +
+                             " " +  _chunks[start_x - split]);
+          */
+        }
       catch (ArrayIndexOutOfBoundsException out) { System.err.println(out); }
       return split;
     }
@@ -1066,11 +1066,11 @@ public class MatchMatrix implements Walker
      */
     public Tile find(int x, int y)
     {
-      if (y < _start_y)			return _south.find(x, y);
-      else if (y >= _start_y + _height)	return _north.find(x, y);
-      else if (x < _start_x)		return _west.find(x, y);
-      else if (x >= _start_x + _width)	return _east.find(x, y);
-      else				return this;
+      if (y < _start_y)                 return _south.find(x, y);
+      else if (y >= _start_y + _height) return _north.find(x, y);
+      else if (x < _start_x)            return _west.find(x, y);
+      else if (x >= _start_x + _width)  return _east.find(x, y);
+      else                              return this;
     }
 
     /**
@@ -1087,9 +1087,9 @@ public class MatchMatrix implements Walker
 
       target._tile = splitVertically(x);
       if (to < (_start_x + _width))
-	result = splitVertically(x + length);
+        result = splitVertically(x + length);
       else
-	result = this;
+        result = this;
       result._y_offset = result._height - length;
       result._max_length = result._length = result._width;
 
@@ -1128,25 +1128,25 @@ public class MatchMatrix implements Walker
       if (position <= _start_y) return this;
       else if (position >= (_start_y + _height)) return this;
       else
-	{
-	  int offset = position - _start_y;
-	  Tile bottom = new Tile(_start_x, _start_y, _width, offset);
-	  _start_y = position;
-	  _height -= offset;
-	  bottom._south = _south;
-	  bottom._east = _east;
-	  bottom._north = this;
-	  if (_west != null) bottom._west = _west.findWest(_start_y);
-	  _south = bottom;
-	  if (_east != null) _east = _east.findEast(_start_y);
-	  if ((bottom._west == null) && (bottom._south == null))
-	    _south_west = bottom;
+        {
+          int offset = position - _start_y;
+          Tile bottom = new Tile(_start_x, _start_y, _width, offset);
+          _start_y = position;
+          _height -= offset;
+          bottom._south = _south;
+          bottom._east = _east;
+          bottom._north = this;
+          if (_west != null) bottom._west = _west.findWest(_start_y);
+          _south = bottom;
+          if (_east != null) _east = _east.findEast(_start_y);
+          if ((bottom._west == null) && (bottom._south == null))
+            _south_west = bottom;
 
-	  bottom.horizontalFixNorth(this);
-	  bottom.horizontalFixEast(this);
-	  bottom.horizontalFixWest(this);
-	  return bottom;
-	}
+          bottom.horizontalFixNorth(this);
+          bottom.horizontalFixEast(this);
+          bottom.horizontalFixWest(this);
+          return bottom;
+        }
     }
 
     /**
@@ -1159,26 +1159,26 @@ public class MatchMatrix implements Walker
     private void horizontalFixNorth(Tile old)
     {
       for (Tile current = _south;
-	   (current != null) && (current._north == old);
-	   current = current._west)
-	current._north = this;
+           (current != null) && (current._north == old);
+           current = current._west)
+        current._north = this;
     }
 
     private void horizontalFixEast(Tile old)
     {
       for (Tile current = _west;
-	   (current != null) && (current._east == old);
-	   current = current._south)
-	current._east = this;
+           (current != null) && (current._east == old);
+           current = current._south)
+        current._east = this;
     }
 
     private void horizontalFixWest(Tile old)
     {
       for (Tile current = _east;
-	   ((current != null) && (current._west == old) &&
-	    (current.endY() <= old.getY()));
-	   current = current._north)
-	current._west = this;
+           ((current != null) && (current._west == old) &&
+            (current.endY() <= old.getY()));
+           current = current._north)
+        current._west = this;
     }
 
     /**
@@ -1194,25 +1194,25 @@ public class MatchMatrix implements Walker
       if (position <= _start_x) return this;
       else if (position >= (_start_x + _width)) return this;
       else
-	{
-	  int offset = position - _start_x;
-	  Tile left = new Tile(_start_x, _start_y, offset, _height);
-	  _start_x = position;
-	  _width -= offset;
-	  left._north = _north;
-	  left._west = _west;
-	  if (_south != null) left._south = _south.findSouth(_start_x);
-	  left._east = this;
-	  if (_north != null) _north = _north.findNorth(_start_x);
-	  _west = left;
-	  if ((left._west == null) && (left._south == null))
-	    _south_west = left;
+        {
+          int offset = position - _start_x;
+          Tile left = new Tile(_start_x, _start_y, offset, _height);
+          _start_x = position;
+          _width -= offset;
+          left._north = _north;
+          left._west = _west;
+          if (_south != null) left._south = _south.findSouth(_start_x);
+          left._east = this;
+          if (_north != null) _north = _north.findNorth(_start_x);
+          _west = left;
+          if ((left._west == null) && (left._south == null))
+            _south_west = left;
 
-	  left.verticalFixEast(this);
-	  left.verticalFixNorth(this);
-	  left.verticalFixSouth(this);
-	  return left;
-	}
+          left.verticalFixEast(this);
+          left.verticalFixNorth(this);
+          left.verticalFixSouth(this);
+          return left;
+        }
     }
 
     /**
@@ -1225,26 +1225,26 @@ public class MatchMatrix implements Walker
     private void verticalFixEast(Tile old)
     {
       for (Tile current = _west;
-	   (current != null) && (current._east == old);
-	   current = current._south)
-	current._east = this;
+           (current != null) && (current._east == old);
+           current = current._south)
+        current._east = this;
     }
 
     private void verticalFixNorth(Tile old)
     {
       for (Tile current = _south;
-	   (current != null) && (current._north == old);
-	   current = current._west)
-	current._north = this;
+           (current != null) && (current._north == old);
+           current = current._west)
+        current._north = this;
     }
 
     private void verticalFixSouth(Tile old)
     {
       for (Tile current = _north;
-	   ((current != null) && (current._south == old) &&
-	    ((current.getX() + current.getWidth()) <= old.getX()));
-	   current = current._east)
-	current._south = this;
+           ((current != null) && (current._south == old) &&
+            ((current.getX() + current.getWidth()) <= old.getX()));
+           current = current._east)
+        current._south = this;
     }
 
     /**
@@ -1307,7 +1307,7 @@ public class MatchMatrix implements Walker
     {
       int length = 0, start = getBase(), end = start + getLength();
       for (int i = start; i < end; i++)
-	if (getCoverage(i) == BASE_COVERED) length++;
+        if (getCoverage(i) == BASE_COVERED) length++;
       return length;
     }
 
@@ -1316,8 +1316,8 @@ public class MatchMatrix implements Walker
       int start = getBase(), end = start + getLength();
 
       return (((start > _base_start) &&
-	       (getCoverage(start - 1) == BASE_COVERED)) ||
-	      ((end < _base_end) && (getCoverage(end) == BASE_COVERED)));
+               (getCoverage(start - 1) == BASE_COVERED)) ||
+              ((end < _base_end) && (getCoverage(end) == BASE_COVERED)));
     }
 
     private Tile findMatch()
@@ -1327,44 +1327,44 @@ public class MatchMatrix implements Walker
       Tile best = null;
 
       for (Tile current = this; current != null; current = current._east)
-	{
-	  if (current.isEmpty())
-	    continue;
-	  else if (best == null) 
-	    {
-	      length = current.fitLength();
-	      overhang = current.hasOverhang();
-	      best = current;
-	    }
-	  else if (length < (fit = current.fitLength()))
-	    {
-	      length = fit;
-	      overhang = current.hasOverhang();
-	      best = current;
-	    }
-	  else if ((length == fit) && (!current.hasOverhang()))
-	    {
-	      length = fit;
-	      overhang = false;
-	      best = current;
-	    }
+        {
+          if (current.isEmpty())
+            continue;
+          else if (best == null) 
+            {
+              length = current.fitLength();
+              overhang = current.hasOverhang();
+              best = current;
+            }
+          else if (length < (fit = current.fitLength()))
+            {
+              length = fit;
+              overhang = current.hasOverhang();
+              best = current;
+            }
+          else if ((length == fit) && (!current.hasOverhang()))
+            {
+              length = fit;
+              overhang = false;
+              best = current;
+            }
 
-	  if (!overhang && (length == current.getLength())) break;
-	}
+          if (!overhang && (length == current.getLength())) break;
+        }
       return best;
     }
 
     public String toString()
     {
       return "[MatchMatrix.Tile x=" + _start_x + " y=" + _start_y +
-	" w=" + _width + " h=" + _height + " l=" + _length +
-	" o=" + _y_offset + " t=" + _trim + " e=" + _extend +
-	" u=" + _overlap +
-	(String)((isEmpty()) ?
-		 " " :
-		 ((getCoverage(getBase()) & BASE_MARKED) != 0) ?
-		 " # " : " * ") +
-	"]";
+        " w=" + _width + " h=" + _height + " l=" + _length +
+        " o=" + _y_offset + " t=" + _trim + " e=" + _extend +
+        " u=" + _overlap +
+        (String)((isEmpty()) ?
+                 " " :
+                 ((getCoverage(getBase()) & BASE_MARKED) != 0) ?
+                 " # " : " * ") +
+        "]";
     }
 
     public void draw(Graphics graphics)
@@ -1372,7 +1372,7 @@ public class MatchMatrix implements Walker
       if (isEmpty()) graphics.setColor(Color.white);
       else if (_best) graphics.setColor(Color.cyan);
       else if ((getCoverage(getBase()) & BASE_MARKED) != 0)
-	graphics.setColor(Color.yellow);
+        graphics.setColor(Color.yellow);
       else if (_max_length > 0) graphics.setColor(Color.pink);
       else graphics.setColor(Color.red); 
       int x = _start_x * _scale;
@@ -1388,27 +1388,27 @@ public class MatchMatrix implements Walker
     {
       Rectangle bounds = graphics.getClipBounds();
       if (bounds.intersects(new Rectangle(westLimitX(), southLimitY(),
-					  eastLimitX(), northLimitY())))
-	{
-	  if (_north != null)
-	    drawLink(graphics, westLimitX(), northLimitY(),
-		     _north.LimitX(westLimitX()), _north.southLimitY());
-	  if (_south != null)
-	    drawLink(graphics, eastLimitX(), southLimitY(),
-		     _south.LimitX(eastLimitX()), _south.northLimitY());
-	  if (_east != null)
-	    drawLink(graphics, eastLimitX(), southLimitY(),
-		     _east.westLimitX(), _east.LimitY(southLimitY()));
-	  if (_west != null)
-	    drawLink(graphics, westLimitX(), northLimitY(),
-		     _west.eastLimitX(), _west.LimitY(northLimitY()));
-	}
+                                          eastLimitX(), northLimitY())))
+        {
+          if (_north != null)
+            drawLink(graphics, westLimitX(), northLimitY(),
+                     _north.LimitX(westLimitX()), _north.southLimitY());
+          if (_south != null)
+            drawLink(graphics, eastLimitX(), southLimitY(),
+                     _south.LimitX(eastLimitX()), _south.northLimitY());
+          if (_east != null)
+            drawLink(graphics, eastLimitX(), southLimitY(),
+                     _east.westLimitX(), _east.LimitY(southLimitY()));
+          if (_west != null)
+            drawLink(graphics, westLimitX(), northLimitY(),
+                     _west.eastLimitX(), _west.LimitY(northLimitY()));
+        }
       if (_up_link != null)
-	drawUpLink(graphics, middleX(), middleY(),
-		   _up_link.middleX(), _up_link.middleY());
+        drawUpLink(graphics, middleX(), middleY(),
+                   _up_link.middleX(), _up_link.middleY());
       if (_down_link != null)
-	drawDownLink(graphics, middleX(), middleY(),
-		     _down_link.middleX(), _down_link.middleY());
+        drawDownLink(graphics, middleX(), middleY(),
+                     _down_link.middleX(), _down_link.middleY());
     }
 
     private void
@@ -1430,11 +1430,11 @@ public class MatchMatrix implements Walker
     private int LimitY(int tail)
     {
       if (tail < ((_start_y * _scale) + _margin))
-	return (_start_y * _scale) + _margin;
+        return (_start_y * _scale) + _margin;
       else if (tail > (((_start_y + _height) * _scale) - _margin))
-	return ((_start_y + _height) * _scale) - _margin;
+        return ((_start_y + _height) * _scale) - _margin;
       else
-	return tail;
+        return tail;
     }
 
     private int southLimitY() { return _start_y * _scale + _margin; }
@@ -1445,11 +1445,11 @@ public class MatchMatrix implements Walker
     private int LimitX(int tail)
     {
       if (tail < ((_start_x * _scale) + _margin))
-	return _start_x * _scale + _margin;
+        return _start_x * _scale + _margin;
       else if (tail > (((_start_x + _width) * _scale) - _margin))
-	return ((_start_x + _width) * _scale) - _margin;
+        return ((_start_x + _width) * _scale) - _margin;
       else
-	return tail;
+        return tail;
     }
 
     private void
@@ -1506,12 +1506,12 @@ public class MatchMatrix implements Walker
     int upper = lower + bounds.height;
     for (Tile i = _south_west; i != null; i = i.getNorth())
       for (Tile j = i; j != null; j = j.getEast())
-	  j.draw(graphics);
+          j.draw(graphics);
 
     // This second loop is necessary to insure that the links come out on top.
     for (Tile i = _south_west; i != null; i = i.getNorth())
       for (Tile j = i; j != null; j = j.getEast())
-	j.drawLinks(graphics);
+        j.drawLinks(graphics);
   }
 
   /**
@@ -1525,7 +1525,7 @@ public class MatchMatrix implements Walker
       public void paintComponent(Graphics graphics) { draw(graphics); }
     };
     _panel.setPreferredSize(new Dimension(_tree.getSequenceLength() * _scale,
-					  chunks.length * _scale));
+                                          chunks.length * _scale));
 
     JScrollPane pane = new JScrollPane(_panel);
     pane.setPreferredSize(new Dimension(600, 600));

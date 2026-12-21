@@ -1,12 +1,12 @@
 /**********************************************************************
  *                                                                    *
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
  * Any usage without the permission of the author is prohibitted.     *
- *									*
- * Copyright 1997--2001 by James J. Hunt				*
- * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
- *									*
+ *                                                                      *
+ * Copyright 1997--2001 by James J. Hunt                                *
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
+ *                                                                      *
  **********************************************************************/
 
 //----------------------------------------------------------------------------
@@ -245,8 +245,8 @@ tokens
     String text = getText();
     if (text.equals("non") && follows("-sealed"))
       {
-	for (int i = "-sealed".length(); i > 0; i--) input.consume();
-	return LITERAL_non_sealed;
+        for (int i = "-sealed".length(); i > 0; i--) input.consume();
+        return LITERAL_non_sealed;
       }
     return identifier(text);
   }
@@ -274,72 +274,72 @@ tokens
     parser.setTreeAdaptor(new TokenAdaptor());
     try
       {
-	ParserRuleReturnScope tree;
-	switch (type)
-	  {
-	  case SL_COMMENT_BEGIN:  tree = parser.lineComment(); break;
-	  case DOC_COMMENT_BEGIN: tree = parser.docComment();  break;
-	  default:                tree = parser.mlComment();   break;
-	  }
-	comment((TokenAST)tree.getTree());
+        ParserRuleReturnScope tree;
+        switch (type)
+          {
+          case SL_COMMENT_BEGIN:  tree = parser.lineComment(); break;
+          case DOC_COMMENT_BEGIN: tree = parser.docComment();  break;
+          default:                tree = parser.mlComment();   break;
+          }
+        comment((TokenAST)tree.getTree());
       }
     catch (RecognitionException e)
       {
-	reportError(e);
+        reportError(e);
       }
   }
 }
 
 // OPERATORS
-QUESTION	:	'?'	;
-LPAREN		:	'('	{ balance(RPAREN, true); } ;
-RPAREN		:	')'	{ terminate(LPAREN); } ;
-LBRACK		:	'['	{ balance(RBRACK, true); } ;
-RBRACK		:	']'	{ terminate(LBRACK); } ;
-LCURLY		:	'{'	{ balance(RCURLY, true); } ;
-RCURLY		:	'}'	{ terminate(LCURLY); } ;
-COLON		:	':'	;
-COMMA		:	','	;
-ASSIGN		:	'='	;
-EQUAL		:	'=='	;
-LNOT		:	'!'	;
-BNOT		:	'~'	;
-NOT_EQUAL	:	'!='	;
-DIV		:	'/'	;
-DIV_ASSIGN	:	'/='	;
-PLUS		:	'+'	;
-PLUS_ASSIGN	:	'+='	;
-INC		:	'++'	;
-MINUS		:	'-'	;
-MINUS_ASSIGN	:	'-='	;
-DEC		:	'--'	;
-STAR		:	'*'	;
-STAR_ASSIGN	:	'*='	;
-MOD		:	'%'	;
-MOD_ASSIGN	:	'%='	;
-GE		:	'>='	;
-GT		:	'>'	;
-SL		:	'<<'	;
-SL_ASSIGN	:	'<<='	;
-LE		:	'<='	;
-LT		:	'<'	;
-BXOR		:	'^'	;
-BXOR_ASSIGN	:	'^='	;
-BOR		:	'|'	;
-BOR_ASSIGN	:	'|='	;
-LOR		:	'||'	;
-BAND		:	'&'	;
-BAND_ASSIGN	:	'&='	;
-LAND		:	'&&'	;
-SEMI		:	';'	{ terminate(); } ;
-ARROW		:	'->'	;
-COLONCOLON	:	'::'	;
-AT		:	'@'	;
+QUESTION        :       '?'     ;
+LPAREN          :       '('     { balance(RPAREN, true); } ;
+RPAREN          :       ')'     { terminate(LPAREN); } ;
+LBRACK          :       '['     { balance(RBRACK, true); } ;
+RBRACK          :       ']'     { terminate(LBRACK); } ;
+LCURLY          :       '{'     { balance(RCURLY, true); } ;
+RCURLY          :       '}'     { terminate(LCURLY); } ;
+COLON           :       ':'     ;
+COMMA           :       ','     ;
+ASSIGN          :       '='     ;
+EQUAL           :       '=='    ;
+LNOT            :       '!'     ;
+BNOT            :       '~'     ;
+NOT_EQUAL       :       '!='    ;
+DIV             :       '/'     ;
+DIV_ASSIGN      :       '/='    ;
+PLUS            :       '+'     ;
+PLUS_ASSIGN     :       '+='    ;
+INC             :       '++'    ;
+MINUS           :       '-'     ;
+MINUS_ASSIGN    :       '-='    ;
+DEC             :       '--'    ;
+STAR            :       '*'     ;
+STAR_ASSIGN     :       '*='    ;
+MOD             :       '%'     ;
+MOD_ASSIGN      :       '%='    ;
+GE              :       '>='    ;
+GT              :       '>'     ;
+SL              :       '<<'    ;
+SL_ASSIGN       :       '<<='   ;
+LE              :       '<='    ;
+LT              :       '<'     ;
+BXOR            :       '^'     ;
+BXOR_ASSIGN     :       '^='    ;
+BOR             :       '|'     ;
+BOR_ASSIGN      :       '|='    ;
+LOR             :       '||'    ;
+BAND            :       '&'     ;
+BAND_ASSIGN     :       '&='    ;
+LAND            :       '&&'    ;
+SEMI            :       ';'     { terminate(); } ;
+ARROW           :       '->'    ;
+COLONCOLON      :       '::'    ;
+AT              :       '@'     ;
 
 // Whitespace -- ignored; the SourceStream ends every line in '\n'.
 WS
   : ( ' ' | '\t' | '\f' | '\n' | U_SPACE )+
-	{ skip(); }
+        { skip(); }
   ;
 
 // A comment is ignored by the parser, which gets the tree
@@ -347,30 +347,30 @@ WS
 // of its line.
 SL_COMMENT
   : '//' ~'\n'* '\n'?
-	{ comment(SL_COMMENT_BEGIN, 2); skip(); }
+        { comment(SL_COMMENT_BEGIN, 2); skip(); }
   ;
 
 // A multiple-line comment; one that begins with "/**", but is not "/**/",
 // is a documentation comment.
 ML_COMMENT
   : '/*' ( options { greedy = false; } : . )* '*/'
-	{ if (getText().startsWith("/**") && getText().length() > 4)
-	    comment(DOC_COMMENT_BEGIN, 3);
-	  else
-	    comment(ML_COMMENT_BEGIN, 2);
-	  skip();
-	}
+        { if (getText().startsWith("/**") && getText().length() > 4)
+            comment(DOC_COMMENT_BEGIN, 3);
+          else
+            comment(ML_COMMENT_BEGIN, 2);
+          skip();
+        }
   ;
 
 // character literals
 CHAR_LITERAL
-  :	'\'' ( ESC | ~('\''|'\\') ) '\''
+  :     '\'' ( ESC | ~('\''|'\\') ) '\''
   ;
 
 // string literals, and the text blocks of Java 15, which are strings too
 STRING_LITERAL
-  :	('"""')=> '"""' ( options { greedy = false; } : ESC | ~'\\' )* '"""'
-  |	'"' ( ESC | ~('"'|'\\') )* '"'
+  :     ('"""')=> '"""' ( options { greedy = false; } : ESC | ~'\\' )* '"""'
+  |     '"' ( ESC | ~('"'|'\\') )* '"'
   ;
 
 
@@ -381,26 +381,26 @@ STRING_LITERAL
 // letting them go back to STRING_LITERAL to be matched.
 fragment
 ESC
-  :	'\\'
-	(	'n'
-	|	'r'
-	|	't'
-	|	'b'
-	|	'f'
-	|	'"'
-	|	'\''
-	|	'\\'
-	|	's'	// a space, since Java 15
-	|	'\n'	// a line continued, in a text block
-	|	('u')+ HEX_DIGIT HEX_DIGIT HEX_DIGIT HEX_DIGIT
-	|	'0'..'3'
-	  (	options { greedy = true; } :
-		'0'..'7'
-		( options { greedy = true; } : '0'..'7' )?
-	  )?
-	|	'4'..'7'
-	  ( options { greedy = true; } : '0'..'7' )?
-	)
+  :     '\\'
+        (       'n'
+        |       'r'
+        |       't'
+        |       'b'
+        |       'f'
+        |       '"'
+        |       '\''
+        |       '\\'
+        |       's'     // a space, since Java 15
+        |       '\n'    // a line continued, in a text block
+        |       ('u')+ HEX_DIGIT HEX_DIGIT HEX_DIGIT HEX_DIGIT
+        |       '0'..'3'
+          (     options { greedy = true; } :
+                '0'..'7'
+                ( options { greedy = true; } : '0'..'7' )?
+          )?
+        |       '4'..'7'
+          ( options { greedy = true; } : '0'..'7' )?
+        )
   ;
 
 
@@ -413,38 +413,38 @@ HEX_DIGIT : ('0'..'9'|'A'..'F'|'a'..'f') ;
 // start or continue it, and combining marks and digits may continue it.
 IDENT
   : ('a'..'z'|'A'..'Z'|'_'|'$'|U_LETTER)
-	('a'..'z'|'A'..'Z'|'_'|'0'..'9'|'$'|U_LETTER|U_MARK)*
-	{ $type = identifier(); }
+        ('a'..'z'|'A'..'Z'|'_'|'0'..'9'|'$'|U_LETTER|U_MARK)*
+        { $type = identifier(); }
   ;
 
 
 // a numeric literal, a DOT or an ELLIPSIS.  Since Java 7, digits may be
 // separated by underscores, and binary literals begin with 0b.
 NUM_INT
-  :	'.' { $type = DOT; }
-	(	'..' { $type = ELLIPSIS; }
-	|	DIGITS (EXPONENT)? (FLOAT_SUFFIX)? { $type = NUM_FLOAT; }
-	)?
-  |	'0' ('x'|'X')
-	// the 'e'|'E' and float suffix stuff look like hex digits,
-	// hence the (...)+ doesn't know when to stop: ambig.  ANTLR
-	// resolves it correctly by matching immediately.
-	( options { greedy = true; } : HEX_DIGIT | '_' )*
-	(	('l'|'L')
-	|	// a hexadecimal floating point number
-		( '.' ( options { greedy = true; } : HEX_DIGIT | '_' )* )?
-		('p'|'P') ('+'|'-')? DIGITS (FLOAT_SUFFIX)?
-		{ $type = NUM_FLOAT; }
-	)?
-  |	'0' ('b'|'B') ('0'|'1'|'_')+ ('l'|'L')?
-  |	DIGITS	// decimal, or octal if it begins with 0
-	(	('l'|'L')
-	|	(	'.' (DIGITS)? (EXPONENT)? (FLOAT_SUFFIX)?
-		|	EXPONENT (FLOAT_SUFFIX)?
-		|	FLOAT_SUFFIX
-		)
-		{ $type = NUM_FLOAT; }
-	)?
+  :     '.' { $type = DOT; }
+        (       '..' { $type = ELLIPSIS; }
+        |       DIGITS (EXPONENT)? (FLOAT_SUFFIX)? { $type = NUM_FLOAT; }
+        )?
+  |     '0' ('x'|'X')
+        // the 'e'|'E' and float suffix stuff look like hex digits,
+        // hence the (...)+ doesn't know when to stop: ambig.  ANTLR
+        // resolves it correctly by matching immediately.
+        ( options { greedy = true; } : HEX_DIGIT | '_' )*
+        (       ('l'|'L')
+        |       // a hexadecimal floating point number
+                ( '.' ( options { greedy = true; } : HEX_DIGIT | '_' )* )?
+                ('p'|'P') ('+'|'-')? DIGITS (FLOAT_SUFFIX)?
+                { $type = NUM_FLOAT; }
+        )?
+  |     '0' ('b'|'B') ('0'|'1'|'_')+ ('l'|'L')?
+  |     DIGITS  // decimal, or octal if it begins with 0
+        (       ('l'|'L')
+        |       (       '.' (DIGITS)? (EXPONENT)? (FLOAT_SUFFIX)?
+                |       EXPONENT (FLOAT_SUFFIX)?
+                |       FLOAT_SUFFIX
+                )
+                { $type = NUM_FLOAT; }
+        )?
   ;
 
 

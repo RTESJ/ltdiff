@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/ListerTree.java.rca $
@@ -141,11 +141,11 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     TreePath path = getSelectionPath();
     if (path != null)
       {
-	Node last = (Node)path.getLastPathComponent();
-	File parent = ((FileLister)last.getLister()).getFile();
-	File directory = new File(parent, name);
-	directory.mkdir();
-	refresh();
+        Node last = (Node)path.getLastPathComponent();
+        File parent = ((FileLister)last.getLister()).getFile();
+        File directory = new File(parent, name);
+        directory.mkdir();
+        refresh();
       }
   }
 
@@ -158,10 +158,10 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     Node last = (Node)new_path.getLastPathComponent();
     for (int i = 1, limit = old_path.getPathCount(); i < limit; i++)
       {
-	String child_name = ((Node)old_path.getPathComponent(i)).getName();
-	expandPath(new_path);
-	if (null == (last = (Node)last.getChild(child_name))) break;
-	new_path = new_path.pathByAddingChild(last);
+        String child_name = ((Node)old_path.getPathComponent(i)).getName();
+        expandPath(new_path);
+        if (null == (last = (Node)last.getChild(child_name))) break;
+        new_path = new_path.pathByAddingChild(last);
       }
     expandPath(new_path);
     setSelectionPath(new_path);
@@ -202,7 +202,7 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     public Enumeration children()
     {
       return new NodeEnumeration(this,
-				 (_lister != null) ? _lister.expand() : null);
+                                 (_lister != null) ? _lister.expand() : null);
     }
 
     private class NodeEnumeration implements Enumeration
@@ -214,22 +214,22 @@ public class ListerTree extends JTree implements Serializable, ActionListener
 
       NodeEnumeration(TreeNode parent, Enumeration listerEnumeration)
       {
-	_parent = parent;
-	_listerEnumeration = listerEnumeration;
+        _parent = parent;
+        _listerEnumeration = listerEnumeration;
       }
 
       public boolean hasMoreElements()
       {
-	return
-	  (_listerEnumeration != null) && _listerEnumeration.hasMoreElements();
+        return
+          (_listerEnumeration != null) && _listerEnumeration.hasMoreElements();
       }
 
       public Object nextElement()
       {
-	if (!hasMoreElements())
-	  throw new NoSuchElementException();
-	else
-	  return new Node(Node.this, (Lister)_listerEnumeration.nextElement());
+        if (!hasMoreElements())
+          throw new NoSuchElementException();
+        else
+          return new Node(Node.this, (Lister)_listerEnumeration.nextElement());
       }
     }
 
@@ -251,14 +251,14 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     {
       if (name == null) return null;
       else
-	{
-	  for (int count = 0, limit = getChildCount(); count < limit; count++)
-	    {
-	      Lister next = _lister.getChildAt(count);
-	      if (name.equals(next.getName())) return new Node(this, next);
-	    }
-	  return null;
-	}
+        {
+          for (int count = 0, limit = getChildCount(); count < limit; count++)
+            {
+              Lister next = _lister.getChildAt(count);
+              if (name.equals(next.getName())) return new Node(this, next);
+            }
+          return null;
+        }
     }
 
     public String getName() { return _lister.getName(); }
@@ -279,12 +279,12 @@ public class ListerTree extends JTree implements Serializable, ActionListener
       if (null == node) return -1;
       else if (!equals(node.getParent())) return -1; // not child
       else
-	{
-	  Lister other = ((Node)node).getLister();
-	  for (int count = 0, limit = getChildCount(); count < limit; count++)
-	    if (other.equals(_lister.getChildAt(count))) return count;
-	  return -1;
-	}
+        {
+          Lister other = ((Node)node).getLister();
+          for (int count = 0, limit = getChildCount(); count < limit; count++)
+            if (other.equals(_lister.getChildAt(count))) return count;
+          return -1;
+        }
     }
 
     /**
@@ -309,17 +309,17 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     {
       if (super.equals(value)) return true;
       else if (value instanceof Node)
-	{
-	  Lister other_lister = ((Node)value)._lister;
-	  TreeNode other_parent = ((Node)value)._parent;
-	  
-	  return (((_lister == null) ?
-		   (other_lister == null) :
-		   _lister.equals(other_lister)) &&
-		  ((_parent == null) ?
-		   (other_parent == null) :
-		   _parent.equals(other_parent)));
-	}
+        {
+          Lister other_lister = ((Node)value)._lister;
+          TreeNode other_parent = ((Node)value)._parent;
+          
+          return (((_lister == null) ?
+                   (other_lister == null) :
+                   _lister.equals(other_lister)) &&
+                  ((_parent == null) ?
+                   (other_parent == null) :
+                   _parent.equals(other_parent)));
+        }
       else return false;
     }
   }
@@ -344,13 +344,13 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     {
       /* Update the user object. */
       DefaultMutableTreeNode node =
-	(DefaultMutableTreeNode)path.getLastPathComponent();
+        (DefaultMutableTreeNode)path.getLastPathComponent();
       Object data = node.getUserObject();
       // We may want to update properties of data here, e.g.
       // how the data is to be displayed.
 
       /* Since we've changed how the data is to be displayed, message
-	 nodeChanged. */
+         nodeChanged. */
       nodeChanged(node);
     }
   }
@@ -366,15 +366,15 @@ public class ListerTree extends JTree implements Serializable, ActionListener
      */
     public Component
       getTreeCellRendererComponent(JTree tree, Object value,
-				   boolean selected, boolean expanded,
-				   boolean leaf, int row, boolean hasFocus)
+                                   boolean selected, boolean expanded,
+                                   boolean leaf, int row, boolean hasFocus)
     {
       // Determine Lister from value.
       Lister lister = ((Node)value).getLister();
       boolean is_pick = (value != null) && value.equals(_pick);
-      if (leaf)			setIcon(lister.getLeafIcon(is_pick));
-      else if (expanded)	setIcon(lister.getOpenedIcon(is_pick));
-      else			setIcon(lister.getClosedIcon(is_pick));
+      if (leaf)                 setIcon(lister.getLeafIcon(is_pick));
+      else if (expanded)        setIcon(lister.getOpenedIcon(is_pick));
+      else                      setIcon(lister.getClosedIcon(is_pick));
       // Set the text.
       setText(lister.getName());
 

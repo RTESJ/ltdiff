@@ -61,10 +61,10 @@ public class TokenAdaptor implements TreeAdaptor
     TokenAST node = new TokenAST(type, text);
     if (from instanceof Token)
       {
-	Token token = (Token)from;
-	node.setPosition(token.getPosition());
-	node.setLine(token.getLine());
-	node.setColumn(token.getColumn());
+        Token token = (Token)from;
+        node.setPosition(token.getPosition());
+        node.setLine(token.getLine());
+        node.setColumn(token.getColumn());
       }
     return node;
   }
@@ -92,10 +92,10 @@ public class TokenAdaptor implements TreeAdaptor
     if (tree == null) return null;
     TokenAST copy = (TokenAST)dupNode(tree);
     for (TokenAST child = (TokenAST)node(tree).getFirstChildOrComment();
-	 child != null; child = (TokenAST)child.getNextSiblingOrComment())
+         child != null; child = (TokenAST)child.getNextSiblingOrComment())
       {
-	TokenAST next = (TokenAST)dupTree(child);
-	copy.append(next);
+        TokenAST next = (TokenAST)dupTree(child);
+        copy.append(next);
       }
     return copy;
   }
@@ -113,11 +113,11 @@ public class TokenAdaptor implements TreeAdaptor
     int position = node.getPosition();
     while (!_comments.isEmpty())
       {
-	int commentPosition = _comments.peek().getPosition();
-	if (eof || ((_lastPosition < commentPosition) &&
-		    (position > commentPosition)))
-	  parent.append(_comments.remove());
-	else break;
+        int commentPosition = _comments.peek().getPosition();
+        if (eof || ((_lastPosition < commentPosition) &&
+                    (position > commentPosition)))
+          parent.append(_comments.remove());
+        else break;
       }
     if (!eof) parent.append(node);
     if (position >= 0) _lastPosition = position;
@@ -128,10 +128,10 @@ public class TokenAdaptor implements TreeAdaptor
     TokenAST root = node(newRoot);
     if (root.isNil())
       {
-	TokenAST only = (TokenAST)root.getFirstChildOrComment();
-	if (only != null && only.getNextSiblingOrComment() != null)
-	  throw new IllegalArgumentException("more than one node as root");
-	root = only;
+        TokenAST only = (TokenAST)root.getFirstChildOrComment();
+        if (only != null && only.getNextSiblingOrComment() != null)
+          throw new IllegalArgumentException("more than one node as root");
+        root = only;
       }
     if (oldRoot == null) return root;
     root.append(node(oldRoot));
@@ -148,20 +148,20 @@ public class TokenAdaptor implements TreeAdaptor
     TokenAST root = node(tree);
     if (root != null && root.isNil())
       {
-	TokenAST first = (TokenAST)root.getFirstChildOrComment();
-	if (first == null) return null;
-	if (first.getNextSiblingOrComment() == null)
-	  {
-	    first.setParent(null);
-	    return first;
-	  }
+        TokenAST first = (TokenAST)root.getFirstChildOrComment();
+        if (first == null) return null;
+        if (first.getNextSiblingOrComment() == null)
+          {
+            first.setParent(null);
+            return first;
+          }
       }
     return root;
   }
 
   /** A rule failed: it adds no tree, as in ANTLR 2. */
   public Object errorNode(TokenStream input, org.antlr.runtime.Token start,
-			  org.antlr.runtime.Token stop, RecognitionException e)
+                          org.antlr.runtime.Token stop, RecognitionException e)
   {
     return null;
   }
@@ -188,7 +188,7 @@ public class TokenAdaptor implements TreeAdaptor
   public org.antlr.runtime.Token getToken(Object tree) { return node(tree); }
 
   public void setTokenBoundaries(Object tree, org.antlr.runtime.Token start,
-				 org.antlr.runtime.Token stop)
+                                 org.antlr.runtime.Token stop)
   {
   }
 
@@ -210,13 +210,13 @@ public class TokenAdaptor implements TreeAdaptor
     int index;
     if (parent == _parent && _child != null && i >= _index)
       {
-	child = _child;
-	index = _index;
+        child = _child;
+        index = _index;
       }
     else
       {
-	child = (TokenAST)parent.getFirstChild();
-	index = 0;
+        child = (TokenAST)parent.getFirstChild();
+        index = 0;
       }
     for (; child != null && index < i; index++)
       child = (TokenAST)child.getNextSibling();
@@ -230,7 +230,7 @@ public class TokenAdaptor implements TreeAdaptor
   {
     int count = 0;
     for (TokenAST child = (TokenAST)node(tree).getFirstChild();
-	 child != null; child = (TokenAST)child.getNextSibling())
+         child != null; child = (TokenAST)child.getNextSibling())
       count++;
     return count;
   }
@@ -248,8 +248,8 @@ public class TokenAdaptor implements TreeAdaptor
     if (parent == null) return 0;
     int index = 0;
     for (TokenAST child = (TokenAST)parent.getFirstChild();
-	 child != null && child != tree;
-	 child = (TokenAST)child.getNextSibling())
+         child != null && child != tree;
+         child = (TokenAST)child.getNextSibling())
       index++;
     return index;
   }

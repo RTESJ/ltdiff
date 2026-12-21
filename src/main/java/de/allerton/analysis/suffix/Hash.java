@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -43,7 +43,7 @@ class Hash
   {
     int index = (node != null) ? node.hashCode() : Integer.MAX_VALUE;
     return ((((index << 13) ^ label.hashCode()) & Integer.MAX_VALUE) %
-	    HASH_DIVISOR);
+            HASH_DIVISOR);
   }
 
   public Hash(ChunkList.Chunk[] chunks)
@@ -64,14 +64,14 @@ class Hash
     Element entry, next;
     for (int i = 0; i < HASH_TABLE_SIZE; i++)
       if (_table[i] != null)
-	{
-	  for (entry = _table[i]; entry != null; entry = next)
-	    {
-	      next = entry.getBucketLink();
-	      entry.setBucketLink(null);
-	    }
-	  _table[i] = null;
-	}
+        {
+          for (entry = _table[i]; entry != null; entry = next)
+            {
+              next = entry.getBucketLink();
+              entry.setBucketLink(null);
+            }
+          _table[i] = null;
+        }
     _entry_count = 0;
   }
   
@@ -87,8 +87,8 @@ class Hash
     int bucket = _get_Hash_Code(label, father);
 
     for (entry = _table[bucket];
-	 (entry != null) && !(entry.isEqual(label, father));
-	 entry = entry.getBucketLink());
+         (entry != null) && !(entry.isEqual(label, father));
+         entry = entry.getBucketLink());
 
     return entry;
   }
@@ -131,23 +131,23 @@ class Hash
     if (next == null);
     else if (next.isEqual(label, father))
       {
-	if (null != (_table[bucket] = next.getBucketLink()))
-	  _collision_count--;
-	next.setBucketLink(null);
-	_entry_count--;
+        if (null != (_table[bucket] = next.getBucketLink()))
+          _collision_count--;
+        next.setBucketLink(null);
+        _entry_count--;
       }
     else
       for (last = next, next = next.getBucketLink();
-	   next != null;
-	   last = next, next = next.getBucketLink())
-	if (next.isEqual(label, father))
-	  {
-	    last.setBucketLink(next.getBucketLink());
-	    next.setBucketLink(null);
-	    _collision_count--;
-	    _entry_count--;
-	    return;
-	  }
+           next != null;
+           last = next, next = next.getBucketLink())
+        if (next.isEqual(label, father))
+          {
+            last.setBucketLink(next.getBucketLink());
+            next.setBucketLink(null);
+            _collision_count--;
+            _entry_count--;
+            return;
+          }
   }
 
   void printStats(PrintStream os)

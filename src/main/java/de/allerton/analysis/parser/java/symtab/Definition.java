@@ -15,7 +15,7 @@ import de.allerton.analysis.suffix.Atom;
 
 /** This class is the base for all objects in the symbol table. */
 public abstract class Definition implements java.io.Serializable,
-					    de.allerton.analysis.parser.Definition {
+                                            de.allerton.analysis.parser.Definition {
   private String name;
   /** Every Definition is member of a scope. */
   private ScopeDef parentScope;
@@ -28,7 +28,7 @@ public abstract class Definition implements java.io.Serializable,
   private /*transient*/ SymbolTable table;
 
   Definition(String name, ScopeDef parentScope, Atom atom,
-	     SymbolTable table) {
+             SymbolTable table) {
     this.name = name;
     this.parentScope = parentScope;
     this.atom = atom;
@@ -73,9 +73,9 @@ public abstract class Definition implements java.io.Serializable,
     //System.err.println("TEST2: "+getName());
     if (parentScope!=null && !parentScope.getDorBScope()) {
       if ((tmp = parentScope.getSignature()) != null)
-	return tmp + "." + name;
+        return tmp + "." + name;
       else
-	return null;
+        return null;
     } else return name;
   }
 
@@ -84,9 +84,9 @@ public abstract class Definition implements java.io.Serializable,
   public void addReference(de.allerton.analysis.parser.Reference ref) {
     if (this instanceof PrimitiveDef) return;
     if (references == null) references = new Vector();
-    //	if (ref.getDefinition() != null && ref.getDefinition()!=this)
+    //  if (ref.getDefinition() != null && ref.getDefinition()!=this)
     //    System.err.println("Huh? Two Definitions??? "+ref.toString()+
-    //		       " 1) "+this+" 2) "+ref.getDefinition());
+    //                 " 1) "+this+" 2) "+ref.getDefinition());
     if (references.contains(ref)) return;
     references.addElement(ref);
     ((Reference)ref).setDefinition(this);
@@ -109,7 +109,7 @@ public abstract class Definition implements java.io.Serializable,
   public String getPackageName() {
     ScopeDef tmp = parentScope;
     while (tmp != null &&
-	   !(tmp instanceof PackageDef)) tmp = tmp.getParentScope();
+           !(tmp instanceof PackageDef)) tmp = tmp.getParentScope();
     if (tmp != null && !tmp.getDorBScope()) return tmp.getQualifiedName();
     return "";
   }
@@ -128,14 +128,14 @@ public abstract class Definition implements java.io.Serializable,
   /** serializing... */
   private void writeObject(ObjectOutputStream out) throws IOException {
     boolean saveSummary = isSaveSummary();
-	
+        
     out.writeBoolean(saveSummary);
     if (saveSummary) {
       out.writeObject(name);
       if (parentScope != null && !parentScope.getDorBScope())
-	out.writeObject(parentScope);
+        out.writeObject(parentScope);
       else
-	out.writeObject(null);
+        out.writeObject(null);
     } else
       out.defaultWriteObject();
   }

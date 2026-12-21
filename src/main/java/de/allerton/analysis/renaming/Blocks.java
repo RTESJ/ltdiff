@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.analysis package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1999--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.analysis package.               *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1999--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/renaming/Blocks.java.rca $
@@ -59,8 +59,8 @@ public class Blocks
        
     if (pos >= 0 && pos < size)
       {
-	System.arraycopy(blocks, pos, blocks, pos+1, size-pos);
-	blocks[pos] = block;
+        System.arraycopy(blocks, pos, blocks, pos+1, size-pos);
+        blocks[pos] = block;
       }
     else
       blocks[pos = size] = block;
@@ -75,27 +75,27 @@ public class Blocks
     //System.err.println("SetLinks:");
     if (size == 0)
       {
-	linksUpToDate = true;
-	return;
+        linksUpToDate = true;
+        return;
       }
     blocks[0].setIndex(0);
     for (int i = (size - 1); i > 0; i--)
       {
-	blocks[i].setIndex(i);
-	//System.err.println("  "+blocks[i]);
-	for (int j = (i - 1); j >= 0; j--)
-	  {
-	    //System.err.println("   "+blocks[j]);
-	    if (blocks[j].contains(blocks[i].getBegin()))
-	      {
-		// the block blocks[i] is included in the block blocks[j]
-		blocks[i].setParent(blocks[j]);
-		//System.err.println("parentSet!");
-		break; // we only look for the first parent
-	      }
-	    //System.err.println("parentUnset!");
-	    blocks[i].setParent(null);
-	  }
+        blocks[i].setIndex(i);
+        //System.err.println("  "+blocks[i]);
+        for (int j = (i - 1); j >= 0; j--)
+          {
+            //System.err.println("   "+blocks[j]);
+            if (blocks[j].contains(blocks[i].getBegin()))
+              {
+                // the block blocks[i] is included in the block blocks[j]
+                blocks[i].setParent(blocks[j]);
+                //System.err.println("parentSet!");
+                break; // we only look for the first parent
+              }
+            //System.err.println("parentUnset!");
+            blocks[i].setParent(null);
+          }
       }
     linksUpToDate = true;
   }
@@ -105,14 +105,14 @@ public class Blocks
     int oldCapacity = blocks.length;
     if (minCapacity > oldCapacity)
       {
-	Block[] oldBlocks = blocks;
-	int newCapacity = (oldCapacity + increment);
-	if (newCapacity < minCapacity)
-	  {
-	    newCapacity = minCapacity;
-	  }
-	blocks = new Block[newCapacity];
-	System.arraycopy(oldBlocks, 0, blocks, 0, oldCapacity);
+        Block[] oldBlocks = blocks;
+        int newCapacity = (oldCapacity + increment);
+        if (newCapacity < minCapacity)
+          {
+            newCapacity = minCapacity;
+          }
+        blocks = new Block[newCapacity];
+        System.arraycopy(oldBlocks, 0, blocks, 0, oldCapacity);
       }
   }
 
@@ -125,18 +125,18 @@ public class Blocks
     int x;
     while (r >= l)
       {
-	x = (l + r) / 2;
-	if (index == blocks[x].getBegin()) return x + 1;
-	if (index < blocks[x].getBegin()) 
-	  r = x - 1;
-	else
-	  l = x + 1;
+        x = (l + r) / 2;
+        if (index == blocks[x].getBegin()) return x + 1;
+        if (index < blocks[x].getBegin()) 
+          r = x - 1;
+        else
+          l = x + 1;
       }
     return r+1;
   }
 
   //public final void addBlock(Definition block, int begin, int end) {
-  //	addBlock(new Block(block, begin, end));
+  //    addBlock(new Block(block, begin, end));
   //}
 
   /** binary search! */
@@ -148,24 +148,24 @@ public class Blocks
     int x ;
     while (r >= l)
       {
-	x = (l + r) / 2;
-	int diff = (index - blocks[x].getBegin());
+        x = (l + r) / 2;
+        int diff = (index - blocks[x].getBegin());
 
-	if (diff < 0) 
-	  r = x - 1;
-	else
-	  {
-	    if (x == size-1 || x == 0 ||
-		((index - blocks[x+1].getBegin()) < 0))
-	      {
-		Block result = blocks[x]; 
-		while (result != null && !result.contains(index))
-		  result = result.getParent();
-		return (result==null ? -1 : result.getIndex());
-	      }
-	    else
-	      l = x + 1;
-	  }
+        if (diff < 0) 
+          r = x - 1;
+        else
+          {
+            if (x == size-1 || x == 0 ||
+                ((index - blocks[x+1].getBegin()) < 0))
+              {
+                Block result = blocks[x]; 
+                while (result != null && !result.contains(index))
+                  result = result.getParent();
+                return (result==null ? -1 : result.getIndex());
+              }
+            else
+              l = x + 1;
+          }
       }
     return -1;
   }
@@ -175,9 +175,9 @@ public class Blocks
     String erg = "";
     for (int i = 0; i < size; i++)
       {
-	erg += i + " - " + blocks[i] + "\n";
-	if (blocks[i].getParent() != null)
-	  erg += "       " + blocks[i].getParent() + "\n";
+        erg += i + " - " + blocks[i] + "\n";
+        if (blocks[i].getParent() != null)
+          erg += "       " + blocks[i].getParent() + "\n";
       }
     return erg;
   }

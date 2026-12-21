@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any usage without the permission of the author is prohibitted.	*
- *									*
- * Copyright 1997--2001 by James J. Hunt				*
- * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any usage without the permission of the author is prohibitted.       *
+ *                                                                      *
+ * Copyright 1997--2001 by James J. Hunt                                *
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/word/word.g.rca $
@@ -42,15 +42,15 @@ WORD
 
 PUNCTUATION
   : ( '!' | '"' | '\'' | '(' | ')' | ',' | '-' | '.' | ':' | ';' | '?'
-	| '[' | ']' | '`' | '{' | '}' | U_PUNCT)
+        | '[' | ']' | '`' | '{' | '}' | U_PUNCT)
   ;
 
 // Symbols, other non-ASCII characters and control characters
 SPECIALS
   : ('#' | '$' | '%' | '&' | '+' | '<' | '=' | '*' | '/' | '>' | '@'
-	| '\\' | '^' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
-	| '\u000E'..'\u001F' | '\u007F'
-	)
+        | '\\' | '^' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
+        | '\u000E'..'\u001F' | '\u007F'
+        )
   ;
 
 // Whitespace -- ignored; the SourceStream ends every line in '\n'.

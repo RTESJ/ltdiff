@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -132,8 +132,8 @@ public class TokenAST extends Token implements Atom
     else last._right = node;
     for (;; node = node._right)
       {
-	node._parent = this;
-	if (node._right == null) break;
+        node._parent = this;
+        if (node._right == null) break;
       }
     _last = node;
   }
@@ -170,10 +170,10 @@ public class TokenAST extends Token implements Atom
 //      else if (_down == null) return getText();
 //      else
 //        {
-//  	String results = "#(" + getText();
-//  	//for (TokenAST next = _down; next != null; next = next._right)
-//  	//  results += " " + next.toString();
-//  	return results + ")";
+//      String results = "#(" + getText();
+//      //for (TokenAST next = _down; next != null; next = next._right)
+//      //  results += " " + next.toString();
+//      return results + ")";
 //        }
 //    }
 
@@ -184,13 +184,13 @@ public class TokenAST extends Token implements Atom
     Atom other_parent = ((TokenAST)other).getParent();
     if (getParent() == null)
       return ((((Token)other).getType() == getType()) &&
-	      (((Token)other)._text == _text) &&
-	      (other_parent == null));
+              (((Token)other)._text == _text) &&
+              (other_parent == null));
     else
       return ((((Token)other).getType() == getType()) &&
-	      (((Token)other)._text == _text) &&
-	      (other_parent != null) &&
-	      (((Token)other_parent).getType() == getParent().getType()));
+              (((Token)other)._text == _text) &&
+              (other_parent != null) &&
+              (((Token)other_parent).getType() == getParent().getType()));
   }
 
   /**

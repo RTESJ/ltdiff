@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -54,8 +54,8 @@ public class DifferencerEngine
   }
 
   public synchronized void initialize(String language,
-				      VersionSet base_set,
-				      VersionSet variant_set)
+                                      VersionSet base_set,
+                                      VersionSet variant_set)
     throws IOException
   {
     _language = Language.getLanguage(language);
@@ -65,14 +65,14 @@ public class DifferencerEngine
 
     if (_do_renaming && _language.isSummaryNeeded() && (_base_set.size() > 1))
       {
-	// Pass 1
-	System.err.println("pass1");    
-	pass1(_base_set);
-	pass1(_variant_set);
+        // Pass 1
+        System.err.println("pass1");    
+        pass1(_base_set);
+        pass1(_variant_set);
 
-	// Pass 2
-	System.err.println("pass2");    
-	pass2();
+        // Pass 2
+        System.err.println("pass2");    
+        pass2();
       }
 
     _is_initialized = true;
@@ -87,17 +87,17 @@ public class DifferencerEngine
   {
     for (Enumeration e = set.elements(); e.hasMoreElements();)
       {
-	long begin = System.currentTimeMillis();
+        long begin = System.currentTimeMillis();
 
-	VersionEntry file = (VersionEntry)e.nextElement();
-	ParserResult result = _language.parse(file.getAlias(), set);
-	SymbolTable table = result.getTable();
-	if (table != null) table.saveSummary();
-	long time = System.currentTimeMillis() - begin;
-	  
-	_language.tokenize(result);
-	Atom[] atoms = result.getChunks().getAtoms();
-	System.err.println(atoms[atoms.length - 1].getLine() + 1 + " " + time);
+        VersionEntry file = (VersionEntry)e.nextElement();
+        ParserResult result = _language.parse(file.getAlias(), set);
+        SymbolTable table = result.getTable();
+        if (table != null) table.saveSummary();
+        long time = System.currentTimeMillis() - begin;
+          
+        _language.tokenize(result);
+        Atom[] atoms = result.getChunks().getAtoms();
+        System.err.println(atoms[atoms.length - 1].getLine() + 1 + " " + time);
       }
     System.err.println();
   }
@@ -106,41 +106,41 @@ public class DifferencerEngine
   {
     for (Enumeration e = _base_set.elements(); e.hasMoreElements();)
       {
-	File file = ((VersionEntry)e.nextElement()).getName();
-	File baseFile = _base_set.getEntry(file).getAlias();
-	File variantFile = _variant_set.getEntry(file).getAlias();
-	long t0 = System.currentTimeMillis();
+        File file = ((VersionEntry)e.nextElement()).getName();
+        File baseFile = _base_set.getEntry(file).getAlias();
+        File variantFile = _variant_set.getEntry(file).getAlias();
+        long t0 = System.currentTimeMillis();
 
-	ParserResult baseParse = _language.parse(baseFile, _base_set);
-	SymbolTable table = baseParse.getTable();
-	if (table != null) table.resolve();
-	_language.tokenize(baseParse);
-	long t1 = System.currentTimeMillis();
+        ParserResult baseParse = _language.parse(baseFile, _base_set);
+        SymbolTable table = baseParse.getTable();
+        if (table != null) table.resolve();
+        _language.tokenize(baseParse);
+        long t1 = System.currentTimeMillis();
 
-	ParserResult variantParse = _language.parse(variantFile, _variant_set);
-	table = variantParse.getTable();
-	if (table != null) table.resolve();
-	_language.tokenize(variantParse);
-	long t2 = System.currentTimeMillis();
+        ParserResult variantParse = _language.parse(variantFile, _variant_set);
+        table = variantParse.getTable();
+        if (table != null) table.resolve();
+        _language.tokenize(variantParse);
+        long t2 = System.currentTimeMillis();
 
-	Tree tree = new Tree(baseParse.getChunks());
-	long t3 = System.currentTimeMillis();
+        Tree tree = new Tree(baseParse.getChunks());
+        long t3 = System.currentTimeMillis();
 
-	Difference difference = tree.difference(variantParse.getChunks());
-	File externalRef = File.createTempFile(baseFile.getName() + "." +
-					       variantFile.getName(),
-					       ".ext");
-	_language.saveXReferences(difference, baseParse, variantParse,
-				  externalRef);
-	_externalRefs.addElement(externalRef);
-	long t4 = System.currentTimeMillis();
+        Difference difference = tree.difference(variantParse.getChunks());
+        File externalRef = File.createTempFile(baseFile.getName() + "." +
+                                               variantFile.getName(),
+                                               ".ext");
+        _language.saveXReferences(difference, baseParse, variantParse,
+                                  externalRef);
+        _externalRefs.addElement(externalRef);
+        long t4 = System.currentTimeMillis();
 
-	Atom[] base_atoms = baseParse.getChunks().getAtoms();
-	System.err.println("Pass 2 " + base_atoms.length +
-			   " p1 " + (t1 - t0) +
-			   " p2 " + (t2 - t1) +
-			   " st " + (t3 - t2) +
-			   " d " + (t4 - t3));
+        Atom[] base_atoms = baseParse.getChunks().getAtoms();
+        System.err.println("Pass 2 " + base_atoms.length +
+                           " p1 " + (t1 - t0) +
+                           " p2 " + (t2 - t1) +
+                           " st " + (t3 - t2) +
+                           " d " + (t4 - t3));
       }
   }
 
@@ -176,10 +176,10 @@ public class DifferencerEngine
 
     if (_do_renaming)
       {
-	Mapping map = _language.findRenaming(difference,
-					     base_parse, variant_parse,
-					     _externalRefs);
-	if (map != null) map.insertRenamed(difference);
+        Mapping map = _language.findRenaming(difference,
+                                             base_parse, variant_parse,
+                                             _externalRefs);
+        if (map != null) map.insertRenamed(difference);
       }
     long t5 = System.currentTimeMillis();
 
@@ -187,12 +187,12 @@ public class DifferencerEngine
     Atom[] variant_atoms = variant_parse.getChunks().getAtoms();
     if (_do_renaming)
       System.err.println("Timing " + file.getName() + "\t" +
-			 ((base_atoms.length + variant_atoms.length) / 2) +
-			 " p1 " + (t1 - t0) +
-			 " p2 " + (t2 - t1) +
-			 " st " + (t3 - t2) +
-			 " d "  + (t4 - t3) +
-			 " r "  + (t5 - t4));
+                         ((base_atoms.length + variant_atoms.length) / 2) +
+                         " p1 " + (t1 - t0) +
+                         " p2 " + (t2 - t1) +
+                         " st " + (t3 - t2) +
+                         " d "  + (t4 - t3) +
+                         " r "  + (t5 - t4));
     return difference;
   }
 
@@ -200,7 +200,7 @@ public class DifferencerEngine
    *
    */
   public static Difference difference(String language_name,
-				      VersionEntry base, VersionEntry variant)
+                                      VersionEntry base, VersionEntry variant)
     throws IOException
   {
     long begin = System.currentTimeMillis();
@@ -221,7 +221,7 @@ public class DifferencerEngine
     Atom[] base_atoms = base_chunks.getAtoms();
     Atom[] variant_atoms = variant_chunks.getAtoms();
     System.err.println("Timing " + (base_atoms.length + variant_atoms.length) +
-		       " " + time);
+                       " " + time);
     
     return difference;
   }
@@ -235,11 +235,11 @@ public class DifferencerEngine
     VersionSet variant_set = new VersionSet();
     for (int i = 1; i < args.length; i += 3)
       {
-	File name = new File(args[i]);
-	File base = new File(args[i + 1]);
-	File variant = new File(args[i + 2]);
-	base_set.addEntry(name, base);
-	variant_set.addEntry(name, variant);
+        File name = new File(args[i]);
+        File base = new File(args[i + 1]);
+        File variant = new File(args[i + 2]);
+        base_set.addEntry(name, base);
+        variant_set.addEntry(name, variant);
       }
 
     System.err.println("Los gehts...");
@@ -249,8 +249,8 @@ public class DifferencerEngine
     System.err.println("pass3");
     for (Enumeration e = base_set.elements(); e.hasMoreElements();)
       {
-	VersionEntry file = (VersionEntry)e.nextElement();
-	engine.difference(file.getName());
+        VersionEntry file = (VersionEntry)e.nextElement();
+        engine.difference(file.getName());
       }
     System.err.println("Definitions: " + definitions);
     System.err.println("Facts: " + facts);

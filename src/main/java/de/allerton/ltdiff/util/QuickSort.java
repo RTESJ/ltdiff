@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/util/QuickSort.java.rca $
@@ -54,42 +54,42 @@ public class QuickSort
     OrderedData mid;
     if (hi0 > lo0)
       {
-	/* Arbitrarily establishing partition element as the midpoint of
-	 * the array.
-	 */
-	mid = a[(lo0 + hi0) / 2];
+        /* Arbitrarily establishing partition element as the midpoint of
+         * the array.
+         */
+        mid = a[(lo0 + hi0) / 2];
 
-	// loop through the array until indices cross
-	while (lo <= hi)
-	  {
-	    /* find the first element that is greater than or equal to
-	     * the partition element starting from the left Index.
-	     */
-	    while((lo < hi0) && (a[lo].isLess(mid))) ++lo;
+        // loop through the array until indices cross
+        while (lo <= hi)
+          {
+            /* find the first element that is greater than or equal to
+             * the partition element starting from the left Index.
+             */
+            while((lo < hi0) && (a[lo].isLess(mid))) ++lo;
 
-	    /* find an element that is smaller than or equal to
-	     * the partition element starting from the right Index.
-	     */
-	    while((hi > lo0) && (a[hi].isGreater(mid))) --hi;
+            /* find an element that is smaller than or equal to
+             * the partition element starting from the right Index.
+             */
+            while((hi > lo0) && (a[hi].isGreater(mid))) --hi;
 
-	    // if the indexes have not crossed, swap
-	    if (lo <= hi)
-	      {
-		swap(a, lo, hi);
-		++lo;
-		--hi;
-	      }
-	  }
+            // if the indexes have not crossed, swap
+            if (lo <= hi)
+              {
+                swap(a, lo, hi);
+                ++lo;
+                --hi;
+              }
+          }
 
-	/* If the right index has not reached the left side of array
-	 * must now sort the left partition.
-	 */
-	if (lo0 < hi) quickSort(a, lo0, hi);
+        /* If the right index has not reached the left side of array
+         * must now sort the left partition.
+         */
+        if (lo0 < hi) quickSort(a, lo0, hi);
 
-	/* If the left index has not reached the right side of array
-	 * must now sort the right partition.
-	 */
-	if (lo < hi0) quickSort(a, lo, hi0);
+        /* If the left index has not reached the right side of array
+         * must now sort the right partition.
+         */
+        if (lo < hi0) quickSort(a, lo, hi0);
       }
   }
 
@@ -111,37 +111,37 @@ public class QuickSort
     Object mid;
     if (hi0 > lo0)
       {
-	/* Arbitrarily establishing partition element as the midpoint of
-	 * the array.
-	 */
-	mid = a[(lo0 + hi0) / 2];
+        /* Arbitrarily establishing partition element as the midpoint of
+         * the array.
+         */
+        mid = a[(lo0 + hi0) / 2];
 
-	// loop through the array until indices cross
-	while (lo <= hi)
-	  {
-	  /* find the first element that is greater than or equal to
-	   * the partition element starting from the left Index.
-	   */
-	  while((lo < hi0) && (r.isLess(a[lo], mid))) ++lo;
+        // loop through the array until indices cross
+        while (lo <= hi)
+          {
+          /* find the first element that is greater than or equal to
+           * the partition element starting from the left Index.
+           */
+          while((lo < hi0) && (r.isLess(a[lo], mid))) ++lo;
 
-	  /* find an element that is smaller than or equal to
-	   * the partition element starting from the right Index.
-	   */
-	  while((hi > lo0) && (r.isGreater(a[hi], mid))) --hi;
+          /* find an element that is smaller than or equal to
+           * the partition element starting from the right Index.
+           */
+          while((hi > lo0) && (r.isGreater(a[hi], mid))) --hi;
 
-	  // if the indexes have not crossed, swap
-	  if (lo <= hi) { swap(a, lo, hi); ++lo; --hi; }
-	}
+          // if the indexes have not crossed, swap
+          if (lo <= hi) { swap(a, lo, hi); ++lo; --hi; }
+        }
 
-	/* If the right index has not reached the left side of array
-	 * must now sort the left partition.
-	 */
-	if (lo0 < hi) quickSort(a, lo0, hi, r);
+        /* If the right index has not reached the left side of array
+         * must now sort the left partition.
+         */
+        if (lo0 < hi) quickSort(a, lo0, hi, r);
 
-	/* If the left index has not reached the right side of array
-	 * must now sort the right partition.
-	 */
-	if (lo < hi0) quickSort(a, lo, hi0, r);
+        /* If the left index has not reached the right side of array
+         * must now sort the right partition.
+         */
+        if (lo < hi0) quickSort(a, lo, hi0, r);
       }
   }
 
@@ -164,37 +164,37 @@ public class QuickSort
     Object mid;
     if (hi0 > lo0)
       {
-	/* Arbitrarily establishing partition element as the midpoint of
-	 * the array.
-	 */
-	mid = vector.elementAt((lo0 + hi0) / 2);
+        /* Arbitrarily establishing partition element as the midpoint of
+         * the array.
+         */
+        mid = vector.elementAt((lo0 + hi0) / 2);
 
-	// loop through the array until indices cross
-	while (lo <= hi)
-	  {
-	  /* find the first element that is greater than or equal to
-	   * the partition element starting from the left Index.
-	   */
-	  while((lo < hi0) && (r.isLess(vector.elementAt(lo), mid))) ++lo;
+        // loop through the array until indices cross
+        while (lo <= hi)
+          {
+          /* find the first element that is greater than or equal to
+           * the partition element starting from the left Index.
+           */
+          while((lo < hi0) && (r.isLess(vector.elementAt(lo), mid))) ++lo;
 
-	  /* find an element that is smaller than or equal to
-	   * the partition element starting from the right Index.
-	   */
-	  while((hi > lo0) && (r.isGreater(vector.elementAt(hi), mid))) --hi;
+          /* find an element that is smaller than or equal to
+           * the partition element starting from the right Index.
+           */
+          while((hi > lo0) && (r.isGreater(vector.elementAt(hi), mid))) --hi;
 
-	  // if the indexes have not crossed, swap
-	  if (lo <= hi) { swap(vector, lo, hi); ++lo; --hi; }
-	}
+          // if the indexes have not crossed, swap
+          if (lo <= hi) { swap(vector, lo, hi); ++lo; --hi; }
+        }
 
-	/* If the right index has not reached the left side of array
-	 * must now sort the left partition.
-	 */
-	if (lo0 < hi) quickSort(vector, lo0, hi, r);
+        /* If the right index has not reached the left side of array
+         * must now sort the left partition.
+         */
+        if (lo0 < hi) quickSort(vector, lo0, hi, r);
 
-	/* If the left index has not reached the right side of array
-	 * must now sort the right partition.
-	 */
-	if (lo < hi0) quickSort(vector, lo, hi0, r);
+        /* If the left index has not reached the right side of array
+         * must now sort the right partition.
+         */
+        if (lo < hi0) quickSort(vector, lo, hi0, r);
       }
   }
 

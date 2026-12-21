@@ -38,7 +38,7 @@ public class SourceStream extends ANTLRStringStream
    * takes a piece of what another one found apart, such as a comment.
    */
   public SourceStream(SourceStream source, int start, int end,
-		      int line, int column)
+                      int line, int column)
   {
     super(source.data, end);
     _ignoreCase = source._ignoreCase;

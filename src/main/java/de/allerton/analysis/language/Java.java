@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.analysis package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.analysis package.               *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /**
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/language/Java.java.rca $
@@ -45,29 +45,29 @@ public class Java extends Language
     SymbolTable table = new SymbolTable(inputFile, versionSet);
     try
       {
-	FileInputStream fstream = new FileInputStream(inputFile);
-	TokenAST ast = JavaParser.makeAST(fstream, table);
-	fstream.close();
-	result.setTree(ast);
-	result.setTable(table);
-	return result;
+        FileInputStream fstream = new FileInputStream(inputFile);
+        TokenAST ast = JavaParser.makeAST(fstream, table);
+        fstream.close();
+        result.setTree(ast);
+        result.setTable(table);
+        return result;
       }
     catch (org.antlr.runtime.RecognitionException e)
       {
-	System.err.println("Parser Exception: " + e);
-	return null;
+        System.err.println("Parser Exception: " + e);
+        return null;
       }
   }
 
   public void saveXReferences(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, File file)
+                              ParserResult variant_parse, File file)
   {
     Renaming java = new Renaming(diff, base_parse, variant_parse);
     java.calculateExternalReferences().save(file);
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, Vector xRefs)
+                              ParserResult variant_parse, Vector xRefs)
   {
     Renaming java = new Renaming(diff, base_parse, variant_parse);
     Mapping mapping = java.find(xRefs);
@@ -79,10 +79,10 @@ public class Java extends Language
     switch (atom.getType())
       {
       case INODE_CLASS:
-      case INODE_METHOD:	return SIGNATURE_COMPATIBLE;
-      case INODE_STATEMENT:	return REFERENCE_COMPATIBLE;
-      case INODE_COMMENT:	return COMPATIBLE;
-      default:			return INCOMPATIBLE;
+      case INODE_METHOD:        return SIGNATURE_COMPATIBLE;
+      case INODE_STATEMENT:     return REFERENCE_COMPATIBLE;
+      case INODE_COMMENT:       return COMPATIBLE;
+      default:                  return INCOMPATIBLE;
       }
   }
 }

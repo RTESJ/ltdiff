@@ -19,7 +19,7 @@ class InterfaceDef extends HasImports {
   private Modifiers mods;
 
   InterfaceDef(String name, ScopeDef parentScope, Atom atom,
-	       SymbolTable table, Modifiers mods) {
+               SymbolTable table, Modifiers mods) {
     super(name, parentScope, atom, table);
     superInterfaces = null;
     this.mods = mods;
@@ -34,13 +34,13 @@ class InterfaceDef extends HasImports {
     Reference ref;
     if (superInterfaces != null)
       for (int i=0; i<superInterfaces.length; i++)
-	if (superInterfaces[i]!=null && 
-	    superInterfaces[i] instanceof Reference) {
-	  superInterfaces[i] =
-	    sym.resolveType(ref = (Reference)superInterfaces[i]);
-	  if (superInterfaces[i] != null)
-	    sym.addReferences(ref,(Definition)superInterfaces[i]);
-	}
+        if (superInterfaces[i]!=null && 
+            superInterfaces[i] instanceof Reference) {
+          superInterfaces[i] =
+            sym.resolveType(ref = (Reference)superInterfaces[i]);
+          if (superInterfaces[i] != null)
+            sym.addReferences(ref,(Definition)superInterfaces[i]);
+        }
   }
 
   /** Returns the Modifiers of this class. */

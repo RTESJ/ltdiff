@@ -18,42 +18,42 @@ public class Modifiers implements java.io.Serializable, Constants {
     private int modifier;
 
     public Modifiers() {
-	this(MOD_DEFAULT);
+        this(MOD_DEFAULT);
     }
     public Modifiers(int modifier) {
-	this.modifier = modifier;
+        this.modifier = modifier;
     }
 
     /** This contructor is used by the DummyClass class */
     public Modifiers(Class cl) {
-	int mods = cl.getModifiers();
-	if (Modifier.isStatic(mods))    setModifier(MOD_STATIC);
-	if (Modifier.isProtected(mods)) setModifier(MOD_PROTECTED);
-	if (Modifier.isPrivate(mods))   setModifier(MOD_PRIVATE);
-	if (Modifier.isPublic(mods))    setModifier(MOD_PUBLIC);
+        int mods = cl.getModifiers();
+        if (Modifier.isStatic(mods))    setModifier(MOD_STATIC);
+        if (Modifier.isProtected(mods)) setModifier(MOD_PROTECTED);
+        if (Modifier.isPrivate(mods))   setModifier(MOD_PRIVATE);
+        if (Modifier.isPublic(mods))    setModifier(MOD_PUBLIC);
     }
     /** This contructor is used by the DummyVariable class */
     public Modifiers(Field field) {
-	int mods = field.getModifiers();
-	if (Modifier.isStatic(mods))    setModifier(MOD_STATIC);
-	if (Modifier.isProtected(mods)) setModifier(MOD_PROTECTED);
-	if (Modifier.isPrivate(mods))   setModifier(MOD_PRIVATE);
-	if (Modifier.isPublic(mods))    setModifier(MOD_PUBLIC);
+        int mods = field.getModifiers();
+        if (Modifier.isStatic(mods))    setModifier(MOD_STATIC);
+        if (Modifier.isProtected(mods)) setModifier(MOD_PROTECTED);
+        if (Modifier.isPrivate(mods))   setModifier(MOD_PRIVATE);
+        if (Modifier.isPublic(mods))    setModifier(MOD_PUBLIC);
     }
     /** This contructor is used by the DummyMethod class */
     public Modifiers(Method method) {
-	int mods = method.getModifiers();
-	if (Modifier.isStatic(mods))    setModifier(MOD_STATIC);
-	if (Modifier.isProtected(mods)) setModifier(MOD_PROTECTED);
-	if (Modifier.isPrivate(mods))   setModifier(MOD_PRIVATE);
-	if (Modifier.isPublic(mods))    setModifier(MOD_PUBLIC);
+        int mods = method.getModifiers();
+        if (Modifier.isStatic(mods))    setModifier(MOD_STATIC);
+        if (Modifier.isProtected(mods)) setModifier(MOD_PROTECTED);
+        if (Modifier.isPrivate(mods))   setModifier(MOD_PRIVATE);
+        if (Modifier.isPublic(mods))    setModifier(MOD_PUBLIC);
     }
 
     /** The method does not clear any other modifier when setting the new one.
      ** so the modifiers may become "private" and "public" at the same time for
      ** example.  */
     public void setModifier(int modifier) {
-	this.modifier |= modifier;
+        this.modifier |= modifier;
     }
 
     /** Is the definition declared private? */
@@ -68,10 +68,10 @@ public class Modifiers implements java.io.Serializable, Constants {
     public boolean isFinal() { return ((modifier & MOD_FINAL)!=0); }
 
     public String toString() {
-	return ((isFinal() ? "final ":"")+
-		(isStatic() ? "static ":"")+
-		(isPrivate() ? "private":
-		 (isPublic() ? "public":
-		  (isProtected() ? "protected":"default"))));
+        return ((isFinal() ? "final ":"")+
+                (isStatic() ? "static ":"")+
+                (isPrivate() ? "private":
+                 (isPublic() ? "public":
+                  (isProtected() ? "protected":"default"))));
     }
 }

@@ -24,7 +24,7 @@ class ClassDef extends HasImports {
   private Modifiers mods;
 
   ClassDef(String name, ScopeDef parentScope, Atom atom, SymbolTable table,
-	   Modifiers mods) {
+           Modifiers mods) {
     super(name, parentScope, atom, table);
     superClass = null;
     superInterfaces = null;
@@ -39,7 +39,7 @@ class ClassDef extends HasImports {
     if (superClass!=null && superClass instanceof Reference) {
       superClass = sym.resolveType(ref = (Reference)superClass);
       if (superClass != null)
-	sym.addReferences(ref, (Definition)superClass);
+        sym.addReferences(ref, (Definition)superClass);
     }
     // Implicitly we subclass java.lang.Object, if nothing else */
     if (superClass==null && !(this instanceof PrimitiveDef))
@@ -49,13 +49,13 @@ class ClassDef extends HasImports {
       superClass = null;
     if (superInterfaces!=null)
       for (int i=0; i<superInterfaces.length; i++) {
-	if (superInterfaces[i]!=null && 
-	    superInterfaces[i] instanceof Reference) {
-	  superInterfaces[i] =
-	    sym.resolveType(ref = (Reference)superInterfaces[i]);
-	  if (superInterfaces[i] != null)
-	    sym.addReferences(ref, (Definition)superInterfaces[i]);
-	}
+        if (superInterfaces[i]!=null && 
+            superInterfaces[i] instanceof Reference) {
+          superInterfaces[i] =
+            sym.resolveType(ref = (Reference)superInterfaces[i]);
+          if (superInterfaces[i] != null)
+            sym.addReferences(ref, (Definition)superInterfaces[i]);
+        }
       }
   }
     

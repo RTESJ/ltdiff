@@ -116,7 +116,7 @@ public class Reference
     while (tmp.nextScope!=null) tmp = tmp.nextScope;
     return tmp;
   }
-	
+        
   /** Returns the full scope defined by this Reference as String */
   public String getText() {
     return text+(nextScope!=null?"."+nextScope.getText():"");
@@ -132,13 +132,13 @@ public class Reference
    ** String */
   public String getInfo() {
     return getName()+(atom != null ? "("+(atom.getLine()+1)+","+
-		      atom.getColumn()+")" : "");
+                      atom.getColumn()+")" : "");
   }
     
   public String toString() {
     return getInfo();
-    //  	return "(Ref: "+getName()+
-    //  	    (nextScope!=null ? nextScope.toString() : "") + ")";
+    //          return "(Ref: "+getName()+
+    //              (nextScope!=null ? nextScope.toString() : "") + ")";
   }
 
   //////////////////////////////////////////////////////////////////////////
@@ -152,7 +152,7 @@ public class Reference
   /** serializing... */
   private void writeObject(ObjectOutputStream out) throws IOException {
     boolean saveSummary = isSaveSummary();
-	
+        
     out.writeBoolean(saveSummary);
     if (saveSummary) {
       out.writeObject(text);

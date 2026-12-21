@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -53,13 +53,13 @@ public class TokenMapper
 
     for (int i=0; i<length; i++) _up_index[i] = -1;
     for (Difference.Block current = (Difference.Block)difference.getFirst();
-	 current != null;
-	 current = (Difference.Block)current.getNext())
+         current != null;
+         current = (Difference.Block)current.getNext())
       {
-	if (current.isCopyBlock())
-	  addEntries(temp, (Difference.MatchBlock)current);
-	else if (current.isUpBlock())
-	  addEntries(temp, (Difference.MatchBlock)current);
+        if (current.isCopyBlock())
+          addEntries(temp, (Difference.MatchBlock)current);
+        else if (current.isUpBlock())
+          addEntries(temp, (Difference.MatchBlock)current);
       }
 
     fillMapping(temp);
@@ -107,12 +107,12 @@ public class TokenMapper
   {
     for (int i = 0, limit = current.getLength(); i < limit; i++)
       {
-	ChunkList.Chunk variant_chunk = current.getChunk(i);
-	ChunkList.Chunk base_chunk = current.getMatchChunk(i);
-	int index = base_chunk.getIndex();
-	if (current.isUpBlock())
-	  _up_index[index] = temp[index].size();
-	temp[index].addElement(variant_chunk);
+        ChunkList.Chunk variant_chunk = current.getChunk(i);
+        ChunkList.Chunk base_chunk = current.getMatchChunk(i);
+        int index = base_chunk.getIndex();
+        if (current.isUpBlock())
+          _up_index[index] = temp[index].size();
+        temp[index].addElement(variant_chunk);
       }
   }
 
@@ -121,8 +121,8 @@ public class TokenMapper
   {
     for (int i = 0, limit = size(); i < limit; i++)
       {
-	_mapping[i] = new ChunkList.Chunk[temp[i].size()];
-	temp[i].copyInto(_mapping[i]);
+        _mapping[i] = new ChunkList.Chunk[temp[i].size()];
+        temp[i].copyInto(_mapping[i]);
       }
   }
 

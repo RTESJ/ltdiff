@@ -52,12 +52,12 @@ public class UnicodeClasses
       case Character.MODIFIER_LETTER:
       case Character.OTHER_LETTER:
       case Character.LETTER_NUMBER:
-	return Kind.U_LETTER;
+        return Kind.U_LETTER;
       case Character.NON_SPACING_MARK:
       case Character.COMBINING_SPACING_MARK:
       case Character.ENCLOSING_MARK:
       case Character.DECIMAL_DIGIT_NUMBER:
-	return Kind.U_MARK;
+        return Kind.U_MARK;
       case Character.CONNECTOR_PUNCTUATION:
       case Character.DASH_PUNCTUATION:
       case Character.START_PUNCTUATION:
@@ -65,13 +65,13 @@ public class UnicodeClasses
       case Character.INITIAL_QUOTE_PUNCTUATION:
       case Character.FINAL_QUOTE_PUNCTUATION:
       case Character.OTHER_PUNCTUATION:
-	return Kind.U_PUNCT;
+        return Kind.U_PUNCT;
       case Character.SPACE_SEPARATOR:
       case Character.LINE_SEPARATOR:
       case Character.PARAGRAPH_SEPARATOR:
-	return Kind.U_SPACE;
+        return Kind.U_SPACE;
       default:
-	return Kind.U_OTHER;
+        return Kind.U_OTHER;
       }
   }
 
@@ -82,13 +82,13 @@ public class UnicodeClasses
     int start = -1;
     for (int c = 0x80; c <= 0xFFFF; c++)
       {
-	boolean in = (c < 0xFFFF) && (kind((char)c) == kind);
-	if (in && start < 0) start = c;
-	else if (!in && start >= 0)
-	  {
-	    ranges.add(new char[] { (char)start, (char)(c - 1) });
-	    start = -1;
-	  }
+        boolean in = (c < 0xFFFF) && (kind((char)c) == kind);
+        if (in && start < 0) start = c;
+        else if (!in && start >= 0)
+          {
+            ranges.add(new char[] { (char)start, (char)(c - 1) });
+            start = -1;
+          }
       }
     return ranges;
   }
@@ -107,23 +107,23 @@ public class UnicodeClasses
     out.append("// src/build/java/UnicodeClasses.java, which explains them; do not edit.\n");
     for (Kind kind : Kind.values())
       {
-	out.append("\nfragment\n").append(kind).append("\n  : ");
-	String separator = "";
-	int column = 4;
-	for (char[] range : ranges(kind))
-	  {
-	    String item = (range[0] == range[1]) ? literal(range[0])
-	      : literal(range[0]) + ".." + literal(range[1]);
-	    if (column + separator.length() + item.length() > 76)
-	      {
-		out.append("\n  ");
-		column = 2;
-	      }
-	    out.append(separator).append(item);
-	    column += separator.length() + item.length();
-	    separator = " | ";
-	  }
-	out.append("\n  ;\n");
+        out.append("\nfragment\n").append(kind).append("\n  : ");
+        String separator = "";
+        int column = 4;
+        for (char[] range : ranges(kind))
+          {
+            String item = (range[0] == range[1]) ? literal(range[0])
+              : literal(range[0]) + ".." + literal(range[1]);
+            if (column + separator.length() + item.length() > 76)
+              {
+                out.append("\n  ");
+                column = 2;
+              }
+            out.append(separator).append(item);
+            column += separator.length() + item.length();
+            separator = " | ";
+          }
+        out.append("\n  ;\n");
       }
     return out.append("\n").append(END).toString();
   }
@@ -132,24 +132,24 @@ public class UnicodeClasses
   {
     if (args.length == 0)
       {
-	System.err.println("usage: java UnicodeClasses.java grammar.g ...");
-	System.exit(1);
+        System.err.println("usage: java UnicodeClasses.java grammar.g ...");
+        System.exit(1);
       }
     String rules = rules();
     for (String name : args)
       {
-	Path file = Path.of(name);
-	String text = Files.readString(file);
-	int begin = text.indexOf(BEGIN);
-	int end = text.indexOf(END);
-	if (begin < 0 || end < begin)
-	  {
-	    System.err.println(name + ": no " + BEGIN + " ... " + END);
-	    System.exit(1);
-	  }
-	Files.writeString(file, text.substring(0, begin) + rules
-			  + text.substring(end + END.length()));
-	System.err.println("updated " + name);
+        Path file = Path.of(name);
+        String text = Files.readString(file);
+        int begin = text.indexOf(BEGIN);
+        int end = text.indexOf(END);
+        if (begin < 0 || end < begin)
+          {
+            System.err.println(name + ": no " + BEGIN + " ... " + END);
+            System.exit(1);
+          }
+        Files.writeString(file, text.substring(0, begin) + rules
+                          + text.substring(end + END.length()));
+        System.err.println("updated " + name);
       }
   }
 }

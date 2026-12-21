@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -53,24 +53,24 @@ public abstract class Language
 
     if ((result = (Language)languages.get(name)) == null)
       {
-	String className = "de.allerton.analysis.language."+name;
-	try
-	  {
-	    result = (Language)Class.forName(className).newInstance();
-	    languages.put(name, result);
-	  }
+        String className = "de.allerton.analysis.language."+name;
+        try
+          {
+            result = (Language)Class.forName(className).newInstance();
+            languages.put(name, result);
+          }
         catch (ClassNotFoundException e)
-	  {
-	    result = (Language)languages.get(DEFAULT);
-	  }
+          {
+            result = (Language)languages.get(DEFAULT);
+          }
         catch (IllegalAccessException e)
-	  {
-	    result = (Language)languages.get(DEFAULT);
-	  }
+          {
+            result = (Language)languages.get(DEFAULT);
+          }
         catch (InstantiationException e)
-	  {
-	    result = (Language)languages.get(DEFAULT);
-	  }
+          {
+            result = (Language)languages.get(DEFAULT);
+          }
       }
     return result;
   }
@@ -78,7 +78,7 @@ public abstract class Language
   static private String capitalize(String text)
   {
     return (text.substring(0,1).toUpperCase() +
-	    text.substring(1).toLowerCase());
+            text.substring(1).toLowerCase());
   }
 
   /////////////////////////////////////////////////////////////////////////
@@ -104,14 +104,14 @@ public abstract class Language
     throws IOException;
 
   public abstract void saveXReferences(Difference diff,
-				       ParserResult base_parse,
-				       ParserResult variant_parse,
-				       File file);
+                                       ParserResult base_parse,
+                                       ParserResult variant_parse,
+                                       File file);
 
   public abstract Mapping findRenaming(Difference diff,
-				       ParserResult base_parse,
-				       ParserResult variant_parse,
-				       Vector xRefs);
+                                       ParserResult base_parse,
+                                       ParserResult variant_parse,
+                                       Vector xRefs);
 
   public int compatibility(Vector left_node_list, Vector right_node_list)
   {
@@ -119,15 +119,15 @@ public abstract class Language
     int right_compatibility = COMPATIBLE;
     for (int index = 0, limit = left_node_list.size(); index < limit; index++)
       left_compatibility =
-	Math.min(left_compatibility,
-		 compatibility((Atom)left_node_list.get(index)));
+        Math.min(left_compatibility,
+                 compatibility((Atom)left_node_list.get(index)));
     for (int index = 0, limit = right_node_list.size(); index < limit; index++)
       right_compatibility =
-	Math.min(right_compatibility,
-		 compatibility((Atom)right_node_list.get(index)));
+        Math.min(right_compatibility,
+                 compatibility((Atom)right_node_list.get(index)));
     
     if ((left_compatibility == COMPATIBLE) ||
-	(right_compatibility == COMPATIBLE))
+        (right_compatibility == COMPATIBLE))
       return COMPATIBLE;
     else
       return Math.min(left_compatibility, right_compatibility);
@@ -158,12 +158,12 @@ public abstract class Language
     int depth = (parent != null ? parent.getDepth() + 1 : 0);
     for (; ast != null; ast = (TokenAST)ast.getNextSiblingOrComment())
       {
-	ast.setDepth(depth);
-	ast.setParent(parent);
-	if (ast.getFirstChildOrComment() == null)
-	  chunks.appendAtom(ast);
-	else
-	  tokenize(chunks, (TokenAST)ast.getFirstChildOrComment(), ast);
+        ast.setDepth(depth);
+        ast.setParent(parent);
+        if (ast.getFirstChildOrComment() == null)
+          chunks.appendAtom(ast);
+        else
+          tokenize(chunks, (TokenAST)ast.getFirstChildOrComment(), ast);
       }
   }
 }

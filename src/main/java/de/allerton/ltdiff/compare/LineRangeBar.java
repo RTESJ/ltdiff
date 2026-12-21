@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -58,53 +58,53 @@ public class LineRangeBar extends DifferencePanel
 
     try
       {
-	Color no_text = getBackground().brighter();
-	int length = _lines.isEmpty() ? 1 : _lines.size();
-	// int ratio = Math.max(1, size.height / length);
-	int end = 0, ratio = SUMMARY_VERTICAL_RATIO;
-	int limit = Math.min(_lines.size(),
-			     size.height / ratio + _scroll_base);
+        Color no_text = getBackground().brighter();
+        int length = _lines.isEmpty() ? 1 : _lines.size();
+        // int ratio = Math.max(1, size.height / length);
+        int end = 0, ratio = SUMMARY_VERTICAL_RATIO;
+        int limit = Math.min(_lines.size(),
+                             size.height / ratio + _scroll_base);
 
-	g.setColor(no_text);
-	g.fillRect(0, 0, size.width, size.height);
+        g.setColor(no_text);
+        g.fillRect(0, 0, size.width, size.height);
 
-	for (int i = _scroll_base, range = 0; i < limit; i++)
-	  {
-	    int current = _ranges.getPointAt(range);
-	    Line line = (Line)_lines.get(i);
-	    int line_length = line.getLength();
-	    int line_position = line.getPosition();
-	    int line_limit = line_position + line_length;
-	    int line_end = Math.min(size.width - 2, line_length / 2 + 1);
-	    int start = (i - _scroll_base) * ratio;
-	    end = start + ratio;
+        for (int i = _scroll_base, range = 0; i < limit; i++)
+          {
+            int current = _ranges.getPointAt(range);
+            Line line = (Line)_lines.get(i);
+            int line_length = line.getLength();
+            int line_position = line.getPosition();
+            int line_limit = line_position + line_length;
+            int line_end = Math.min(size.width - 2, line_length / 2 + 1);
+            int start = (i - _scroll_base) * ratio;
+            end = start + ratio;
 
-	    g.setColor((Color)_ranges.getPropertyAt(range));
-	    g.fillRect(1, start, line_end, end);
-	    for (; current < line_limit;)
-	      {
-		int line_start = 1 + (current - line_position) / 2;
-		current = _ranges.getPointAt(++range);
-		if (line_start < line_end)
-		  {
-		    g.setColor((Color)_ranges.getPropertyAt(range));
-		    g.fillRect(line_start, start, line_end, end);
-		  }
-	      }
-	    g.setColor(no_text);
-	    g.fillRect(line_end + 1, start, size.width, end);
-	  }
-	g.fillRect(0, end + 1, size.width, size.height);
-	if ((end + 1) < size.height)
-	  {
-	    g.setColor(getBackground());
-	    g.fillRect(0, end + 1, size.width, size.height);
-	  }
+            g.setColor((Color)_ranges.getPropertyAt(range));
+            g.fillRect(1, start, line_end, end);
+            for (; current < line_limit;)
+              {
+                int line_start = 1 + (current - line_position) / 2;
+                current = _ranges.getPointAt(++range);
+                if (line_start < line_end)
+                  {
+                    g.setColor((Color)_ranges.getPropertyAt(range));
+                    g.fillRect(line_start, start, line_end, end);
+                  }
+              }
+            g.setColor(no_text);
+            g.fillRect(line_end + 1, start, size.width, end);
+          }
+        g.fillRect(0, end + 1, size.width, size.height);
+        if ((end + 1) < size.height)
+          {
+            g.setColor(getBackground());
+            g.fillRect(0, end + 1, size.width, size.height);
+          }
       }
     catch (NoSuchElementException e)
       {
-	g.setColor(getBackground());
-	g.fillRect(0, 0, size.width, size.height);
+        g.setColor(getBackground());
+        g.fillRect(0, 0, size.width, size.height);
       }
   }
 
@@ -116,10 +116,10 @@ public class LineRangeBar extends DifferencePanel
     addRange(0, text.getText().length(), -1, default_color);
     for (int index = 0; index < count; index++)
       try
-	{
-	  _lines.set(index, new Line(text.getLineStartOffset(index),
-				     text.getLineEndOffset(index)));
-	}
+        {
+          _lines.set(index, new Line(text.getLineStartOffset(index),
+                                     text.getLineEndOffset(index)));
+        }
       catch (BadLocationException bad) { _lines.set(index, new Line(-1, 0)); }
     repaint();
   }
@@ -131,32 +131,32 @@ public class LineRangeBar extends DifferencePanel
     _ranges.setSize(0);
     addRange(0, length, -1, getBackground().brighter());
     for (int i = model.getSequenceEnd(0), start = 0, size = model.getSizeOf();
-	 i < size;
-	 i = model.getSequenceEnd(i + 1))
+         i < size;
+         i = model.getSequenceEnd(i + 1))
       {
-	DifferenceMapper.Translator
-	  current = (DifferenceMapper.Translator)model.getPropertyAt(i);
-	int end = model.getPointAt(i);
-	int level = model.getLevelAt(i);
+        DifferenceMapper.Translator
+          current = (DifferenceMapper.Translator)model.getPropertyAt(i);
+        int end = model.getPointAt(i);
+        int level = model.getLevelAt(i);
 
-	if (current == null)
-	  addRange(start, end, 1, default_color);
-	else switch (current.getType())
-	  {
-	  case DifferenceMapper.COPY_BLOCK:
-	    addRange(start, end, level, getCopyColor());		break;
-	  case DifferenceMapper.UP_BLOCK:
-	    addRange(start, end, level, getForeground());		break;
-	  case DifferenceMapper.MULTIPLE_COPY:
-	    addRange(start, end, level, getMultipleCopyColor());	break;
-	  case DifferenceMapper.RENAME:
-	    addRange(start, end, level, getRenameColor());		break;
-	  case DifferenceMapper.RENAME_INSERT:
-	    addRange(start, end, level, getRenameInsertColor());	break;
-	  default:
-	  }
+        if (current == null)
+          addRange(start, end, 1, default_color);
+        else switch (current.getType())
+          {
+          case DifferenceMapper.COPY_BLOCK:
+            addRange(start, end, level, getCopyColor());                break;
+          case DifferenceMapper.UP_BLOCK:
+            addRange(start, end, level, getForeground());               break;
+          case DifferenceMapper.MULTIPLE_COPY:
+            addRange(start, end, level, getMultipleCopyColor());        break;
+          case DifferenceMapper.RENAME:
+            addRange(start, end, level, getRenameColor());              break;
+          case DifferenceMapper.RENAME_INSERT:
+            addRange(start, end, level, getRenameInsertColor());        break;
+          default:
+          }
 
-	start = model.getPointAt(i);
+        start = model.getPointAt(i);
       }
     repaint();
   }
@@ -172,14 +172,14 @@ public class LineRangeBar extends DifferencePanel
     if (_lines.isEmpty()) return 0;
     else
       {
-	int length = _lines.size();
-	// int ratio = Math.max(1, size.height / length);
-	int ratio = SUMMARY_VERTICAL_RATIO;
-	int index = (point.y + _scroll_base - 1) / ratio;
-	Line line =
-	  (Line)_lines.get((index < _lines.size()) ? index : length - 1);
-	int offset = Math.min(line.getLength(), point.x * 2) - 1;
-	return line.getPosition() + offset;
+        int length = _lines.size();
+        // int ratio = Math.max(1, size.height / length);
+        int ratio = SUMMARY_VERTICAL_RATIO;
+        int index = (point.y + _scroll_base - 1) / ratio;
+        Line line =
+          (Line)_lines.get((index < _lines.size()) ? index : length - 1);
+        int offset = Math.min(line.getLength(), point.x * 2) - 1;
+        return line.getPosition() + offset;
       }
   }
 

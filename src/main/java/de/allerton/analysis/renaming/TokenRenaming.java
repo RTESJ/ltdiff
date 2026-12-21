@@ -46,11 +46,11 @@ public class TokenRenaming extends Mapping
    * names; null if either has no tokens.
    */
   public static TokenRenaming find(Difference diff, ParserResult base,
-				   ParserResult variant,
-				   Predicate<Atom> isName, String language)
+                                   ParserResult variant,
+                                   Predicate<Atom> isName, String language)
   {
     if (base == null || variant == null ||
-	base.getChunks() == null || variant.getChunks() == null)
+        base.getChunks() == null || variant.getChunks() == null)
       return null;
     Atom[] from = base.getChunks().getAtoms();
     Atom[] to = variant.getChunks().getAtoms();
@@ -59,49 +59,49 @@ public class TokenRenaming extends Mapping
     Map<String, Map<String, List<Atom[]>>> votes = new HashMap<>();
     int baseEnd = 0, variantEnd = 0;
     for (Difference.Block block = (Difference.Block)diff.getFirst();
-	 block != null; block = (Difference.Block)block.getNext())
+         block != null; block = (Difference.Block)block.getNext())
       if (block.isUpBlock())
-	{
-	  Difference.MatchBlock match = (Difference.MatchBlock)block;
-	  align(from, baseEnd, match.getMatchStartIndex(),
-		to, variantEnd, match.getStartIndex(), isName, votes);
-	  baseEnd = match.getMatchEndIndex();
-	  variantEnd = match.getEndIndex();
-	}
+        {
+          Difference.MatchBlock match = (Difference.MatchBlock)block;
+          align(from, baseEnd, match.getMatchStartIndex(),
+                to, variantEnd, match.getStartIndex(), isName, votes);
+          baseEnd = match.getMatchEndIndex();
+          variantEnd = match.getEndIndex();
+        }
     align(from, baseEnd, from.length, to, variantEnd, to.length,
-	  isName, votes);
+          isName, votes);
 
     // who aligns with new, and how often
     Map<String, Integer> newTotals = new HashMap<>();
     for (Map<String, List<Atom[]>> pairs : votes.values())
       for (Map.Entry<String, List<Atom[]>> pair : pairs.entrySet())
-	newTotals.merge(pair.getKey(), pair.getValue().size(), Integer::sum);
+        newTotals.merge(pair.getKey(), pair.getValue().size(), Integer::sum);
     Set<String> baseNames = names(from, isName);
     Set<String> variantNames = names(to, isName);
 
     TokenRenaming result = new TokenRenaming(language);
     for (Map.Entry<String, Map<String, List<Atom[]>>> entry : votes.entrySet())
       {
-	String old = entry.getKey();
-	int oldTotal = 0;
-	String best = null;
-	List<Atom[]> places = null;
-	for (Map.Entry<String, List<Atom[]>> pair : entry.getValue().entrySet())
-	  {
-	    oldTotal += pair.getValue().size();
-	    if (places == null || pair.getValue().size() > places.size())
-	      {
-		best = pair.getKey();
-		places = pair.getValue();
-	      }
-	  }
-	int count = places.size();
-	if (2 * count > oldTotal && 2 * count > newTotals.get(best) &&
-	    (!variantNames.contains(old) || !baseNames.contains(best)))
-	  {
-	    result._renamed.put(old, best);
-	    result._places.addAll(places);
-	  }
+        String old = entry.getKey();
+        int oldTotal = 0;
+        String best = null;
+        List<Atom[]> places = null;
+        for (Map.Entry<String, List<Atom[]>> pair : entry.getValue().entrySet())
+          {
+            oldTotal += pair.getValue().size();
+            if (places == null || pair.getValue().size() > places.size())
+              {
+                best = pair.getKey();
+                places = pair.getValue();
+              }
+          }
+        int count = places.size();
+        if (2 * count > oldTotal && 2 * count > newTotals.get(best) &&
+            (!variantNames.contains(old) || !baseNames.contains(best)))
+          {
+            result._renamed.put(old, best);
+            result._places.addAll(places);
+          }
       }
     result._places.sort(Comparator.comparingInt(place -> place[1].getIndex()));
     return result;
@@ -113,9 +113,9 @@ public class TokenRenaming extends Mapping
    * votes.
    */
   private static void align(Atom[] base, int start, int end,
-			    Atom[] variant, int vStart, int vEnd,
-			    Predicate<Atom> isName,
-			    Map<String, Map<String, List<Atom[]>>> votes)
+                            Atom[] variant, int vStart, int vEnd,
+                            Predicate<Atom> isName,
+                            Map<String, Map<String, List<Atom[]>>> votes)
   {
     int n = end - start, m = vEnd - vStart;
     if (n <= 0 || m <= 0 || (long)n * m > MAX_ALIGNMENT) return;
@@ -124,25 +124,25 @@ public class TokenRenaming extends Mapping
     int[][] length = new int[n + 1][m + 1];
     for (int i = n - 1; i >= 0; i--)
       for (int j = m - 1; j >= 0; j--)
-	length[i][j] = alike(base[start + i], variant[vStart + j], isName)
-	  ? length[i + 1][j + 1] + 1
-	  : Math.max(length[i + 1][j], length[i][j + 1]);
+        length[i][j] = alike(base[start + i], variant[vStart + j], isName)
+          ? length[i + 1][j + 1] + 1
+          : Math.max(length[i + 1][j], length[i][j + 1]);
 
     for (int i = 0, j = 0; i < n && j < m;)
       {
-	Atom a = base[start + i], b = variant[vStart + j];
-	if (alike(a, b, isName) && length[i][j] == length[i + 1][j + 1] + 1)
-	  {
-	    if (isName.test(a) && !a.getText().equals(b.getText()) &&
-		anchored(base, start + i, variant, vStart + j, isName))
-	      votes.computeIfAbsent(a.getText(), key -> new HashMap<>())
-		.computeIfAbsent(b.getText(), key -> new ArrayList<>())
-		.add(new Atom[] { a, b });
-	    i++;
-	    j++;
-	  }
-	else if (length[i + 1][j] >= length[i][j + 1]) i++;
-	else j++;
+        Atom a = base[start + i], b = variant[vStart + j];
+        if (alike(a, b, isName) && length[i][j] == length[i + 1][j + 1] + 1)
+          {
+            if (isName.test(a) && !a.getText().equals(b.getText()) &&
+                anchored(base, start + i, variant, vStart + j, isName))
+              votes.computeIfAbsent(a.getText(), key -> new HashMap<>())
+                .computeIfAbsent(b.getText(), key -> new ArrayList<>())
+                .add(new Atom[] { a, b });
+            i++;
+            j++;
+          }
+        else if (length[i + 1][j] >= length[i][j + 1]) i++;
+        else j++;
       }
   }
 
@@ -152,15 +152,15 @@ public class TokenRenaming extends Mapping
    * rewritten.  The ends of the files are alike.
    */
   private static boolean anchored(Atom[] base, int i, Atom[] variant, int j,
-				  Predicate<Atom> isName)
+                                  Predicate<Atom> isName)
   {
     for (int side = -1; side <= 1; side += 2)
       {
-	int k = i + side, l = j + side;
-	boolean baseEnds = k < 0 || k >= base.length;
-	boolean variantEnds = l < 0 || l >= variant.length;
-	if (baseEnds != variantEnds) return false;
-	if (!baseEnds && !alike(base[k], variant[l], isName)) return false;
+        int k = i + side, l = j + side;
+        boolean baseEnds = k < 0 || k >= base.length;
+        boolean variantEnds = l < 0 || l >= variant.length;
+        if (baseEnds != variantEnds) return false;
+        if (!baseEnds && !alike(base[k], variant[l], isName)) return false;
       }
     return true;
   }
@@ -193,11 +193,11 @@ public class TokenRenaming extends Mapping
     Difference.Block block = (Difference.Block)difference.getFirst();
     for (Atom[] place : _places)
       {
-	Atom atom = place[1];
-	while (block != null && !block.contains(atom))
-	  block = (Difference.Block)block.getNext();
-	if (block == null) return;
-	block = block.insertRename(atom, place[0], atom.getText());
+        Atom atom = place[1];
+        while (block != null && !block.contains(atom))
+          block = (Difference.Block)block.getNext();
+        if (block == null) return;
+        block = block.insertRename(atom, place[0], atom.getText());
       }
   }
 
@@ -210,7 +210,7 @@ public class TokenRenaming extends Mapping
       new StringBuilder("Renaming: (" + getLanguage() + ")");
     for (Map.Entry<String, String> entry : _renamed.entrySet())
       result.append("\n ").append(entry.getKey())
-	.append(" => ").append(entry.getValue());
+        .append(" => ").append(entry.getValue());
     return result.append("\ndone").toString();
   }
 }

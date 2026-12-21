@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.analysis package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1999--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.analysis package.               *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1999--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/renaming/scheme/Renaming.java.rca $
@@ -31,7 +31,7 @@ public class Renaming extends de.allerton.analysis.renaming.Renaming
   public int numberOfBlockTypes() { return 1; }
 
   public Renaming(Difference diff, ParserResult base_parse,
-		  ParserResult variant_parse)
+                  ParserResult variant_parse)
   {
     super(diff, base_parse, variant_parse);
     mapping.setLanguage("scheme");

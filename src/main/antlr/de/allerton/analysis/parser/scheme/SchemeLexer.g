@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any usage without the permission of the author is prohibitted.	*
- *									*
- * Copyright 1997--2001 by James J. Hunt				*
- * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any usage without the permission of the author is prohibitted.       *
+ *                                                                      *
+ * Copyright 1997--2001 by James J. Hunt                                *
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
+ *                                                                      *
  ************************************************************************/
 
 //----------------------------------------------------------------------------
@@ -156,11 +156,11 @@ tokens
     parser.setTreeAdaptor(new TokenAdaptor());
     try
       {
-	comment(parser.comment().getTree());
+        comment(parser.comment().getTree());
       }
     catch (RecognitionException e)
       {
-	reportError(e);
+        reportError(e);
       }
   }
 }
@@ -180,7 +180,7 @@ WS_CHAR
 // gets the tree SchemeCommentParser makes of it.
 COMMENT
   : ';' ~'\n'* '\n'?
-	{ comment(); skip(); }
+        { comment(); skip(); }
   ;
 
 /* boolean */
@@ -189,9 +189,9 @@ BOOLEAN : '#' ('t'|'f');
 /* character */
 CHARACTER
   : '#\\'
-	( (CHARACTER_NAME)=> CHARACTER_NAME
-	| ~(' '|'\n')
-	)
+        ( (CHARACTER_NAME)=> CHARACTER_NAME
+        | ~(' '|'\n')
+        )
   ;
 fragment CHARACTER_NAME : 'space' | 'newline';
 
@@ -259,11 +259,11 @@ fragment UREAL_10
 fragment UREAL_16 : UINTEGER_16 ( '/' UINTEGER_16 )?;
 fragment DECIMAL_10
   : ( '.' UINTEGER_10
-	| (DIGIT_10)+
-	  ( '.' (DIGIT_10)* ('#')*
-	  | ('#')+ '.' ('#')*
-	  )
-	) SUFFIX
+        | (DIGIT_10)+
+          ( '.' (DIGIT_10)* ('#')*
+          | ('#')+ '.' ('#')*
+          )
+        ) SUFFIX
   ;
 fragment UINTEGER_2 : ( DIGIT_2 )+ ( '#' )*;
 fragment UINTEGER_8 : ( DIGIT_8 )+ ( '#' )*;
@@ -302,11 +302,11 @@ fragment DIGIT_16 : DIGIT_10 | ('a'..'f');
 /* identifier, or keyword */
 IDENTIFIER
   : INITIAL (SUBSEQUENT)*
-	{ $type = identifier(getText()); }
+        { $type = identifier(getText()); }
   ;
-LPAREN	:	'('	{ balance(RPAREN, true); } ;
-RPAREN	:	')'	{ terminate(LPAREN); } ;
-VECTOR_START :	'#('	{ balance(RPAREN, true); } ;
+LPAREN  :       '('     { balance(RPAREN, true); } ;
+RPAREN  :       ')'     { terminate(LPAREN); } ;
+VECTOR_START :  '#('    { balance(RPAREN, true); } ;
 TICK : '\'';
 BACKQUOTE : '`';
 COMMA : ',';

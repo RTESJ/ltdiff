@@ -1,13 +1,13 @@
 /* * Last edited: Aug 27 16:34 1997 (jjh) */
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -43,8 +43,8 @@ public class ChunkList extends Chain implements java.io.Serializable
     Chunk current;
     Atom[] result = new Atom[_length];
     for (i = 0, current = (Chunk)getFirst();
-	 i < _length;
-	 i++, current = (Chunk)current.getNext())
+         i < _length;
+         i++, current = (Chunk)current.getNext())
       result[i] = current._value;
     return result;
   }
@@ -55,8 +55,8 @@ public class ChunkList extends Chain implements java.io.Serializable
     Chunk current;
     Chunk[] result = new Chunk[_length];
     for (i = 0, current = (Chunk)getFirst();
-	 i < _length;
-	 i++, current = (Chunk)current.getNext())
+         i < _length;
+         i++, current = (Chunk)current.getNext())
       result[i] = current;
     return result;
   }
@@ -84,7 +84,7 @@ public class ChunkList extends Chain implements java.io.Serializable
 
       if (!fat) return getPosition();
       else if (null == (prev = (ChunkList.Chunk)getPrev()))
-	return getPosition();
+        return getPosition();
       else return prev.getEndPosition();
     }
 
@@ -100,7 +100,7 @@ public class ChunkList extends Chain implements java.io.Serializable
 
       if (!fat) return getEndPosition(offset);
       else if (null == (next = (ChunkList.Chunk)getNext(offset)))
-	return getEndPosition(offset);
+        return getEndPosition(offset);
       else return next.getPosition();
     }
     
@@ -110,7 +110,7 @@ public class ChunkList extends Chain implements java.io.Serializable
 
       if (!fat) return getEndPosition();
       else if (null == (next = (ChunkList.Chunk)getNext()))
-	return getEndPosition();
+        return getEndPosition();
       else return next.getPosition();
     }
 
@@ -143,7 +143,7 @@ public class ChunkList extends Chain implements java.io.Serializable
     private int indent(PrintStream stream, int column, int count)
     {
       for (int index = count; index > 0; index--, column++)
-	stream.print(' ');
+        stream.print(' ');
       return column;
     }
 
@@ -152,13 +152,13 @@ public class ChunkList extends Chain implements java.io.Serializable
       int position = getColumn();
       Chunk last = (Chunk)getPrev();
       if (last == null)
-	column = indent(stream, column, position);
+        column = indent(stream, column, position);
       else if (column == 0)
-	column = indent(stream, column, position);
+        column = indent(stream, column, position);
       else if (last.getLine() == getLine())
-	column = indent(stream, column, getColumn() - last.getEndColumn());
+        column = indent(stream, column, getColumn() - last.getEndColumn());
       else if (position > column)
-	column = indent(stream, column, position - column);
+        column = indent(stream, column, position - column);
       else if (last.getEndColumn() < position)
         column = indent(stream, column, 1);
       return column;
@@ -168,18 +168,18 @@ public class ChunkList extends Chain implements java.io.Serializable
     {
       Chunk next = (Chunk)getNext();
       if (next == null)
-	{
-	  stream.println();
-	  return 0;
-	}
+        {
+          stream.println();
+          return 0;
+        }
       else if (getLine() != next.getLine())
-	{
-	  for (int index = getLine(), end = next.getLine();
-	       index < end;
-	       index++)
-	    stream.println();
-	  return 0;
-	}
+        {
+          for (int index = getLine(), end = next.getLine();
+               index < end;
+               index++)
+            stream.println();
+          return 0;
+        }
       else return column;
     }
 
@@ -188,15 +188,15 @@ public class ChunkList extends Chain implements java.io.Serializable
       Chunk last = (Chunk)getPrev();
       if (last == null);
       else if (column != 0)
-	{
-	  if (getLine() != last.getLine())
-	    {
-	      stream.println();
-	      column = indent(stream, 0, getColumn());
-	    }
-	}
+        {
+          if (getLine() != last.getLine())
+            {
+              stream.println();
+              column = indent(stream, 0, getColumn());
+            }
+        }
       else if (getLine() == last.getLine())
-	column = indent(stream, column, last.getEndColumn() - column);
+        column = indent(stream, column, last.getEndColumn() - column);
 
       return column;
     }
@@ -211,8 +211,8 @@ public class ChunkList extends Chain implements java.io.Serializable
     public String toString()
     {
       return "<Chunk \"" + _value.getText() +
-	"\" type=" + _value.getType() +
-	" index=" + _index + "/>";
+        "\" type=" + _value.getType() +
+        " index=" + _index + "/>";
     }
   }
 }

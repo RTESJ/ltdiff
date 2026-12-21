@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.analysis package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1999--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.analysis package.               *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1999--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/renaming/Mapping.java.rca $
@@ -68,9 +68,9 @@ public class Mapping
       _removed.add(from);
     else
       {
-	_base_to_variant_map.put(from, to);
-	_variant_to_base_map.put(to, from);
-	_removed.remove(from);
+        _base_to_variant_map.put(from, to);
+        _variant_to_base_map.put(to, from);
+        _removed.remove(from);
       }
   }
 
@@ -113,25 +113,25 @@ public class Mapping
     Difference.Block block = (Difference.Block)difference.getFirst();
     for (Iterator walker = map.keySet().iterator(); walker.hasNext();)
       {
-	Symbol symbol = (Symbol)walker.next();
-	try
-	  {
-	    Symbol base;
-	    Atom atom = symbol.getAtom();
-	    while (!block.contains(atom))
-	      block = (Difference.Block)block.getNext();
-	    if (symbol instanceof Definition)
-	      {
-		base = variantToBase((Definition)symbol);
-		block = block.insertRename(atom, base.getAtom(),
-					   (String)map.get(symbol));
-	      }
-	    else if (null == (base = variantToBase((Reference)symbol)))
-	      block = block.insertRename(atom, null, (String)map.get(symbol));
-	    else
-	      block = block.insertRename(atom, base.getAtom(),
-					 (String)map.get(symbol));
-	  }
+        Symbol symbol = (Symbol)walker.next();
+        try
+          {
+            Symbol base;
+            Atom atom = symbol.getAtom();
+            while (!block.contains(atom))
+              block = (Difference.Block)block.getNext();
+            if (symbol instanceof Definition)
+              {
+                base = variantToBase((Definition)symbol);
+                block = block.insertRename(atom, base.getAtom(),
+                                           (String)map.get(symbol));
+              }
+            else if (null == (base = variantToBase((Reference)symbol)))
+              block = block.insertRename(atom, null, (String)map.get(symbol));
+            else
+              block = block.insertRename(atom, base.getAtom(),
+                                         (String)map.get(symbol));
+          }
         catch (NullPointerException error) {}
       }
   }
@@ -141,15 +141,15 @@ public class Mapping
     TreeMap map = new TreeMap(new AtomPositionComparator());
 
     for (Enumeration walker = _variant_to_base_map.keys();
-	 walker.hasMoreElements();)
+         walker.hasMoreElements();)
       {
-	Definition to = (Definition)walker.nextElement();
-	Definition from = variantToBase(to);
-	if (!from.getName().equals(to.getName()))
-	  {
-	    map.put(to, to.getName());
-	    addReferences(map, to, to.getName());
-	  }
+        Definition to = (Definition)walker.nextElement();
+        Definition from = variantToBase(to);
+        if (!from.getName().equals(to.getName()))
+          {
+            map.put(to, to.getName());
+            addReferences(map, to, to.getName());
+          }
       }
     insertRenamed(difference, map);
   }
@@ -159,19 +159,19 @@ public class Mapping
     TreeMap map = new TreeMap(new AtomPositionComparator());
 
     for (Enumeration walker = _variant_to_base_map.keys();
-	 walker.hasMoreElements();)
+         walker.hasMoreElements();)
       {
-	Definition to = (Definition)walker.nextElement();
-	Definition from = variantToBase(to);
-	if (!from.getName().equals(to.getName()))
-	  {
-	    Definition other = mapping.baseToVariant(from);
-	    if (other != null)
-	      {
-		map.put(other, to.getName());
-		addReferences(map, other, to.getName());
-	      }
-	  }
+        Definition to = (Definition)walker.nextElement();
+        Definition from = variantToBase(to);
+        if (!from.getName().equals(to.getName()))
+          {
+            Definition other = mapping.baseToVariant(from);
+            if (other != null)
+              {
+                map.put(other, to.getName());
+                addReferences(map, other, to.getName());
+              }
+          }
       }
     insertRenamed(difference, map);
   }
@@ -182,27 +182,27 @@ public class Mapping
     Vector references = definition.getReferences();
     if (references != null)
       for (int limit = references.size(), index = 0; index < limit; index++)
-	{
-	  Reference reference = (Reference)references.elementAt(index);
-	  map.put(reference, name);
-	}
+        {
+          Reference reference = (Reference)references.elementAt(index);
+          map.put(reference, name);
+        }
   }
 
   public String toString()
   {
     String result = "Renaming: (" + _language + ")";
     for (Enumeration walker = _variant_to_base_map.keys();
-	 walker.hasMoreElements();)
+         walker.hasMoreElements();)
       {
-	Definition to = (Definition)walker.nextElement();
-	Definition from = variantToBase(to);
-	if (!from.getName().equals(to.getName()))
-	  result += "\n " + from + " => " + to;
+        Definition to = (Definition)walker.nextElement();
+        Definition from = variantToBase(to);
+        if (!from.getName().equals(to.getName()))
+          result += "\n " + from + " => " + to;
       }
     for (Iterator walker = _removed.iterator(); walker.hasNext();)
       {
-	Definition gone = (Definition)walker.next();
-	result += "\n  Removed: " + gone;
+        Definition gone = (Definition)walker.next();
+        result += "\n  Removed: " + gone;
       }
     return result + "\ndone";
   }

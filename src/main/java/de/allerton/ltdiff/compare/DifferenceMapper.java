@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -56,24 +56,24 @@ public class DifferenceMapper
       _limit = diff.getVariantCharLength();
 
     for (Difference.Block current = (Difference.Block)diff.getFirst();
-	 current != null;
-	 current = (Difference.Block)current.getNext(), index++)
+         current != null;
+         current = (Difference.Block)current.getNext(), index++)
       {
-	if (current.isRenameBlock())
-	  mapToBase(index, RENAME, 3, (Difference.RenameBlock)current);
-	else if (current.isRenameInsertBlock())
-	  mapRename(index, RENAME_INSERT, 1,
-		    (Difference.RenameInsertBlock)current);
-	else if (current.isCopyBlock())
-	  mapToBase(index, COPY_BLOCK, 1, (Difference.MatchBlock)current);
-	else if (current.isUpBlock())
-	  mapToBase(index, UP_BLOCK, 2, (Difference.MatchBlock)current);
-	else
-	  {
-	    int start = current.getStartPosition();
-	    int end = current.getEndPosition(true);
-	    _variant.addRange(start, end, current.getLength(), null);
-	  }
+        if (current.isRenameBlock())
+          mapToBase(index, RENAME, 3, (Difference.RenameBlock)current);
+        else if (current.isRenameInsertBlock())
+          mapRename(index, RENAME_INSERT, 1,
+                    (Difference.RenameInsertBlock)current);
+        else if (current.isCopyBlock())
+          mapToBase(index, COPY_BLOCK, 1, (Difference.MatchBlock)current);
+        else if (current.isUpBlock())
+          mapToBase(index, UP_BLOCK, 2, (Difference.MatchBlock)current);
+        else
+          {
+            int start = current.getStartPosition();
+            int end = current.getEndPosition(true);
+            _variant.addRange(start, end, current.getLength(), null);
+          }
       }
     retypeMultipleCopies();
   }
@@ -101,26 +101,26 @@ public class DifferenceMapper
 
     if (base_chunk == null)
       {
-	System.err.println("Error: start = " + current.getMatchStartIndex());
-	System.err.println(current);
+        System.err.println("Error: start = " + current.getMatchStartIndex());
+        System.err.println(current);
       }
 
     for (int i = 0; i < length; i++)
       {
-	ChunkList.Chunk next = current.getChunk(i + 1);
-	ChunkList.Chunk base_next = current.getMatchChunk(i + 1);
+        ChunkList.Chunk next = current.getChunk(i + 1);
+        ChunkList.Chunk base_next = current.getMatchChunk(i + 1);
 
-	addRange(_variant, index, type, level, last, chunk, next, base_chunk);
-	addRange(_base, index, type, level,
-		 base_last, base_chunk, base_next, chunk);
+        addRange(_variant, index, type, level, last, chunk, next, base_chunk);
+        addRange(_base, index, type, level,
+                 base_last, base_chunk, base_next, chunk);
 
-	last = chunk; chunk = next;
-	base_last = base_chunk; base_chunk = base_next;
+        last = chunk; chunk = next;
+        base_last = base_chunk; base_chunk = base_next;
       }
   }
 
   private void mapRename(int index, int type, int level,
-			 Difference.RenameInsertBlock current)
+                         Difference.RenameInsertBlock current)
   {
     int length = current.getLength();
     ChunkList.Chunk last = current.getChunk(-1);
@@ -128,21 +128,21 @@ public class DifferenceMapper
 
     for (int i = 0; i < length; i++)
       {
-	ChunkList.Chunk next = current.getChunk(i + 1);
-	int start = chunk.getPosition();
-	int end = chunk.getEndPosition();
-	int prefix = (last == null) ? start : last.getEndPosition();
-	int postfix = (next == null) ? end : next.getPosition();
-	Translator translator = new Translator(index, type, 0,
-					       start, prefix, end);
-	_variant.addRange(start, postfix, level, translator);
-	last = chunk; chunk = next;
+        ChunkList.Chunk next = current.getChunk(i + 1);
+        int start = chunk.getPosition();
+        int end = chunk.getEndPosition();
+        int prefix = (last == null) ? start : last.getEndPosition();
+        int postfix = (next == null) ? end : next.getPosition();
+        Translator translator = new Translator(index, type, 0,
+                                               start, prefix, end);
+        _variant.addRange(start, postfix, level, translator);
+        last = chunk; chunk = next;
       }
   }
 
   private void addRange(MapperRanges ranges, int index, int type, int level,
-			ChunkList.Chunk last, ChunkList.Chunk current,
-			ChunkList.Chunk next, ChunkList.Chunk other)
+                        ChunkList.Chunk last, ChunkList.Chunk current,
+                        ChunkList.Chunk next, ChunkList.Chunk other)
   {
     int start = current.getPosition();
     int end = current.getEndPosition();
@@ -150,7 +150,7 @@ public class DifferenceMapper
     int postfix = (next == null) ? end : next.getPosition();
 
     Translator translator = new Translator(index, type, other.getPosition(),
-					   start, prefix, end);
+                                           start, prefix, end);
     ranges.addRange(start, postfix, level, translator);
   }
 
@@ -158,23 +158,23 @@ public class DifferenceMapper
   {
     for (int i = 0; i < _variant.getSizeOf(); i++) // size can change!
       {
-	Translator from = (Translator)_variant.getPropertyAt(i);
-	if ((from != null) && (from.getType() == COPY_BLOCK))
-	  {
-	    int from_start = (i > 0) ? _variant.getPointAt(i - 1) : 0;
-	    int from_length = _variant.getPointAt(i) - from_start;
-	    int to_start = from.translate(from_start);
-	    int index = _base.findIndex(to_start);
-	    int to_end = _base.getPointAt(index);
-	    int to_length = to_end - to_start;
-	    Translator to = (Translator)_base.getPropertyAt(index);
+        Translator from = (Translator)_variant.getPropertyAt(i);
+        if ((from != null) && (from.getType() == COPY_BLOCK))
+          {
+            int from_start = (i > 0) ? _variant.getPointAt(i - 1) : 0;
+            int from_length = _variant.getPointAt(i) - from_start;
+            int to_start = from.translate(from_start);
+            int index = _base.findIndex(to_start);
+            int to_end = _base.getPointAt(index);
+            int to_length = to_end - to_start;
+            Translator to = (Translator)_base.getPropertyAt(index);
 
-	    if ((to != null) && (from_start != to.translate(to_start)))
-	      {
-		to._type = MULTIPLE_COPY;
-		from._type = MULTIPLE_COPY;
-	      }
-	  }
+            if ((to != null) && (from_start != to.translate(to_start)))
+              {
+                to._type = MULTIPLE_COPY;
+                from._type = MULTIPLE_COPY;
+              }
+          }
       }
   }
 
@@ -211,15 +211,15 @@ public class DifferenceMapper
 
     if ((translator == null) || (translator.getType() == RENAME_INSERT))
       {
-	for (int i = index - 1; i >= 0; i--)
-	  if (((translator = (Translator)ranges.getPropertyAt(i)) != null) &&
-	      (translator.getType() != RENAME_INSERT) &&
-	      (translator.getType() != COPY_BLOCK))
-	    {
-	      int end = ranges.getPointAt(i);
-	      return translator.translate(end); 
-	    }
-	return 0;
+        for (int i = index - 1; i >= 0; i--)
+          if (((translator = (Translator)ranges.getPropertyAt(i)) != null) &&
+              (translator.getType() != RENAME_INSERT) &&
+              (translator.getType() != COPY_BLOCK))
+            {
+              int end = ranges.getPointAt(i);
+              return translator.translate(end); 
+            }
+        return 0;
       }
     else
       return ((Translator)ranges.getPropertyAt(index)).translate(from); 
@@ -238,27 +238,27 @@ public class DifferenceMapper
 
       if (start >= size()) return start;
       else if (null == (current =
-			(DifferenceMapper.Translator)getPropertyAt(start)))
-	for (int i = start + 1; i < size(); i++)
-	  {
-	    next = (DifferenceMapper.Translator)getPropertyAt(i);
-	    if (next == null) start = i;
-	    else break;
-	  }
+                        (DifferenceMapper.Translator)getPropertyAt(start)))
+        for (int i = start + 1; i < size(); i++)
+          {
+            next = (DifferenceMapper.Translator)getPropertyAt(i);
+            if (next == null) start = i;
+            else break;
+          }
       else
-	{
-	  int index = current.getIndex(), type = current.getType();
+        {
+          int index = current.getIndex(), type = current.getType();
 
-	  for (int i = start + 1; i < size(); i++)
-	    {
-	      next = (DifferenceMapper.Translator)getPropertyAt(i);
-	      if ((next == null) ||
-		  (next.getIndex() != index) ||
-		  (next.getType() != type))
-		break;
-	      else start = i;
-	    }
-	}
+          for (int i = start + 1; i < size(); i++)
+            {
+              next = (DifferenceMapper.Translator)getPropertyAt(i);
+              if ((next == null) ||
+                  (next.getIndex() != index) ||
+                  (next.getType() != type))
+                break;
+              else start = i;
+            }
+        }
       return start;
     }
   }
@@ -272,7 +272,7 @@ public class DifferenceMapper
     private int _end;
 
     protected Translator(int index, int type, int to_start,
-			 int from_start, int from_prefix, int from_end)
+                         int from_start, int from_prefix, int from_end)
     {
       this(index, type, to_start - from_start, from_prefix, from_end);
     }
@@ -304,9 +304,9 @@ public class DifferenceMapper
     public String toString()
     {
       return ("[Translator _delta = " +
-	      Integer.toString(_delta) + " _type = " +
-	      Integer.toString(_type) + " _end = " +
-	      Integer.toString(_end) + "]");
+              Integer.toString(_delta) + " _type = " +
+              Integer.toString(_type) + " _end = " +
+              Integer.toString(_end) + "]");
     }
   }
 }

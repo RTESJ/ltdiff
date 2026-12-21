@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/ResourceHelper.java.rca $
@@ -34,17 +34,17 @@ public class ResourceHelper
    * from that file.  Typically images will be GIFs.
    * <p>
    * @param resourceName  A pathname relative to the directory
-   *		holding the class file of the current class.  For example,
-   *		"wombat.gif".
+   *            holding the class file of the current class.  For example,
+   *            "wombat.gif".
    * @return  an image object.  May be null if the load failed.
    */
   public static Image loadImage(String resourceName)
   {
     try
       {
-	URL url = ResourceHelper.class.getResource(resourceName);
-	Toolkit tool_kit = java.awt.Toolkit.getDefaultToolkit();
-	return tool_kit.createImage((ImageProducer)url.getContent());
+        URL url = ResourceHelper.class.getResource(resourceName);
+        Toolkit tool_kit = java.awt.Toolkit.getDefaultToolkit();
+        return tool_kit.createImage((ImageProducer)url.getContent());
       }
     catch (Exception ex) { return null; }
   }

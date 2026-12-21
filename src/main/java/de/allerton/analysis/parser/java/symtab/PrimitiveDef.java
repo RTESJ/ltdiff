@@ -14,17 +14,17 @@ package de.allerton.analysis.parser.java.symtab;
  ** for free. */
 public class PrimitiveDef extends ClassDef {
     PrimitiveDef(String name, ScopeDef parentScope) {
-	super(name, parentScope, null, null, null);
+        super(name, parentScope, null, null, null);
     }
 
     /** Returns false */
     public boolean save_me() { return false; }
 
     public String getSignature() {
-	return getName();
+        return getName();
     }
 
     public String toString() {
-	return "(Primitive:"+getName()+")";
+        return "(Primitive:"+getName()+")";
     }
 }

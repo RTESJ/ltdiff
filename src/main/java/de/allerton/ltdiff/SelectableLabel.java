@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/SelectableLabel.java.rca $
@@ -52,8 +52,8 @@ public class SelectableLabel extends JLabel
     Icon currentIcon = getIcon();
     if ((currentIcon != null) && (getText() != null))
       {
-	int offset = currentIcon.getIconWidth() + getIconTextGap();
-	g.fillRect(offset, 0, getWidth() - 1 - offset, getHeight() - 1);
+        int offset = currentIcon.getIconWidth() + getIconTextGap();
+        g.fillRect(offset, 0, getWidth() - 1 - offset, getHeight() - 1);
       }
     else
       g.fillRect(0, 0, getWidth() - 1, getHeight() - 1);

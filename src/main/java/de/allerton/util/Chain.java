@@ -1,13 +1,13 @@
 /* * Last edited: Aug 27 16:34 1997 (jjh) */
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -40,16 +40,16 @@ public class Chain implements java.io.Serializable
       throw new IllegalArgumentException("Not valid member!");
     else if (_first == null)
       {
-	_first = _last = element;
-	element._prev = element._next = null;
-	_length = 1;
+        _first = _last = element;
+        element._prev = element._next = null;
+        _length = 1;
       }
     else
       {
-	element._next = null;
-	element._prev = _last;
-	_last = _last._next = element;
-	_length++;
+        element._next = null;
+        element._prev = _last;
+        _last = _last._next = element;
+        _length++;
       }
 
     return element;
@@ -61,16 +61,16 @@ public class Chain implements java.io.Serializable
       throw new IllegalArgumentException("Not valid member!");
     else if (_first == null)
       {
-	_first = _last = element;
-	element._prev = element._next = null;
-	_length = 1;
+        _first = _last = element;
+        element._prev = element._next = null;
+        _length = 1;
       }
     else
       {
-	element._prev = null;
-	element._next = _first;	
-	_first = _first._prev = element;
-	_length++;
+        element._prev = null;
+        element._next = _first; 
+        _first = _first._prev = element;
+        _length++;
       }
 
     return element;
@@ -84,34 +84,34 @@ public class Chain implements java.io.Serializable
       throw new IllegalArgumentException("Not in this Chain!");
     else if (_first == _last)
       {
-	if (element != _last)
-	  throw new IllegalArgumentException("Not in this Chain!");
-	_first = _last = null;
-	_length--;
+        if (element != _last)
+          throw new IllegalArgumentException("Not in this Chain!");
+        _first = _last = null;
+        _length--;
       }
     else if (element == _first)
       {
-	_first = _first._next;
-	_first._prev = null;
-	element._next = null;
-	_length--;
+        _first = _first._next;
+        _first._prev = null;
+        element._next = null;
+        _length--;
       }
     else if (element == _last)
       {
-	_last = _last._prev;
-	_last._next = null;
-	element._prev = null;
-	_length--;
+        _last = _last._prev;
+        _last._next = null;
+        element._prev = null;
+        _length--;
       }
     else
       {
-	Link next = element._next;
-	Link prev = element._prev;
+        Link next = element._next;
+        Link prev = element._prev;
 
-	prev._next = next;
-	next._prev = prev;
-	element._next = element._prev = null;
-	_length--;
+        prev._next = next;
+        next._prev = prev;
+        element._next = element._prev = null;
+        _length--;
       }
     element._prev = element._next = null;
   }
@@ -185,16 +185,16 @@ public class Chain implements java.io.Serializable
     {
       if (this == _first) prepend(element);
       else if (element.getParent() != getParent())
-	throw new IllegalArgumentException("Not valid member!");
+        throw new IllegalArgumentException("Not valid member!");
       else
-	{
-	  Link prev = _prev;
-	  prev._next = element;
-	  element._next = this;
-	  element._prev = prev;
-	  _prev = element;
-	  _length++;
-	}
+        {
+          Link prev = _prev;
+          prev._next = element;
+          element._next = this;
+          element._prev = prev;
+          _prev = element;
+          _length++;
+        }
       return element;
     }
 
@@ -202,16 +202,16 @@ public class Chain implements java.io.Serializable
     {
       if (this == _last) append(element);
       else if (element.getParent() != getParent())
-	throw new IllegalArgumentException("Not valid member!");
+        throw new IllegalArgumentException("Not valid member!");
       else
-	{
-	  Link next = _next;
-	  next._prev = element;
-	  element._prev = this;
-	  element._next = next;
-	  _next = element;
-	  _length++;
-	}
+        {
+          Link next = _next;
+          next._prev = element;
+          element._prev = this;
+          element._next = next;
+          _next = element;
+          _length++;
+        }
       return element;
     }
 

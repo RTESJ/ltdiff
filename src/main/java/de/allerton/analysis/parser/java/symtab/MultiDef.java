@@ -23,23 +23,23 @@ class MultiDef extends Definition {
   }
 
   private MultiDef(String name, ScopeDef parentScope, Atom atom,
-		   SymbolTable table) {
+                   SymbolTable table) {
     super(name, parentScope, atom, table);
     defs = new Vector();
   }
 
   //      /** just says ´no´... */
   //      public boolean isLike(Definition def) {
-  //  	return false;
-  //  	/*if (!(def instanceof MultiDef)) return false;
-  //  	  MultiDef mdef = (MultiDef)def;
-  //  	  if (defs.size() != mdef.defs.size()) return false;
-  //  	  boolean res = true;
-  //  	  for (int i=0; i<defs.size(); i++)
-  //  	  if (!((Definition)defs.elementAt(i)).
-  //  	  isLike((Definition)mdef.defs.elementAt(i)))
-  //  	  res = false;
-  //  	  return res;*/
+  //    return false;
+  //    /*if (!(def instanceof MultiDef)) return false;
+  //      MultiDef mdef = (MultiDef)def;
+  //      if (defs.size() != mdef.defs.size()) return false;
+  //      boolean res = true;
+  //      for (int i=0; i<defs.size(); i++)
+  //      if (!((Definition)defs.elementAt(i)).
+  //      isLike((Definition)mdef.defs.elementAt(i)))
+  //      res = false;
+  //      return res;*/
   //      }
 
   /** Nothing to resolve, since the SymbolTable traverses the contents of
@@ -72,7 +72,7 @@ class MultiDef extends Definition {
   /** serialize... */
   private void writeObject(ObjectOutputStream out) throws IOException {
     int n=0;
-	
+        
     for (int i=0; i<defs.size(); i++)
       if (((Definition)defs.elementAt(i)).save_me()) n++;
     out.writeInt(n);
@@ -80,7 +80,7 @@ class MultiDef extends Definition {
       Definition def = (Definition)defs.elementAt(i);
       if (def.save_me()) out.writeObject(def);
       /*else System.err.println("NICHT: "+
-	((Definition)child).getQualifiedName());*/
+        ((Definition)child).getQualifiedName());*/
     }
   }
   /** deserialize... */

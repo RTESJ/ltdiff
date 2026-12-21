@@ -96,17 +96,17 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
     //Check, if we need to create a summary file:
     VersionEntry version;
     if (getVersionSet() != null && 
-	(version = getVersionSet().getEntry(getFile())) != null) {
+        (version = getVersionSet().getEntry(getFile())) != null) {
       save(version.getSummary());
     }
 
     resolveReferences(topLevel);
 
-    //  	if (versionSet != null && 
-    //  	    (version = versionSet.getEntry(currentFile)) != null) {
-    //  	    System.err.println(">>>>>>>>>> Loading <<<<<<<<<<");
-    //  	    printFullScope(load(version.getSummary()), false, "");
-    //  	}
+    //          if (versionSet != null && 
+    //              (version = versionSet.getEntry(currentFile)) != null) {
+    //              System.err.println(">>>>>>>>>> Loading <<<<<<<<<<");
+    //              printFullScope(load(version.getSummary()), false, "");
+    //          }
 
     //System.err.println("************ PURE ********************************");
     calculatePureRefs();
@@ -117,8 +117,8 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
     for (; scope != null; scope = scope.getParentScope()) {
       Variable var = (Variable)scope.getDefinitions().get(ref.getName());
       if (var != null) {
-	var.addReference(ref);
-	return var;
+        var.addReference(ref);
+        return var;
       }
     }
     return null;
@@ -130,10 +130,10 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
     Vector scopes = scope.getScopes();
     if (scopes != null)
       for (int i=0, l=scopes.size(); i<l; i++) {
-	Scope newScope = (Scope)scopes.elementAt(i);
-	pushScope(newScope);
-	resolveReferences(newScope);
-	popScope();
+        Scope newScope = (Scope)scopes.elementAt(i);
+        pushScope(newScope);
+        resolveReferences(newScope);
+        popScope();
       }
   }
 
@@ -141,14 +141,14 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   private void printFullScope(Scope scope, boolean printRefs, String space) {
     System.err.println(space+">>>>");
     for (Enumeration e=scope.getDefinitions().elements();
-	 e.hasMoreElements();)
+         e.hasMoreElements();)
       System.err.println(space+e.nextElement());
     if (printRefs)
       System.err.print(scope.getUnresolvedText(space));
     if (scope.getScopes() != null)
       for (Enumeration e=scope.getScopes().elements();
-	   e.hasMoreElements();)
-	printFullScope((Scope)e.nextElement(), printRefs, space+"   ");
+           e.hasMoreElements();)
+        printFullScope((Scope)e.nextElement(), printRefs, space+"   ");
     System.err.println(space+"<<<<");
   }
 
@@ -174,29 +174,29 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
     // 1 = function found; side-effect on first parameter
     int i = 0;
     for (TokenAST tmp = ast; tmp != null;
-	 tmp = (TokenAST)tmp.getNextSibling(), i++) {
+         tmp = (TokenAST)tmp.getNextSibling(), i++) {
       if (tmp.getFirstChild() != null ) {
-	calculatePureRefs((TokenAST)tmp.getFirstChild(), functions);
+        calculatePureRefs((TokenAST)tmp.getFirstChild(), functions);
       } else {
-	if (pureReference == -2 & i == 1) {
-	  Reference ref = (Reference)lookupRef(tmp);
-	  pureReference = functions.hasSideEffect(tmp.getText());
-  	  if (ref != null) {
-  	    ref.setPureReference(pureReference==0 || pureReference==1);
-	  }
-	} else {
-	  Reference ref = (Reference)lookupRef(tmp);
-	  if (ref != null) {
-	    if (pureReference == 0 ||
-		(pureReference == 1 && i != 2)) {
-	      ref.setPureReference(true);
-	    } else {
-	      ref.setPureReference(false);
-	      functions.removeFunction(ref.getName());
-	    }
-	  } else
-	    functions.removeFunction(tmp.getText());
-	}
+        if (pureReference == -2 & i == 1) {
+          Reference ref = (Reference)lookupRef(tmp);
+          pureReference = functions.hasSideEffect(tmp.getText());
+          if (ref != null) {
+            ref.setPureReference(pureReference==0 || pureReference==1);
+          }
+        } else {
+          Reference ref = (Reference)lookupRef(tmp);
+          if (ref != null) {
+            if (pureReference == 0 ||
+                (pureReference == 1 && i != 2)) {
+              ref.setPureReference(true);
+            } else {
+              ref.setPureReference(false);
+              functions.removeFunction(ref.getName());
+            }
+          } else
+            functions.removeFunction(tmp.getText());
+        }
       }
     }
   }
@@ -226,7 +226,7 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
     try {
       topLevel.setSaveSummary(true);
       ObjectOutputStream p =
-	new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream(file)));
+        new ObjectOutputStream(new BufferedOutputStream(new FileOutputStream(file)));
       p.writeObject(topLevel);
       p.flush();
       p.close();
@@ -243,7 +243,7 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
     Scope erg = null;
     try {
       ObjectInputStream p =
-	new ObjectInputStream(new BufferedInputStream(new FileInputStream(file)));
+        new ObjectInputStream(new BufferedInputStream(new FileInputStream(file)));
       erg = (Scope)p.readObject();
       p.close();
     } catch (Exception e) {

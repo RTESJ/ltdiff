@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/ButtonBar.java.rca $
@@ -44,8 +44,8 @@ public class ButtonBar extends JPanel
   {
     JButton button = new JButton(_resources.getString(name));
     new Constrain(this, button, index, 0, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 0, 2, 2, 2, 2);
     return button;
   }
 
@@ -53,8 +53,8 @@ public class ButtonBar extends JPanel
   {
     JButton button = new JButton(name);
     new Constrain(this, button, index, 0, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 0, 2, 2, 2, 2);
     return button;
   }
 }

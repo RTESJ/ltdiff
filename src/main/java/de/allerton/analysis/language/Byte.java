@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.analysis package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.analysis package.               *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /**
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/language/Byte.java.rca $
@@ -43,16 +43,16 @@ public class Byte extends Language
     ParserResult result = new ParserResult();
     ChunkList list = new ChunkList();
     for (int index = 0, column = 0, line = 0, current = in.read();
-	 current >= 0;
-	 index++, column++, current = in.read())
+         current >= 0;
+         index++, column++, current = in.read())
       {
-	String text = String.valueOf((char)current);
-	ByteToken content = new ByteToken(text);
-	content.setPosition(index);
-	content.setColumn(column);
-	content.setLine(line);
-	list.appendAtom(content);
-	if ((char)current == '\n') { column = -1; line++; }
+        String text = String.valueOf((char)current);
+        ByteToken content = new ByteToken(text);
+        content.setPosition(index);
+        content.setColumn(column);
+        content.setLine(line);
+        list.appendAtom(content);
+        if ((char)current == '\n') { column = -1; line++; }
       }
     result.setChunks(list);
     return result;
@@ -61,11 +61,11 @@ public class Byte extends Language
   public void tokenize(ParserResult result) {}
 
   public void saveXReferences(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, File file)
+                              ParserResult variant_parse, File file)
   {}
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, Vector xRefs)
+                              ParserResult variant_parse, Vector xRefs)
   {
     return null;
   }

@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any usage without the permission of the author is prohibitted.	*
- *									*
- * Copyright 1997--2001 by James J. Hunt				*
- * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any usage without the permission of the author is prohibitted.       *
+ *                                                                      *
+ * Copyright 1997--2001 by James J. Hunt                                *
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
+ *                                                                      *
  ************************************************************************/
 
 //----------------------------------------------------------------------------
@@ -36,7 +36,7 @@ options
 comment
   : semi=SEMI
     ( SEMI | WORD | PUNCTUATION | SPECIALS )* (NEWLINE!)?
-	{ root_0 = TokenAST.tree(INODE_COMMENT, "comment", root_0);
-	  root_0.setComment(true);
-	  root_0.setPosition(((TokenAST)$semi).getPosition()); }
+        { root_0 = TokenAST.tree(INODE_COMMENT, "comment", root_0);
+          root_0.setComment(true);
+          root_0.setPosition(((TokenAST)$semi).getPosition()); }
   ;

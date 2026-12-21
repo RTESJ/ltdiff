@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/DateField.java.rca $
@@ -67,13 +67,13 @@ public class DateField extends JPanel implements java.io.Serializable
 
     calendar = Calendar.getInstance();
     _day_list = make_number_list(calendar.getMinimum(Calendar.DAY_OF_MONTH),
-				 calendar.getMaximum(Calendar.DAY_OF_MONTH));
+                                 calendar.getMaximum(Calendar.DAY_OF_MONTH));
     _hour_list = make_number_list(calendar.getMinimum(Calendar.HOUR_OF_DAY),
-				  calendar.getMaximum(Calendar.HOUR_OF_DAY));
+                                  calendar.getMaximum(Calendar.HOUR_OF_DAY));
     _minute_list = make_number_list(calendar.getMinimum(Calendar.MINUTE),
-				    calendar.getMaximum(Calendar.MINUTE));
+                                    calendar.getMaximum(Calendar.MINUTE));
     _second_list = make_number_list(calendar.getMinimum(Calendar.SECOND),
-				    calendar.getMaximum(Calendar.SECOND));
+                                    calendar.getMaximum(Calendar.SECOND));
     initObject();
   }
 
@@ -117,59 +117,59 @@ public class DateField extends JPanel implements java.io.Serializable
     setLayout(new GridBagLayout());
     add(_day = new JComboBox(_day_list));
     new Constrain(this, _day, 6, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_day_label = new JLabel(_bundle.getString("date.day"),
-				SwingConstants.CENTER));
+                                SwingConstants.CENTER));
     new Constrain(this, _day_label, 6, 0, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_month = new JComboBox(date_symbols.getShortMonths()));
     new Constrain(this, _month, 7, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_month_label = new JLabel(_bundle.getString("date.month"),
-				  SwingConstants.CENTER));
+                                  SwingConstants.CENTER));
     new Constrain(this, _month_label, 7, 0, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_year = new JTextField(4));
     _year.setHorizontalAlignment(SwingConstants.RIGHT);
     new Constrain(this, _year, 8, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_year_label = new JLabel(_bundle.getString("date.year"),
-				 SwingConstants.CENTER));
+                                 SwingConstants.CENTER));
     new Constrain(this, _year_label, 8, 0, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_time_label = new JLabel(_bundle.getString("date.time"),
-				 SwingConstants.CENTER));
+                                 SwingConstants.CENTER));
     new Constrain(this, _time_label, 0, 0, 5, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_hours = new JComboBox(_hour_list));
     new Constrain(this, _hours, 0, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_separator_1 = new JLabel(_bundle.getString("date.time.separator"),
-				  SwingConstants.CENTER));
+                                  SwingConstants.CENTER));
     new Constrain(this, _separator_1, 1, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  0, 0);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  0, 0);
     add(_minutes = new JComboBox(_minute_list));
     new Constrain(this, _minutes, 2, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     add(_separator_2 = new JLabel(_bundle.getString("date.time.separator"),
-				  SwingConstants.CENTER));
+                                  SwingConstants.CENTER));
     new Constrain(this, _separator_2, 3, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  0, 0);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  0, 0);
     add(_seconds = new JComboBox(_second_list));
     new Constrain(this, _seconds, 4, 1, 1, 1,
-		  GridBagConstraints.NONE, GridBagConstraints.CENTER,
-		  1.0, 1.0, 2, 2, 2, 2);
+                  GridBagConstraints.NONE, GridBagConstraints.CENTER,
+                  1.0, 1.0, 2, 2, 2, 2);
     setBorder(new EtchedBorder());
     setTime(new Date());
   }
@@ -246,9 +246,9 @@ public class DateField extends JPanel implements java.io.Serializable
   public static int showDialog(Component parent)
   {
     Frame frame = (parent instanceof Frame ?
-		   (Frame)parent :
-		   (Frame)SwingUtilities.getAncestorOfClass(Frame.class,
-							    parent));
+                   (Frame)parent :
+                   (Frame)SwingUtilities.getAncestorOfClass(Frame.class,
+                                                            parent));
     String title = null;
 
     JDialog dialog = new JDialog(frame, title, true);

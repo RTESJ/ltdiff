@@ -76,23 +76,23 @@ class DummyMethod extends MethodDef implements Constants {
     for (int i=types.length-1; i>=0; i--) {
       int dimension = 0;
       while (types[i].isArray()) {
-	types[i] = types[i].getComponentType();
-	dimension++;
+        types[i] = types[i].getComponentType();
+        dimension++;
       }
       if (!types[i].isPrimitive()) {
-	parameters[i] = symtab.loadClass(types[i].getName());
+        parameters[i] = symtab.loadClass(types[i].getName());
       } else {
-	if (types[i] == Boolean.TYPE)  parameters[i] = symtab.pBoolean;
-	else if (types[i] == Byte.TYPE)   parameters[i] = symtab.pByte;
-	else if (types[i] == Character.TYPE)
-	  parameters[i] = symtab.pChar;
-	else if (types[i] == Short.TYPE) parameters[i] = symtab.pShort;
-	else if (types[i] == Integer.TYPE) parameters[i] = symtab.pInt;
-	else if (types[i] == Long.TYPE)   parameters[i] = symtab.pLong;
-	else if (types[i] == Float.TYPE) parameters[i] = symtab.pFloat;
-	else if (types[i] == Double.TYPE)
-	  parameters[i] = symtab.pDouble;
-	else                                      parameters[i] = null;
+        if (types[i] == Boolean.TYPE)  parameters[i] = symtab.pBoolean;
+        else if (types[i] == Byte.TYPE)   parameters[i] = symtab.pByte;
+        else if (types[i] == Character.TYPE)
+          parameters[i] = symtab.pChar;
+        else if (types[i] == Short.TYPE) parameters[i] = symtab.pShort;
+        else if (types[i] == Integer.TYPE) parameters[i] = symtab.pInt;
+        else if (types[i] == Long.TYPE)   parameters[i] = symtab.pLong;
+        else if (types[i] == Float.TYPE) parameters[i] = symtab.pFloat;
+        else if (types[i] == Double.TYPE)
+          parameters[i] = symtab.pDouble;
+        else                                      parameters[i] = null;
       }
       parameters[i] = symtab.getArrayOf(parameters[i], dimension);
     }
@@ -126,7 +126,7 @@ class DummyMethod extends MethodDef implements Constants {
     String params = "";
     if (parameters!=null)
       for (int i=0; i<parameters.length; i++)
-	params += parameters[i].toString()+",";
+        params += parameters[i].toString()+",";
     return "(DUMMYMETHOD:"+getName()+"|"+
       (mods!=null ? mods.toString() : "")+"|"+params+"|"+getType()+")";
   }

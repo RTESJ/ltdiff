@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/util/FileLister.java.rca $
@@ -123,8 +123,8 @@ public class FileLister extends Lister
   {
     if (_file.isDirectory())
       {
-	initFiles();
-	return _files.length;
+        initFiles();
+        return _files.length;
       }
     else return 0;
   }
@@ -133,11 +133,11 @@ public class FileLister extends Lister
   {
     if (_file.isDirectory())
       {
-	initFiles();
-	FileLister child = new FileLister(_files[index]);
-	child.setFilter(_filter);
-	child.setComparator(_comparator);
-	return child;
+        initFiles();
+        FileLister child = new FileLister(_files[index]);
+        child.setFilter(_filter);
+        child.setComparator(_comparator);
+        return child;
       }
     else throw new IndexOutOfBoundsException("FileLister has no Elements!");
   }
@@ -188,9 +188,9 @@ public class FileLister extends Lister
     if (super.equals(value)) return true;
     else if (value instanceof FileLister)
       {
-	File other_file = ((FileLister)value)._file;
-	if (_file == null) return other_file == null;
-	else return _file.equals(other_file);
+        File other_file = ((FileLister)value)._file;
+        if (_file == null) return other_file == null;
+        else return _file.equals(other_file);
       }
     else return false;
   }
@@ -200,11 +200,11 @@ public class FileLister extends Lister
     String[] file_names;
     if (_files == null)
       {
-	file_names = (_filter == null) ? _file.list() : _file.list(_filter);
-	_files = new File[file_names.length];
-	for (int index = 0; index < _files.length; index++)
-	  _files[index] = new File(_file, file_names[index]);
-	if (_comparator != null) QuickSort.sort(_files, _comparator);
+        file_names = (_filter == null) ? _file.list() : _file.list(_filter);
+        _files = new File[file_names.length];
+        for (int index = 0; index < _files.length; index++)
+          _files[index] = new File(_file, file_names[index]);
+        if (_comparator != null) QuickSort.sort(_files, _comparator);
       }
   }
 
@@ -225,16 +225,16 @@ public class FileLister extends Lister
     public Object nextElement()
     {
       try
-	{
-	  FileLister next = new FileLister(_content[_index++]);
-	  next.setFilter(_filter);
-	  next.setComparator(_comparator);
-	  return next;
-	}
+        {
+          FileLister next = new FileLister(_content[_index++]);
+          next.setFilter(_filter);
+          next.setComparator(_comparator);
+          return next;
+        }
       catch (ArrayIndexOutOfBoundsException e)
-	{
-	  throw new NoSuchElementException("No more files");
-	}
+        {
+          throw new NoSuchElementException("No more files");
+        }
     }
   }
 }

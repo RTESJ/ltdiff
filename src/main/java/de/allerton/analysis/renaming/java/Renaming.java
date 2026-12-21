@@ -19,45 +19,45 @@ public class Renaming extends de.allerton.analysis.renaming.Renaming {
     public int numberOfBlockTypes() { return 2; }
 
     public Renaming(Difference diff, ParserResult base_parse,
-		    ParserResult variant_parse) {
-	super(diff, base_parse, variant_parse);
-	mapping.setLanguage("java");
+                    ParserResult variant_parse) {
+        super(diff, base_parse, variant_parse);
+        mapping.setLanguage("java");
     }
 
     public java.net.URL getRuleFile() {
-	return Renaming.class.getResource("rename-java.drl");
+        return Renaming.class.getResource("rename-java.drl");
     }
 
     /** Only variables, methods, classes and labels take part. */
     protected DefinitionFact
-	createDefinitionFact(de.allerton.analysis.parser.Definition def) {
-	String type = getType(def);
-	if (type == null) return null;
-	DifferencerEngine.defPlus();
-	return new DefinitionFact(def, type, false);
+        createDefinitionFact(de.allerton.analysis.parser.Definition def) {
+        String type = getType(def);
+        if (type == null) return null;
+        DifferencerEngine.defPlus();
+        return new DefinitionFact(def, type, false);
     }
 
     /** The rule type of a definition, or null if the rules ignore it. */
     private String getType(Object o) {
-	if (isVariable(o)) return "variable";
-	if (isMethod(o)) return "method";
-	if (isClass(o)) return "class";
-	if (isLabel(o)) return "label";
-	return null;
+        if (isVariable(o)) return "variable";
+        if (isMethod(o)) return "method";
+        if (isClass(o)) return "class";
+        if (isLabel(o)) return "label";
+        return null;
     }
 
     /// language dependent types:
     public boolean isClass(Object o) {
-	return (o instanceof HasImports);
+        return (o instanceof HasImports);
     }
     public boolean isVariable(Object o) {
-	return (o instanceof VariableDef);
+        return (o instanceof VariableDef);
     }
     public boolean isMethod(Object o) {
-	return (o instanceof MethodDef);
+        return (o instanceof MethodDef);
     }
     public boolean isLabel(Object o) {
-	return (o instanceof LabelDef);
+        return (o instanceof LabelDef);
     }
 }
 

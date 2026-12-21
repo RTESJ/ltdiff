@@ -37,7 +37,7 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
   private int dims;
 
   MethodDef(String name, ScopeDef parentScope, Atom atom,
-	    SymbolTable table, Modifiers mods) {
+            SymbolTable table, Modifiers mods) {
     super(name, parentScope, atom, table);
     returnType = null;
     parameters = null;
@@ -52,28 +52,28 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
     if (returnType!=null && returnType instanceof Reference) {
       returnType = sym.resolveType(ref = (Reference)returnType);
       if (returnType != null) {
-	sym.addReferences(ref, (Definition)returnType);
-	returnType =
-	  sym.getArrayOf((HasImports)returnType, dims);
+        sym.addReferences(ref, (Definition)returnType);
+        returnType =
+          sym.getArrayOf((HasImports)returnType, dims);
       }
     }
     if (parameters!=null)
       for (int i=0; i<parameters.length; i++) {
-	//System.err.println("  *** "+parameters[i]);
-	if (parameters[i]!=null &&
-	    parameters[i] instanceof VariableDef) {
-	  ((VariableDef)parameters[i]).resolveTypes(sym);
-	}
+        //System.err.println("  *** "+parameters[i]);
+        if (parameters[i]!=null &&
+            parameters[i] instanceof VariableDef) {
+          ((VariableDef)parameters[i]).resolveTypes(sym);
+        }
       }
     if (exceptions!=null)
       for (int i=0; i<exceptions.length; i++)
-	if (exceptions[i]!=null &&
-	    exceptions[i] instanceof Reference) {
-	  exceptions[i] =
-	    sym.resolveType(ref =(Reference)exceptions[i]);
-	  if (exceptions[i] != null)
-	    sym.addReferences(ref, (Definition)exceptions[i]);
-	}
+        if (exceptions[i]!=null &&
+            exceptions[i] instanceof Reference) {
+          exceptions[i] =
+            sym.resolveType(ref =(Reference)exceptions[i]);
+          if (exceptions[i] != null)
+            sym.addReferences(ref, (Definition)exceptions[i]);
+        }
   }
 
   void resolveReferences(SymbolTable sym) {
@@ -84,7 +84,7 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
     if (cl.getName().equals(getName())) {
       //System.err.println("Yes, I am a constructor! "+this);
       if (this instanceof DummyMethod ||
-	  cl instanceof DummyClass) return;
+          cl instanceof DummyClass) return;
       Reference ref = (Reference)sym.getRef(getAtom());
       cl.addReference(ref);
       //ref.setPureReference(true);
@@ -107,11 +107,11 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
     parameters=param;
     if (param!=null) {
       for (int i=0; i<param.length; i++) {
-	Definition def = (Definition)param[i];
-	if (def instanceof VariableDef) {
-	  def.setParentScope(this);
-	  add(def);
-	}
+        Definition def = (Definition)param[i];
+        if (def instanceof VariableDef) {
+          def.setParentScope(this);
+          add(def);
+        }
       }
     }
   }
@@ -131,7 +131,7 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
       VariableDef[] params = (VariableDef[])parameters;
       Type[] types = new Type[params.length];
       for (int i=params.length-1; i>=0; i--)
-	types[i] = params[i].getType();
+        types[i] = params[i].getType();
       return types;
     } catch (Exception e) {
       return null;
@@ -155,13 +155,13 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
     erg += "(";
     try {
       if (parameters != null)
-	for (int i=0; i<parameters.length; i++) {
-	  Definition def =
-	    (Definition)((TypedDef)parameters[i]).getType();
-	  if (def == null || def.getSignature()==null) return null;
-	  erg += def.getSignature();
-	  if (i < (parameters.length-1)) erg += ",";
-	}
+        for (int i=0; i<parameters.length; i++) {
+          Definition def =
+            (Definition)((TypedDef)parameters[i]).getType();
+          if (def == null || def.getSignature()==null) return null;
+          erg += def.getSignature();
+          if (i < (parameters.length-1)) erg += ",";
+        }
     } catch (ClassCastException e) { return null; }
     return erg + ")";
   }
@@ -170,7 +170,7 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
     String params = "";
     if (parameters!=null)
       for (int i=0; i<parameters.length; i++)
-	params += parameters[i].toString()+",";
+        params += parameters[i].toString()+",";
     return "(METHOD:"+getName()+"|"+
       (mods!=null ? mods.toString() : "")+"|"+params+"|"+returnType+"|"+
       getLine()+")";
@@ -182,6 +182,6 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
 
   public boolean save_me() {
     return (getParentScope() instanceof HasImports && // Interface or Class
-	    !mods.isPrivate());
+            !mods.isPrivate());
   }
 }

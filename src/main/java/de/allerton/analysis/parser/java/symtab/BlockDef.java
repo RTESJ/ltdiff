@@ -14,7 +14,7 @@ import de.allerton.analysis.suffix.Atom;
  ** It is basically a not-abstract ScopeDef. */
 class BlockDef extends ScopeDef {
   BlockDef(String name, ScopeDef parentScope, Atom atom,
-	   SymbolTable table) {
+           SymbolTable table) {
     super(name, parentScope, atom, table);
   }
 

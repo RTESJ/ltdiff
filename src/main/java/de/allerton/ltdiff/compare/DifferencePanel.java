@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -90,9 +90,9 @@ public class DifferencePanel extends JPanel
   {
     if (color != null)
       {
-	Color old = getDeleteColor();
-	_delete_color = color;
-	firePropertyChange("deleteColor", old, color);
+        Color old = getDeleteColor();
+        _delete_color = color;
+        firePropertyChange("deleteColor", old, color);
       }
   }
 
@@ -103,9 +103,9 @@ public class DifferencePanel extends JPanel
   {
     if (color != null)
       {
-	Color old = getInsertColor();
-	_insert_color = color;
-	firePropertyChange("insertColor", old, color);
+        Color old = getInsertColor();
+        _insert_color = color;
+        firePropertyChange("insertColor", old, color);
       }
   }
 
@@ -116,9 +116,9 @@ public class DifferencePanel extends JPanel
   {
     if (color != null)
       {
-	Color old = getCopyColor();
-	_copy_color = color;
-	firePropertyChange("copyColor", old, color);
+        Color old = getCopyColor();
+        _copy_color = color;
+        firePropertyChange("copyColor", old, color);
       }
   }
 
@@ -129,9 +129,9 @@ public class DifferencePanel extends JPanel
   {
     if (color != null)
       {
-	Color old = getMultipleCopyColor();
-	_multiple_copy_color = color;
-	firePropertyChange("multipleCopyColor", old, color);
+        Color old = getMultipleCopyColor();
+        _multiple_copy_color = color;
+        firePropertyChange("multipleCopyColor", old, color);
       }
   }
 
@@ -142,9 +142,9 @@ public class DifferencePanel extends JPanel
   {
     if (color != null)
       {
-	Color old = getUpSequenceColor();
-	_up_sequence_color = color;
-	firePropertyChange("upSequenceColor", old, color);
+        Color old = getUpSequenceColor();
+        _up_sequence_color = color;
+        firePropertyChange("upSequenceColor", old, color);
       }
   }
 
@@ -155,9 +155,9 @@ public class DifferencePanel extends JPanel
   {
     if (color != null)
       {
-	Color old = getRenameColor();
-	_rename_color = color;
-	firePropertyChange("renameColor", old, color);
+        Color old = getRenameColor();
+        _rename_color = color;
+        firePropertyChange("renameColor", old, color);
       }
   }
 
@@ -168,16 +168,16 @@ public class DifferencePanel extends JPanel
   {
     if (color != null)
       {
-	Color old = getRenameInsertColor();
-	_rename_insert_color = color;
-	firePropertyChange("renameInsertColor", old, color);
+        Color old = getRenameInsertColor();
+        _rename_insert_color = color;
+        firePropertyChange("renameInsertColor", old, color);
       }
   }
 
   protected void writeColor(ObjectOutput out, Color color) throws IOException
   {
-    if (color == null)	out.writeInt(0);
-    else		out.writeInt(color.getRGB());
+    if (color == null)  out.writeInt(0);
+    else                out.writeInt(color.getRGB());
   }
 
   protected Color readColor(ObjectInput in)

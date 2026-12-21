@@ -76,9 +76,9 @@ public abstract class TokenLexer extends Lexer
   protected SourceStream rest(int skip)
   {
     return new SourceStream((SourceStream)input,
-			    state.tokenStartCharIndex + skip, getCharIndex(),
-			    state.tokenStartLine,
-			    state.tokenStartCharPositionInLine + skip);
+                            state.tokenStartCharIndex + skip, getCharIndex(),
+                            state.tokenStartLine,
+                            state.tokenStartCharPositionInLine + skip);
   }
 
   public org.antlr.runtime.Token getEOFToken()

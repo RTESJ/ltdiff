@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -29,7 +29,7 @@ import de.allerton.util.Walker;
 class Leaf extends Element
 {
   public Leaf(int id, Node father, int label, int length, int start,
-	      ChunkList.Chunk[] chunks)
+              ChunkList.Chunk[] chunks)
   {
     super(id, father, label, length, start, chunks);
   }
@@ -39,7 +39,7 @@ class Leaf extends Element
   public String toString(String indent)
   {
     return (indent + "[Leaf " + getID() + " " + getLabel() +
-	    " f:" + getFather().hashCode() + 
-	    " l:" + getLabel() + " " + getLabelLength() + "]");
+            " f:" + getFather().hashCode() + 
+            " l:" + getLabel() + " " + getLabelLength() + "]");
   }
 }

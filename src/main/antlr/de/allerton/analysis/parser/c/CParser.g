@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any usage without the permission of the author is prohibitted.	*
- *									*
- * Copyright 1997--2001 by James J. Hunt				*
- * Hallesche Allee 11, D-76139 Karlsruhe, Germany			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any usage without the permission of the author is prohibitted.       *
+ *                                                                      *
+ * Copyright 1997--2001 by James J. Hunt                                *
+ * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/c/c.g.rca $
@@ -37,9 +37,9 @@
 // Since C programmers alway use the C preprocessor, several special cases
 // have to be considered:
 //
-// 1. #include	(handle like import in Java)
+// 1. #include  (handle like import in Java)
 // 2. #if ... #elif ... #else ... #endif
-// 3. #define	(save tokens and feed back to parser later)
+// 3. #define   (save tokens and feed back to parser later)
 //
 // The grammar is unfinished: it still has much of the Java grammar it came
 // from, and no language uses it.
@@ -101,7 +101,7 @@ options
   protected void defineSymbol(TokenAST ast)
   {
     _symbols.defineSymbol(_scope.getFullName(ast),
-			  SymbolTable.GLOBAL_VISIBILITY);
+                          SymbolTable.GLOBAL_VISIBILITY);
   }
 }
 
@@ -112,17 +112,17 @@ options
 
 // Compilation Unit: In C, this is a single file.  This is the start
 //   rule for this parser
-compilationUnit	:
-	// any number of variable and procedure definitions
-	( definition )*
+compilationUnit :
+        // any number of variable and procedure definitions
+        ( definition )*
 
-	EOF
-	{ root_0 = TokenAST.tree(INODE_FILE, "compilationUnit", root_0); } ;
+        EOF
+        { root_0 = TokenAST.tree(INODE_FILE, "compilationUnit", root_0); } ;
 
 // A declaration is the creation of a reference or primitive-type variable
 declaration :
-	modifiers typeSpec variableDefinitions
-	{ root_0 = TokenAST.tree(INODE_VARIABLE, "declaration", root_0); } ;
+        modifiers typeSpec variableDefinitions
+        { root_0 = TokenAST.tree(INODE_VARIABLE, "declaration", root_0); } ;
 
 
 // A list of zero or more modifiers.  We could have used (modifier)* in
@@ -130,19 +130,19 @@ declaration :
 //   this rule separate so they can easily be collected in a Vector if
 //   someone so desires
 modifiers :
-	( modifier )*
-	{ root_0 = TokenAST.tree(INODE_QUALIFIERS, "modifiers", root_0); } ;
+        ( modifier )*
+        { root_0 = TokenAST.tree(INODE_QUALIFIERS, "modifiers", root_0); } ;
 
 
 // The primitive types.
 builtInType
   :     LITERAL_void
   |     (LITERAL_long | LITERAL_long LITERAL_double)=>
-	(LITERAL_long)? LITERAL_double
+        (LITERAL_long)? LITERAL_double
   |     ( LITERAL_signed | LITERAL_unsigned )?
-	(     LITERAL_char
-	|     ( LITERAL_short | LITERAL_long )? (LITERAL_int)?
-	)
+        (     LITERAL_char
+        |     ( LITERAL_short | LITERAL_long )? (LITERAL_int)?
+        )
   |     LITERAL_float
   ;
 
@@ -150,10 +150,10 @@ builtInType
 // A type specification is a type name; only a name gets a node.
 typeSpec
   :    (LITERAL_void | LITERAL_signed | LITERAL_unsigned | LITERAL_char |
-	LITERAL_short | LITERAL_int | LITERAL_float | LITERAL_long |
-	LITERAL_double)=> builtInType
+        LITERAL_short | LITERAL_int | LITERAL_float | LITERAL_long |
+        LITERAL_double)=> builtInType
   |    IDENT
-	{ root_0 = TokenAST.tree(INODE_TYPE, "typeSpec", root_0); } ;
+        { root_0 = TokenAST.tree(INODE_TYPE, "typeSpec", root_0); } ;
 
 
 // modifiers for C procedures and variables
@@ -165,12 +165,12 @@ modifier : LITERAL_static | LITERAL_inline | LITERAL_const | LITERAL_volatile ;
 //   need to be some semantic checks to make sure we're doing the right
 //   thing...
 definition :
-	// procedure or variable declaration
-	modifiers (// method or variable declaration(s)
-	  typeSpec
-	  ( procedureHead ( compoundStatement | SEMI ) |
-		variableDefinitions SEMI ) { leaveScope(); } )
-	{ root_0 = TokenAST.tree(INODE_STATEMENT, "Definition", root_0); } ;
+        // procedure or variable declaration
+        modifiers (// method or variable declaration(s)
+          typeSpec
+          ( procedureHead ( compoundStatement | SEMI ) |
+                variableDefinitions SEMI ) { leaveScope(); } )
+        { root_0 = TokenAST.tree(INODE_STATEMENT, "Definition", root_0); } ;
 
 variableDefinitions : variableDeclarator (COMMA variableDeclarator )* ;
 
@@ -178,7 +178,7 @@ variableDefinitions : variableDeclarator (COMMA variableDeclarator )* ;
 //   or a local variable in a method
 // It can also include possible initialization.
 variableDeclarator :
-	n=name { defineSymbol($n.tree); } (LBRACK RBRACK)* ( ASSIGN initializer )? ;
+        n=name { defineSymbol($n.tree); } (LBRACK RBRACK)* ( ASSIGN initializer )? ;
 
 
 // This is an initializer used to set up an array.
@@ -186,7 +186,7 @@ variableDeclarator :
 //           (...)* or start the (...)?
 //           ANTLR generates proper code due to LA(2)
 arrayInitializer :
-	LCURLY ( initializer ( COMMA (initializer)? )* )? RCURLY ;
+        LCURLY ( initializer ( COMMA (initializer)? )* )? RCURLY ;
 
 
 // The two "things" that can initialize an array element are an expression
@@ -198,28 +198,28 @@ initializer : expression | arrayInitializer ;
 //   for the method.
 //   This also watches for a list of exception classes in a "throws" clause.
 procedureHead :
-	n=name  { enterNamedScope($n.tree); } // the name of the method
+        n=name  { enterNamedScope($n.tree); } // the name of the method
 
-	// parse the formal parameter declarations.
-	parameterDeclarationList
+        // parse the formal parameter declarations.
+        parameterDeclarationList
 
-	// again, the array specification is skipped...
-	(LBRACK RBRACK)* ;
+        // again, the array specification is skipped...
+        (LBRACK RBRACK)* ;
 
 // A list of formal parameters
 parameterDeclarationList :
-	LPAREN (parameterDeclaration ( COMMA parameterDeclaration )*)? RPAREN
-	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS,
-				  "parameterDeclarationList", root_0); } ;
+        LPAREN (parameterDeclaration ( COMMA parameterDeclaration )*)? RPAREN
+        { root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS,
+                                  "parameterDeclarationList", root_0); } ;
 
 
 // A formal parameter.
 parameterDeclaration :
-	(LITERAL_final)? typeSpec n=IDENT
-	{ defineSymbol((TokenAST)$n); }
-	(LBRACK RBRACK)*
-	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDeclaration",
-				  root_0); } ;
+        (LITERAL_final)? typeSpec n=IDENT
+        { defineSymbol((TokenAST)$n); }
+        (LBRACK RBRACK)*
+        { root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDeclaration",
+                                  root_0); } ;
 
 // Compound statement.  This is used in many contexts:
 //   Inside a class definition prefixed with "static":
@@ -232,106 +232,106 @@ parameterDeclaration :
 
 // include the (possibly-empty) list of statements
 compoundStatement :
-	LCURLY (statement)* RCURLY
-	{ root_0 = TokenAST.tree(INODE_STATEMENT, "compoundStatement", root_0); } ;
+        LCURLY (statement)* RCURLY
+        { root_0 = TokenAST.tree(INODE_STATEMENT, "compoundStatement", root_0); } ;
 
 // Here are all the wonderful C statements...  Only the empty statement
 // gets a node of its own.
 statement :
-	// A list of statements in curly braces -- start a new scope!
-	compoundStatement |
+        // A list of statements in curly braces -- start a new scope!
+        compoundStatement |
 
-	// If it _looks_ like a decl, it's a decl...
-	(declaration)=> declaration SEMI |
+        // If it _looks_ like a decl, it's a decl...
+        (declaration)=> declaration SEMI |
 
-	// Attach a label to the front of a statement; the predicate decides as
-	// two tokens of lookahead did in ANTLR 2.
-	(IDENT COLON)=> name COLON statement |
+        // Attach a label to the front of a statement; the predicate decides as
+        // two tokens of lookahead did in ANTLR 2.
+        (IDENT COLON)=> name COLON statement |
 
-	// An expression statement.  This could be a method call, assignment
-	//   statement, or any other expression evaluated for side-effects.
-	expression SEMI |
+        // An expression statement.  This could be a method call, assignment
+        //   statement, or any other expression evaluated for side-effects.
+        expression SEMI |
 
-	// If-else statement
-	LITERAL_if LPAREN expression RPAREN statement
-	(
-	  // CONFLICT: the old "dangling-else" problem...
-	  //           ANTLR generates proper code matching
-	  //	      as soon as possible.
-	  options {
-		greedy = true;
-	  }
-	:
-	  LITERAL_else statement
-	)? |
+        // If-else statement
+        LITERAL_if LPAREN expression RPAREN statement
+        (
+          // CONFLICT: the old "dangling-else" problem...
+          //           ANTLR generates proper code matching
+          //          as soon as possible.
+          options {
+                greedy = true;
+          }
+        :
+          LITERAL_else statement
+        )? |
 
-	// For statement
-	LITERAL_for LPAREN
-	(forInit)?        SEMI	// initializer
-	(expression)?     SEMI	// condition test
-	(expressionList)?		// updater
-	RPAREN statement |		// statement to loop over
+        // For statement
+        LITERAL_for LPAREN
+        (forInit)?        SEMI  // initializer
+        (expression)?     SEMI  // condition test
+        (expressionList)?               // updater
+        RPAREN statement |              // statement to loop over
 
-	// While statement
-	LITERAL_while LPAREN expression RPAREN statement |
+        // While statement
+        LITERAL_while LPAREN expression RPAREN statement |
 
-	// do-while statement
-	LITERAL_do statement
-	LITERAL_while LPAREN expression RPAREN SEMI |
+        // do-while statement
+        LITERAL_do statement
+        LITERAL_while LPAREN expression RPAREN SEMI |
 
-	// get out of a loop (or switch)
-	LITERAL_break (IDENT)? SEMI |
+        // get out of a loop (or switch)
+        LITERAL_break (IDENT)? SEMI |
 
-	// do next iteration of a loop
-	LITERAL_continue (IDENT)? SEMI |
+        // do next iteration of a loop
+        LITERAL_continue (IDENT)? SEMI |
 
-	// Return an expression
-	LITERAL_return (expression)? SEMI |
+        // Return an expression
+        LITERAL_return (expression)? SEMI |
 
-	// switch/case statement
-	// CONFLICT: to which case group do the statements bind?
-	//           ANTLR generates proper code: it groups the
-	//           many "case"/"default" labels together then
-	//           follows them with the statements
-	LITERAL_switch LPAREN expression RPAREN
-	LCURLY
-	( (options { greedy = true; }:
-		(LITERAL_case expression | LITERAL_default) COLON
-	  )+   (statement)*
-	)* RCURLY |
+        // switch/case statement
+        // CONFLICT: to which case group do the statements bind?
+        //           ANTLR generates proper code: it groups the
+        //           many "case"/"default" labels together then
+        //           follows them with the statements
+        LITERAL_switch LPAREN expression RPAREN
+        LCURLY
+        ( (options { greedy = true; }:
+                (LITERAL_case expression | LITERAL_default) COLON
+          )+   (statement)*
+        )* RCURLY |
 
-	// exception try-catch block
-	tryBlock |
+        // exception try-catch block
+        tryBlock |
 
-	// throw an exception
-	LITERAL_throw expression SEMI |
+        // throw an exception
+        LITERAL_throw expression SEMI |
 
-	// synchronize a statement
-	LITERAL_synchronized LPAREN expression RPAREN statement |
+        // synchronize a statement
+        LITERAL_synchronized LPAREN expression RPAREN statement |
 
-	// empty statement
-	SEMI
-	{ root_0 = TokenAST.tree(INODE_STATEMENT, "statement", root_0); } ;
+        // empty statement
+        SEMI
+        { root_0 = TokenAST.tree(INODE_STATEMENT, "statement", root_0); } ;
 
 
 // The initializer for a for loop
 forInit :
-	// if it looks like a declaration, it is
-	(declaration)=> declaration |
-	// otherwise it could be an expression list...
-	expressionList ;
+        // if it looks like a declaration, it is
+        (declaration)=> declaration |
+        // otherwise it could be an expression list...
+        expressionList ;
 
 
 // an exception handler try/catch block
 tryBlock :
-	LITERAL_try compoundStatement (handler)*
-	( LITERAL_finally  compoundStatement )? ;
+        LITERAL_try compoundStatement (handler)*
+        ( LITERAL_finally  compoundStatement )? ;
 
 
 // an exception handler
 handler :
-	LITERAL_catch
-	LPAREN parameterDeclaration RPAREN compoundStatement ;
+        LITERAL_catch
+        LPAREN parameterDeclaration RPAREN compoundStatement ;
 
 
 // expressions -- the FUN stuff!
@@ -375,147 +375,147 @@ expressionList : expression (COMMA expression)* ;
 
 // assignment expression (level 13)
 assignmentExpression :
-	conditionalExpression
-	( ( ASSIGN		|
-		PLUS_ASSIGN	|
-		MINUS_ASSIGN	|
-		STAR_ASSIGN	|
-		DIV_ASSIGN		|
-		MOD_ASSIGN		|
-		SR_ASSIGN		|
-		BSR_ASSIGN		|
-		SL_ASSIGN		|
-		BAND_ASSIGN	|
-		BXOR_ASSIGN	|
-		BOR_ASSIGN )
-	  assignmentExpression )? ;
+        conditionalExpression
+        ( ( ASSIGN              |
+                PLUS_ASSIGN     |
+                MINUS_ASSIGN    |
+                STAR_ASSIGN     |
+                DIV_ASSIGN              |
+                MOD_ASSIGN              |
+                SR_ASSIGN               |
+                BSR_ASSIGN              |
+                SL_ASSIGN               |
+                BAND_ASSIGN     |
+                BXOR_ASSIGN     |
+                BOR_ASSIGN )
+          assignmentExpression )? ;
 
 
 // conditional test (level 12)
 conditionalExpression :
-	logicalOrExpression
-	( QUESTION
-	  conditionalExpression COLON conditionalExpression )? ;
+        logicalOrExpression
+        ( QUESTION
+          conditionalExpression COLON conditionalExpression )? ;
 
 
 // logical or (||)  (level 11)
 logicalOrExpression :
-	logicalAndExpression
-	(LOR logicalAndExpression)* ;
+        logicalAndExpression
+        (LOR logicalAndExpression)* ;
 
 // logical and (&&)  (level 10)
 logicalAndExpression :
-	inclusiveOrExpression
-	(LAND inclusiveOrExpression)* ;
+        inclusiveOrExpression
+        (LAND inclusiveOrExpression)* ;
 
 // bitwise or non-short-circuiting or (|)  (level 9)
 inclusiveOrExpression :
-	exclusiveOrExpression
-	(BOR exclusiveOrExpression)* ;
+        exclusiveOrExpression
+        (BOR exclusiveOrExpression)* ;
 
 // exclusive or (^)  (level 8)
 exclusiveOrExpression :
-	andExpression
-	(BXOR andExpression)* ;
+        andExpression
+        (BXOR andExpression)* ;
 
 // bitwise or non-short-circuiting and (&)  (level 7)
 andExpression :
-	equalityExpression
-	(BAND equalityExpression)* ;
+        equalityExpression
+        (BAND equalityExpression)* ;
 
 // equality/inequality (==/!=) (level 6)
 equalityExpression :
-	relationalExpression
-	((NOT_EQUAL | EQUAL) relationalExpression)* ;
+        relationalExpression
+        ((NOT_EQUAL | EQUAL) relationalExpression)* ;
 
 // boolean relational expressions (level 5)
 relationalExpression :
-	shiftExpression
-	( ( LT | GT | LE | GE ) shiftExpression )* ;
+        shiftExpression
+        ( ( LT | GT | LE | GE ) shiftExpression )* ;
 
 // bit shift expressions (level 4)
 shiftExpression :
-	additiveExpression
-	((SL | SR | BSR) additiveExpression)* ;
+        additiveExpression
+        ((SL | SR | BSR) additiveExpression)* ;
 
 // binary addition/subtraction (level 3)
 additiveExpression :
-	multiplicativeExpression
-	((PLUS | MINUS) multiplicativeExpression)* ;
+        multiplicativeExpression
+        ((PLUS | MINUS) multiplicativeExpression)* ;
 
 // multiplication/division/modulo (level 2)
 multiplicativeExpression :
-	castExpression
-	((STAR | DIV | MOD ) castExpression)* ;
+        castExpression
+        ((STAR | DIV | MOD ) castExpression)* ;
 
 
 // cast/unary (level 1)
 castExpression :
-	// if it _looks_ like a cast, it _is_ a cast
-	( LPAREN typeSpec RPAREN castExpression )=>
-	LPAREN typeSpec RPAREN castExpression
+        // if it _looks_ like a cast, it _is_ a cast
+        ( LPAREN typeSpec RPAREN castExpression )=>
+        LPAREN typeSpec RPAREN castExpression
 
-	// otherwise it's a unary expression
-  |	INC castExpression
-  |	DEC castExpression
-  |	MINUS castExpression
-  |	BNOT castExpression
-  |	LNOT castExpression
-  |	postfixExpression
-	( LITERAL_instanceof typeSpec )?
-	// instanceof should not allow just primitives (x instanceof int)
-	// need a semantic check if we're compiling...
+        // otherwise it's a unary expression
+  |     INC castExpression
+  |     DEC castExpression
+  |     MINUS castExpression
+  |     BNOT castExpression
+  |     LNOT castExpression
+  |     postfixExpression
+        ( LITERAL_instanceof typeSpec )?
+        // instanceof should not allow just primitives (x instanceof int)
+        // need a semantic check if we're compiling...
   ;
 
 // qualified names, array expressions, method invocation, post inc/dec
 postfixExpression :
-	primaryExpression // start with a primary
-	( // qualified id (id.id.id.id...) -- buid the name
-	  DOT ( name | LITERAL_this | LITERAL_class )	|
-	  // the above line needs a semantic check to make sure "class"
-	  //   is the _last_ qualifier.
+        primaryExpression // start with a primary
+        ( // qualified id (id.id.id.id...) -- buid the name
+          DOT ( name | LITERAL_this | LITERAL_class )   |
+          // the above line needs a semantic check to make sure "class"
+          //   is the _last_ qualifier.
 
-	  // an array indexing operation
-	  LBRACK expression RBRACK						|
+          // an array indexing operation
+          LBRACK expression RBRACK                                              |
 
-	  // method invocation
-	  // The next line is not strictly proper; it allows x(3)(4) or
-	  //   x[2](4) which are not valid in C.  If this grammar were used
-	  //   to validate a C program a semantic check would be needed, or
-	  //   this rule would get really ugly...
-	  LPAREN ( expressionList | /*nothing*/ ) RPAREN )*
+          // method invocation
+          // The next line is not strictly proper; it allows x(3)(4) or
+          //   x[2](4) which are not valid in C.  If this grammar were used
+          //   to validate a C program a semantic check would be needed, or
+          //   this rule would get really ugly...
+          LPAREN ( expressionList | /*nothing*/ ) RPAREN )*
 
-	// possibly add on a post-increment or post-decrement
-	( INC | DEC | /* nothing */ ) ;
+        // possibly add on a post-increment or post-decrement
+        ( INC | DEC | /* nothing */ ) ;
 
 
 // the basic element of an expression
 primaryExpression :
-	IDENT				|
-	newExpression			|
-	( builtInType DOT LITERAL_class	|
-	  constant		|
-	  LITERAL_null )		|
-	LPAREN expression RPAREN ;
+        IDENT                           |
+        newExpression                   |
+        ( builtInType DOT LITERAL_class |
+          constant              |
+          LITERAL_null )                |
+        LPAREN expression RPAREN ;
 
 
 // object instantiation.
 newExpression :
-	LITERAL_new typeSpec
-	( LPAREN ( expressionList | /*nothing*/ ) RPAREN |
-	  (	// CONFLICT:
-		// newExpression is a primaryExpression which can be
-		// followed by an array index reference.  This is ok,
-		// as the generated code will stay in this loop as
-		// long as it sees an LBRACK (proper behavior); the
-		// predicate says so to ANTLR 3.
-		(LBRACK)=>
-		LBRACK
-		(expression)?
-		RBRACK
-	  )+
-	  (arrayInitializer)?
-	) ;
+        LITERAL_new typeSpec
+        ( LPAREN ( expressionList | /*nothing*/ ) RPAREN |
+          (     // CONFLICT:
+                // newExpression is a primaryExpression which can be
+                // followed by an array index reference.  This is ok,
+                // as the generated code will stay in this loop as
+                // long as it sees an LBRACK (proper behavior); the
+                // predicate says so to ANTLR 3.
+                (LBRACK)=>
+                LBRACK
+                (expression)?
+                RBRACK
+          )+
+          (arrayInitializer)?
+        ) ;
 
 
 constant : NUM_INT | CHAR_LITERAL | STRING_LITERAL | NUM_FLOAT ;

@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/Help.java.rca $
@@ -170,7 +170,7 @@ public class Help extends JDialog
    *    needed by deferencing the URL.
    */
   public Help(Frame owner, String title, boolean modal, URL url,
-		    Document content)
+                    Document content)
   {
     super(owner, title, modal);
     initObject();
@@ -191,7 +191,7 @@ public class Help extends JDialog
     JScrollPane scroller = new JScrollPane();
     scroller.setPreferredSize(new Dimension(700, 420));
     scroller.setBorder(new BevelBorder(BevelBorder.LOWERED,
-				       Color.white, Color.gray));
+                                       Color.white, Color.gray));
     html_pane = new JEditorPane();
     original_cursor = html_pane.getCursor();
     html_pane.setEditable(false);
@@ -202,7 +202,7 @@ public class Help extends JDialog
     vp.setBackingStoreEnabled(true);
     JPanel browser_panel = new JPanel();
     browser_panel.setBorder(new BevelBorder(BevelBorder.LOWERED,
-					    Color.white, Color.gray));
+                                            Color.white, Color.gray));
     browser_panel.setLayout(new BorderLayout());
     browser_panel.add(BorderLayout.CENTER, scroller);
 
@@ -320,15 +320,15 @@ public class Help extends JDialog
   {
     try
       {
-	return
-	  new ImageIcon(ResourceHelper.loadImage(resource_name));
+        return
+          new ImageIcon(ResourceHelper.loadImage(resource_name));
       }
     catch (NullPointerException e)
       {
-	String message = _bundle.getString("warning.missing_resource");
-	System.out.println(message + resource_name);
-	System.out.flush();
-	return null;
+        String message = _bundle.getString("warning.missing_resource");
+        System.out.println(message + resource_name);
+        System.out.flush();
+        return null;
       }
   }
 
@@ -339,13 +339,13 @@ public class Help extends JDialog
     PrevAction()
     {
       super(_bundle.getString("action.previous_section"),
-	    loadImage("images/help_prev.gif"));
+            loadImage("images/help_prev.gif"));
     }
 
     public void actionPerformed(ActionEvent e)
     {
       if (link != null)
-	addPage(link, null);
+        addPage(link, null);
     }
   }
 
@@ -356,13 +356,13 @@ public class Help extends JDialog
     NextAction()
     {
       super(_bundle.getString("action.next_section"),
-	    loadImage("images/help_next.gif"));
+            loadImage("images/help_next.gif"));
     }
 
     public void actionPerformed(ActionEvent e)
     {
       if (link != null)
-	addPage(link, null);
+        addPage(link, null);
     }
   }
 
@@ -371,16 +371,16 @@ public class Help extends JDialog
     PrevInHistoryAction()
     {
       super(_bundle.getString("action.go_backward"),
-	    loadImage("images/help_backward.gif"));
+            loadImage("images/help_backward.gif"));
     }
 
     public void actionPerformed(ActionEvent e)
     {
       if (history.hasPrev())
-	{
-	  history.prev();
-	  updatePage();
-	}
+        {
+          history.prev();
+          updatePage();
+        }
     }
   }
 
@@ -389,16 +389,16 @@ public class Help extends JDialog
     NextInHistoryAction()
     {
       super(_bundle.getString("action.go_forward"),
-	    loadImage("images/help_forward.gif"));
+            loadImage("images/help_forward.gif"));
     }
 
     public void actionPerformed(ActionEvent e)
     {
       if (history.hasNext())
-	{
-	  history.next();
-	  updatePage();
-	}
+        {
+          history.next();
+          updatePage();
+        }
     }
   }
 
@@ -409,13 +409,13 @@ public class Help extends JDialog
     UpAction()
     {
       super(_bundle.getString("action.parent_section"),
-	    loadImage("images/help_up.gif"));
+            loadImage("images/help_up.gif"));
     }
 
     public void actionPerformed(ActionEvent e)
     {
       if (link != null)
-	addPage(link, null);
+        addPage(link, null);
     }
   }
 
@@ -424,14 +424,14 @@ public class Help extends JDialog
     FindAction()
     {
       super(_bundle.getString("title.find"),
-	    loadImage("images/help_find.gif"));
+            loadImage("images/help_find.gif"));
       /* alternatively (e.g. if we want use platform dependent images):
-	super(null,
-	      (Icon)
-	      ((UIDefaults.LazyValue)
-	       LookAndFeel.makeIcon(Help.this.getClass(),
-	       "images/help_find.gif")).
-	      createValue(UIManager.getDefaults()));
+        super(null,
+              (Icon)
+              ((UIDefaults.LazyValue)
+               LookAndFeel.makeIcon(Help.this.getClass(),
+               "images/help_find.gif")).
+              createValue(UIManager.getDefaults()));
       */
     }
 
@@ -440,9 +440,9 @@ public class Help extends JDialog
     public void actionPerformed(ActionEvent e)
     {
       if (find_dialog == null)
-	{
-	  find_dialog = new FindDialog(Help.this);
-	}
+        {
+          find_dialog = new FindDialog(Help.this);
+        }
       find_dialog.pack();
       find_dialog.show();
     }
@@ -455,221 +455,221 @@ public class Help extends JDialog
 
       FindDialog(JDialog dialog)
       {
-	super(dialog, _bundle.getString("title.find"), false);
-	initObject();
+        super(dialog, _bundle.getString("title.find"), false);
+        initObject();
       }
 
       private void initObject()
       {
-	//getAccessibleContext().
-	//  setAccessibleName(_bundle.getString("title.find"));
-	//getAccessibleContext().setAccessibleDescription
-	//  ("A find dialog that is part of the help dialog");
-	Container contentPane = getContentPane();
-	contentPane.setLayout(new BorderLayout());
-	contentPane.add(BorderLayout.CENTER, new Middle_Field());
-	contentPane.add(BorderLayout.SOUTH, new Bottom_Field());
-	addWindowListener(new WindowListener());
-	pack();
+        //getAccessibleContext().
+        //  setAccessibleName(_bundle.getString("title.find"));
+        //getAccessibleContext().setAccessibleDescription
+        //  ("A find dialog that is part of the help dialog");
+        Container contentPane = getContentPane();
+        contentPane.setLayout(new BorderLayout());
+        contentPane.add(BorderLayout.CENTER, new Middle_Field());
+        contentPane.add(BorderLayout.SOUTH, new Bottom_Field());
+        addWindowListener(new WindowListener());
+        pack();
       }
 
       private class Middle_Field extends JPanel
       {
-	protected Middle_Field()
-	{
-	  setLayout(new GridBagLayout());
-	  JLabel label = new JLabel(_bundle.getString("label.find"));
-	  new Constrain(this, label, 0, 0, 1, 1,
-			GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-			0, 0, 4, 4, 2, 2);
+        protected Middle_Field()
+        {
+          setLayout(new GridBagLayout());
+          JLabel label = new JLabel(_bundle.getString("label.find"));
+          new Constrain(this, label, 0, 0, 1, 1,
+                        GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                        0, 0, 4, 4, 2, 2);
 
-	  text_field = new JTextField();
-	  new Constrain(this, text_field, 1, 0, 2, 1,
-			GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-			1.0, 0, 4, 2, 2, 4);
-	  text_field.addActionListener(new GoAction());
+          text_field = new JTextField();
+          new Constrain(this, text_field, 1, 0, 2, 1,
+                        GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                        1.0, 0, 4, 2, 2, 4);
+          text_field.addActionListener(new GoAction());
 
-	  chbox_case_sens =
-	    new JCheckBox(_bundle.getString("check_box.case_sensitive"));
-	  new Constrain(this, chbox_case_sens, 1, 1, 1, 1,
-			GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-			1.0, 0, 2, 2, 0, 2);
+          chbox_case_sens =
+            new JCheckBox(_bundle.getString("check_box.case_sensitive"));
+          new Constrain(this, chbox_case_sens, 1, 1, 1, 1,
+                        GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                        1.0, 0, 2, 2, 0, 2);
 
-	  chbox_backwards =
-	    new JCheckBox(_bundle.getString("check_box.find_backwards"));
-	  new Constrain(this, chbox_backwards, 2, 1, 1, 1,
-			GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-			1.0, 0, 2, 2, 0, 4);
-	  chbox_backwards.setVisible(false); // Remove when backwards works!!
+          chbox_backwards =
+            new JCheckBox(_bundle.getString("check_box.find_backwards"));
+          new Constrain(this, chbox_backwards, 2, 1, 1, 1,
+                        GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                        1.0, 0, 2, 2, 0, 4);
+          chbox_backwards.setVisible(false); // Remove when backwards works!!
 
-	  new Constrain(this, new JPanel(), 0, 2, 3, 1,
-			GridBagConstraints.BOTH, GridBagConstraints.CENTER,
-			1.0, 1.0);
-	}
+          new Constrain(this, new JPanel(), 0, 2, 3, 1,
+                        GridBagConstraints.BOTH, GridBagConstraints.CENTER,
+                        1.0, 1.0);
+        }
       }
 
       private class Bottom_Field extends ButtonBar
       {
-	private JButton button_go;
-	private JButton button_clear;
-	private JButton button_close;
+        private JButton button_go;
+        private JButton button_clear;
+        private JButton button_close;
 
-	Bottom_Field()
-	{
-	  super();
-	  button_go = addButton(_bundle.getString("action.find"), 0);
-	  button_go.addActionListener(new GoAction());
-	  button_clear = addButton(_bundle.getString("action.clear"), 1);
-	  button_clear.addActionListener(new ClearAction());
-	  button_close = addButton(_bundle.getString("action.close"), 2);
-	  button_close.addActionListener(new CloseAction());
-	}
+        Bottom_Field()
+        {
+          super();
+          button_go = addButton(_bundle.getString("action.find"), 0);
+          button_go.addActionListener(new GoAction());
+          button_clear = addButton(_bundle.getString("action.clear"), 1);
+          button_clear.addActionListener(new ClearAction());
+          button_close = addButton(_bundle.getString("action.close"), 2);
+          button_close.addActionListener(new CloseAction());
+        }
       }
 
       private class GoAction extends AbstractAction
       {
-	private Highlighter.HighlightPainter painter =
-	  new DefaultHighlighter.DefaultHighlightPainter(null);
+        private Highlighter.HighlightPainter painter =
+          new DefaultHighlighter.DefaultHighlightPainter(null);
 
-	private boolean startInside = false;
+        private boolean startInside = false;
 
-	/**
-	 * Returns the plain text of the specified document.
-	 */
-	private String getPlainText(Document doc)
-	{
-	  ElementIterator iterator = new ElementIterator(doc);
-	  Element elem;
-	  String text = null;
-	  elem = iterator.next();
-	  try
-	    {
-	      text = doc.getText(elem.getStartOffset(),
-				 elem.getEndOffset() - elem.getStartOffset());
-	    }
-	  catch (BadLocationException ex)
-	    {
-	      String message =
-		_bundle.getString("warning.unexpected_exception");
-	      System.out.println(message +
-				 " Help.FindDialog.GoAction.this." +
-				 "getPlainText(javax.swing.text.Document): " +
-				 ex);
-	      System.out.flush();
-	      text = "";
-	    }
-	  return text;
-	}
+        /**
+         * Returns the plain text of the specified document.
+         */
+        private String getPlainText(Document doc)
+        {
+          ElementIterator iterator = new ElementIterator(doc);
+          Element elem;
+          String text = null;
+          elem = iterator.next();
+          try
+            {
+              text = doc.getText(elem.getStartOffset(),
+                                 elem.getEndOffset() - elem.getStartOffset());
+            }
+          catch (BadLocationException ex)
+            {
+              String message =
+                _bundle.getString("warning.unexpected_exception");
+              System.out.println(message +
+                                 " Help.FindDialog.GoAction.this." +
+                                 "getPlainText(javax.swing.text.Document): " +
+                                 ex);
+              System.out.flush();
+              text = "";
+            }
+          return text;
+        }
 
-	private void highlight(int startpos, int endpos)
-	{
-	  try
-	    {
-	      Highlighter highlighter = html_pane.getHighlighter();
-	      highlighter.addHighlight(startpos, endpos, painter);
-	      startInside = true;
-	      html_pane.getCaret().setDot(startpos);
-	      html_pane.setVisible(true);
-	    }
-	  catch (BadLocationException e)
-	    {
-	      String message =
-		_bundle.getString("warning.unexpected_exception");
-	      System.out.println(message +
-				 " Help.FindDialog.GoAction.this." +
-				 "highlight(int, int): " + e);
-	      System.out.flush();
-	    }
-	}
+        private void highlight(int startpos, int endpos)
+        {
+          try
+            {
+              Highlighter highlighter = html_pane.getHighlighter();
+              highlighter.addHighlight(startpos, endpos, painter);
+              startInside = true;
+              html_pane.getCaret().setDot(startpos);
+              html_pane.setVisible(true);
+            }
+          catch (BadLocationException e)
+            {
+              String message =
+                _bundle.getString("warning.unexpected_exception");
+              System.out.println(message +
+                                 " Help.FindDialog.GoAction.this." +
+                                 "highlight(int, int): " + e);
+              System.out.flush();
+            }
+        }
 
-	/**
-	 * This method is called from the actionPerformed method when the
-	 * search string could not be found. It shows an appropriate dialog.
-	 */
-	private void showDialog(String text, KMPSearch search,
-				String search_string, boolean backwards)
-	{
-	  if (startInside) // not found until beginning/end of document
-	    {
-	      String question = (backwards) ?
-		_bundle.getString("popup.message.beginning_reached") :
-		_bundle.getString("popup.message.end_reached");
-	      String title = _bundle.getString("popup.title.wrap");
-	      int choice =
-		JOptionPane.showConfirmDialog(FindDialog.this,
-					      question, title,
-					      JOptionPane.OK_CANCEL_OPTION,
-					      JOptionPane.QUESTION_MESSAGE);
-	      if (choice == JOptionPane.OK_OPTION)
-		{
-		  startInside = false;
-		  performSearch(text, search, search_string, backwards);
-		  // once again over the whole text
-		}
-	    }
-	  else // not at all found
-	    {
-	      String message =
-		_bundle.getString("error.message.string_not_found");
-	      String title =
-		_bundle.getString("error.find");
-	      JOptionPane.showMessageDialog(FindDialog.this,
-					    message, title,
-					    JOptionPane.ERROR_MESSAGE);
-	    }
-	}
+        /**
+         * This method is called from the actionPerformed method when the
+         * search string could not be found. It shows an appropriate dialog.
+         */
+        private void showDialog(String text, KMPSearch search,
+                                String search_string, boolean backwards)
+        {
+          if (startInside) // not found until beginning/end of document
+            {
+              String question = (backwards) ?
+                _bundle.getString("popup.message.beginning_reached") :
+                _bundle.getString("popup.message.end_reached");
+              String title = _bundle.getString("popup.title.wrap");
+              int choice =
+                JOptionPane.showConfirmDialog(FindDialog.this,
+                                              question, title,
+                                              JOptionPane.OK_CANCEL_OPTION,
+                                              JOptionPane.QUESTION_MESSAGE);
+              if (choice == JOptionPane.OK_OPTION)
+                {
+                  startInside = false;
+                  performSearch(text, search, search_string, backwards);
+                  // once again over the whole text
+                }
+            }
+          else // not at all found
+            {
+              String message =
+                _bundle.getString("error.message.string_not_found");
+              String title =
+                _bundle.getString("error.find");
+              JOptionPane.showMessageDialog(FindDialog.this,
+                                            message, title,
+                                            JOptionPane.ERROR_MESSAGE);
+            }
+        }
 
-	private void performSearch(String text, KMPSearch search,
-				   String search_string, boolean backwards)
-	{
-	  int dot = html_pane.getCaret().getDot();
-	  int pos = (startInside) ?
-	    (backwards) ? dot - 1 : dot + 1 :
-	    (backwards) ? text.length() - 1 : 0;
-	  pos = search.find(text, pos);
-	  if (pos >= 0)
-	    highlight(pos, pos + search_string.length());
-	  else
-	    showDialog(text, search, search_string, backwards);
-	}
+        private void performSearch(String text, KMPSearch search,
+                                   String search_string, boolean backwards)
+        {
+          int dot = html_pane.getCaret().getDot();
+          int pos = (startInside) ?
+            (backwards) ? dot - 1 : dot + 1 :
+            (backwards) ? text.length() - 1 : 0;
+          pos = search.find(text, pos);
+          if (pos >= 0)
+            highlight(pos, pos + search_string.length());
+          else
+            showDialog(text, search, search_string, backwards);
+        }
 
-	public void actionPerformed(ActionEvent e)
-	{
-	  Highlighter highlighter = html_pane.getHighlighter();
-	  highlighter.removeAllHighlights(); // remove old highlight, if any
-	  String search_string = text_field.getText();
-	  if (search_string.length() == 0) // nothing new to search
-	    return;
-	  String text = getPlainText(html_pane.getDocument());
-	  boolean case_sensitive = chbox_case_sens.isSelected();
-	  boolean backwards = chbox_backwards.isSelected();
-	  KMPSearch search = new KMPSearch(search_string, !case_sensitive);
-	  performSearch(text, search, search_string, backwards);
-	}
+        public void actionPerformed(ActionEvent e)
+        {
+          Highlighter highlighter = html_pane.getHighlighter();
+          highlighter.removeAllHighlights(); // remove old highlight, if any
+          String search_string = text_field.getText();
+          if (search_string.length() == 0) // nothing new to search
+            return;
+          String text = getPlainText(html_pane.getDocument());
+          boolean case_sensitive = chbox_case_sens.isSelected();
+          boolean backwards = chbox_backwards.isSelected();
+          KMPSearch search = new KMPSearch(search_string, !case_sensitive);
+          performSearch(text, search, search_string, backwards);
+        }
       }
 
       private class ClearAction extends AbstractAction
       {
-	public void actionPerformed(ActionEvent e)
-	{
-	  text_field.setDocument(new PlainDocument());
-	}
+        public void actionPerformed(ActionEvent e)
+        {
+          text_field.setDocument(new PlainDocument());
+        }
       }
 
       private class CloseAction extends AbstractAction
       {
-	public void actionPerformed(ActionEvent e)
-	{
-	  FindDialog.this.dispose();
-	}
+        public void actionPerformed(ActionEvent e)
+        {
+          FindDialog.this.dispose();
+        }
       }
 
       private class WindowListener extends WindowAdapter
       {
-	public void windowClosing(WindowEvent event)
-	{
-	  FindDialog.this.dispose();
-	}
+        public void windowClosing(WindowEvent event)
+        {
+          FindDialog.this.dispose();
+        }
       }
     }
   }
@@ -681,7 +681,7 @@ public class Help extends JDialog
     IndexAction()
     {
       super(_bundle.getString("action.index"),
-	    loadImage("images/help_index.gif"));
+            loadImage("images/help_index.gif"));
     }
 
     public void actionPerformed(ActionEvent e)
@@ -695,7 +695,7 @@ public class Help extends JDialog
     CloseAction()
     {
       super(_bundle.getString("action.close"),
-	    loadImage("images/help_close.gif"));
+            loadImage("images/help_close.gif"));
     }
 
     public void actionPerformed(ActionEvent e) { Help.this.dispose(); }
@@ -716,7 +716,7 @@ public class Help extends JDialog
     try { addPage(url, null); }
     catch (NullPointerException error) 
       {
-	throw new NullPointerException("URL: " + key);
+        throw new NullPointerException("URL: " + key);
       }
   }
 
@@ -764,7 +764,7 @@ public class Help extends JDialog
     public void hyperlinkUpdate(HyperlinkEvent e)
     {
       if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED)
-	addPage(e.getURL());
+        addPage(e.getURL());
     }
   }
 
@@ -786,18 +786,18 @@ public class Help extends JDialog
     {
       URL base = (URL)history.getReference();
       try
-	{
-	  return new URL(base, url);
-	}
+        {
+          return new URL(base, url);
+        }
       catch (MalformedURLException e)
-	{
-	  String message =
-	  _bundle.getString("warning.unexpected_exception");
-	  System.out.println(message +
-	    " Help.PageLoader.this.makeURL(String): " + e);
-	  System.out.flush();
-	  return null;
-	}
+        {
+          String message =
+          _bundle.getString("warning.unexpected_exception");
+          System.out.println(message +
+            " Help.PageLoader.this.makeURL(String): " + e);
+          System.out.flush();
+          return null;
+        }
     }
 
     private final String
@@ -806,30 +806,30 @@ public class Help extends JDialog
     private void parseComment(String comment)
     {
       if (comment.startsWith(SPECIAL_COMMENT_LEAD_IN))
-	{
-	  String name = null, value = null;
-	  if (comment.length() > SPECIAL_COMMENT_LEAD_IN.length())
-	    {
-	      String attr =
-		comment.substring(SPECIAL_COMMENT_LEAD_IN.length());
-	      int separator_pos = attr.indexOf('=');
-	      if (separator_pos >= 0)
-		{
-		  if (separator_pos > 0)
-		    name = attr.substring(0, separator_pos).trim();
-		  if (separator_pos + 1 < attr.length())
-		    value = attr.substring(separator_pos + 1).trim();
-		}
-	      else
-		name = attr.trim();
-	    }
-	  if (PREV_SECTION.equals(name))
-	    prevAction.link = makeURL(value);
-	  else if (NEXT_SECTION.equals(name))
-	    nextAction.link = makeURL(value);
-	  else if (PARENT_SECTION.equals(name))
-	    upAction.link = makeURL(value);
-	}
+        {
+          String name = null, value = null;
+          if (comment.length() > SPECIAL_COMMENT_LEAD_IN.length())
+            {
+              String attr =
+                comment.substring(SPECIAL_COMMENT_LEAD_IN.length());
+              int separator_pos = attr.indexOf('=');
+              if (separator_pos >= 0)
+                {
+                  if (separator_pos > 0)
+                    name = attr.substring(0, separator_pos).trim();
+                  if (separator_pos + 1 < attr.length())
+                    value = attr.substring(separator_pos + 1).trim();
+                }
+              else
+                name = attr.trim();
+            }
+          if (PREV_SECTION.equals(name))
+            prevAction.link = makeURL(value);
+          else if (NEXT_SECTION.equals(name))
+            nextAction.link = makeURL(value);
+          else if (PARENT_SECTION.equals(name))
+            upAction.link = makeURL(value);
+        }
     }
 
     private void extractNavigationLinks()
@@ -840,15 +840,15 @@ public class Help extends JDialog
       ElementIterator iterator = new ElementIterator(html_pane.getDocument());
       Element element;
       while ((element = iterator.next()) != null)
-	{
-	  if (element.isLeaf())
-	    {
-	      AttributeSet attr = element.getAttributes();
-	      if (attr.isDefined(HTML.Attribute.COMMENT))
-		parseComment(attr.getAttribute(HTML.Attribute.COMMENT).
-			     toString());
-	    }
-	}
+        {
+          if (element.isLeaf())
+            {
+              AttributeSet attr = element.getAttributes();
+              if (attr.isDefined(HTML.Attribute.COMMENT))
+                parseComment(attr.getAttribute(HTML.Attribute.COMMENT).
+                             toString());
+            }
+        }
       prevAction.setEnabled(prevAction.link != null);
       nextAction.setEnabled(nextAction.link != null);
       upAction.setEnabled(upAction.link != null);
@@ -857,104 +857,104 @@ public class Help extends JDialog
     public void run()
     {
       if (restore_cursor_pending)
-	{
-	  // restore the original cursor
-	  html_pane.setCursor(original_cursor);
+        {
+          // restore the original cursor
+          html_pane.setCursor(original_cursor);
 
-	  // [PENDING: remove this when automatic validation is activated.]
-	  Container parent = html_pane.getParent();
-	  parent.repaint();
+          // [PENDING: remove this when automatic validation is activated.]
+          Container parent = html_pane.getParent();
+          parent.repaint();
 
-	  extractNavigationLinks();
-	  findAction.setEnabled(true);
+          extractNavigationLinks();
+          findAction.setEnabled(true);
 
-	  restore_cursor_pending = false;
-	}
+          restore_cursor_pending = false;
+        }
       else
-	{
-	  try
-	    {
-	      html_pane.getCaret().setDot(0);
-	      Document document = (Document)history.getContent();
-	      if (document != null) // already loaded into memory
-		html_pane.setDocument(document);
-	      else // must load
-		{
-		  //[PENDING: asynchronous loading does not work properly,
-		  //because the page property change event is lost
-		  //somwhere, and method extractNavigationLinks() is
-		  //executed too early, i.e. when loading the document
-		  //has not been completed.]
-		  //
-		  //html_pane.setPage((URL)history.getReference());
-		  //document = html_pane.getDocument();
+        {
+          try
+            {
+              html_pane.getCaret().setDot(0);
+              Document document = (Document)history.getContent();
+              if (document != null) // already loaded into memory
+                html_pane.setDocument(document);
+              else // must load
+                {
+                  //[PENDING: asynchronous loading does not work properly,
+                  //because the page property change event is lost
+                  //somwhere, and method extractNavigationLinks() is
+                  //executed too early, i.e. when loading the document
+                  //has not been completed.]
+                  //
+                  //html_pane.setPage((URL)history.getReference());
+                  //document = html_pane.getDocument();
 
-		  //[PENDING: As a temporary hack, do synchronous loading:]
-		  URL page = (URL)history.getReference();
-		  java.net.URLConnection conn = page.openConnection();
-		  String type = conn.getContentType();
-		  if (type != null)
-		    html_pane.setContentType(type);
-		  java.io.InputStream in = conn.getInputStream();
-		  document = html_pane.getEditorKit().createDefaultDocument();
-		  document.putProperty(Document.StreamDescriptionProperty,
-				       page);
+                  //[PENDING: As a temporary hack, do synchronous loading:]
+                  URL page = (URL)history.getReference();
+                  java.net.URLConnection conn = page.openConnection();
+                  String type = conn.getContentType();
+                  if (type != null)
+                    html_pane.setContentType(type);
+                  java.io.InputStream in = conn.getInputStream();
+                  document = html_pane.getEditorKit().createDefaultDocument();
+                  document.putProperty(Document.StreamDescriptionProperty,
+                                       page);
 
-		  // The below html_pane.read(in, document) somtimes hangs
-		  // while executing method
-		  // getSystemResourceAsStream0("javax/swing/text/html/parser/html32.bdtd")
-		  // in class
-		  // javax.swing.text.parser.html.ParserDelegator.class;
-		  // this seems to happen due to race conditions.
-		  // The following Thread.sleep(1000) is a temporary
-		  // workaround that does not fix the bug, but lowers
-		  // the probability of getting stuck.
-		  /*
-		  try
-		    {
-		      Thread.sleep(1000);
-		    }
-		  catch (InterruptedException ex)
-		    {
-		      String message =
-			_bundle.getString("warning.unexpected_exception");
-		      System.out.println(message +
-			" Help.PageLoader.this.run(): " + ex);
-		      System.out.flush();
-		    }
-		  */
-		  html_pane.read(in, document);
-		  html_pane.setDocument(document);
+                  // The below html_pane.read(in, document) somtimes hangs
+                  // while executing method
+                  // getSystemResourceAsStream0("javax/swing/text/html/parser/html32.bdtd")
+                  // in class
+                  // javax.swing.text.parser.html.ParserDelegator.class;
+                  // this seems to happen due to race conditions.
+                  // The following Thread.sleep(1000) is a temporary
+                  // workaround that does not fix the bug, but lowers
+                  // the probability of getting stuck.
+                  /*
+                  try
+                    {
+                      Thread.sleep(1000);
+                    }
+                  catch (InterruptedException ex)
+                    {
+                      String message =
+                        _bundle.getString("warning.unexpected_exception");
+                      System.out.println(message +
+                        " Help.PageLoader.this.run(): " + ex);
+                      System.out.flush();
+                    }
+                  */
+                  html_pane.read(in, document);
+                  html_pane.setDocument(document);
 
-		  history.setContent(document);
-		}
-	    }
-	  catch (IOException e)
-	    {
-	      html_pane.
-		setDocument(HTMLFactory.
-			    errorPage(_bundle.getString("error.read"),
-				      e.toString()));
-	    }
-	  finally
-	    {
-	      // asynchronous loading:
-	      //
-	      // schedule the cursor to revert after
-	      // the paint has happened.
-	      // restore_cursor_pending = true;
-	      // SwingUtilities.invokeLater(this);
+                  history.setContent(document);
+                }
+            }
+          catch (IOException e)
+            {
+              html_pane.
+                setDocument(HTMLFactory.
+                            errorPage(_bundle.getString("error.read"),
+                                      e.toString()));
+            }
+          finally
+            {
+              // asynchronous loading:
+              //
+              // schedule the cursor to revert after
+              // the paint has happened.
+              // restore_cursor_pending = true;
+              // SwingUtilities.invokeLater(this);
 
-	      // synchronous loading: restore the original cursor
-	      // right now!
-	      html_pane.setCursor(original_cursor);
-	      // [PENDING: remove next line when automatic
-	      // validation is activated.]
-	      html_pane.getParent().repaint();
-	      extractNavigationLinks();
-	      findAction.setEnabled(true);
-	    }
-	}
+              // synchronous loading: restore the original cursor
+              // right now!
+              html_pane.setCursor(original_cursor);
+              // [PENDING: remove next line when automatic
+              // validation is activated.]
+              html_pane.getParent().repaint();
+              extractNavigationLinks();
+              findAction.setEnabled(true);
+            }
+        }
     }
   }
 
@@ -1078,29 +1078,29 @@ public class Help extends JDialog
   {
     if (argv.length != 1)
       {
-	System.out.println("HTMLPanel: Syntax: HTMLPanel <URL>");
-	System.out.flush();
-	System.exit(-1);
+        System.out.println("HTMLPanel: Syntax: HTMLPanel <URL>");
+        System.out.flush();
+        System.exit(-1);
       }
     Help help_dialog = null;
     try
       {
-	URL url = new URL(argv[0]);
-	help_dialog = new Help(null, "Help Test", false, url);
-	help_dialog.setIndex(url);
+        URL url = new URL(argv[0]);
+        help_dialog = new Help(null, "Help Test", false, url);
+        help_dialog.setIndex(url);
       }
     catch (MalformedURLException e)
       {
-	System.out.println("Malformed URL: " + e);
-	System.out.println("Call without arguments to display syntax.");
-	System.out.flush();
-	System.exit(-1);
+        System.out.println("Malformed URL: " + e);
+        System.out.println("Call without arguments to display syntax.");
+        System.out.flush();
+        System.exit(-1);
       }
     catch (IOException e)
       {
-	System.out.println("IOException: " + e);
-	System.out.flush();
-	System.exit(-1);
+        System.out.println("IOException: " + e);
+        System.out.flush();
+        System.exit(-1);
       }
     help_dialog.pack();
     help_dialog.show();

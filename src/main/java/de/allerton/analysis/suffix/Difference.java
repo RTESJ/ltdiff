@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -34,7 +34,7 @@ public class Difference extends Chain implements Serializable
   private int _from, _to;
 
   Difference(ChunkList.Chunk[] base, ChunkList.Chunk[] variant,
-	     int from, int to)
+             int from, int to)
   {
     super();
     _base = base;
@@ -78,9 +78,9 @@ public class Difference extends Chain implements Serializable
 
     if (last == null)
       if (end > start)
-	return (InsertBlock)append(new InsertBlock(end - start, start));
+        return (InsertBlock)append(new InsertBlock(end - start, start));
       else
-	return null;
+        return null;
     else if (end > (start = last.getEndIndex()))
       return (InsertBlock)append(new InsertBlock(end - start, start));
     else
@@ -95,9 +95,9 @@ public class Difference extends Chain implements Serializable
     if (null == block) return null;
     else if (null == (previous = (Block)block.getPrev()))
       if ((end = block.getStartIndex()) > start)
-	return block.fillGap(start, end - start);
+        return block.fillGap(start, end - start);
       else
-	return null;
+        return null;
     else if ((end = block.getStartIndex()) > (start = previous.getEndIndex()))
       return block.fillGap(start, end - start);
     else
@@ -133,33 +133,33 @@ public class Difference extends Chain implements Serializable
     Block variant = (Block)other.getFirst();
     while ((base != null) && (variant != null))
       {
-	int start = variant.getStartIndex();
-	int end = variant.getEndIndex();
-	if (variant.isInsertBlock() || variant.isCopyBlock())
-	  variant = (Block)variant.getNext();
-	else if (base.getEndIndex() <= start)
-	  base = (Block)base.getNext();
-	else if (start == end)
-	  variant = (Block)variant.getNext();
-	else
-	  {
-	    if (base.getStartIndex() < start)
-	      base.split(start);
-	    while (base != null)
-	      {
-		Block dead = base, next = (Block)base.getNext();
-		if ((next != null) && (next.getStartIndex() < end))
-		  {
-		    base = next;
-		    dead.delete();
-		  }
-		else break;
-	      }
-	    if (base.getEndIndex() > end) base = base.split(end);
-	    base = base.replace(variant);
-	    variant = (Block)variant.getNext();
-	    base = (Block)base.getNext();
-	  }
+        int start = variant.getStartIndex();
+        int end = variant.getEndIndex();
+        if (variant.isInsertBlock() || variant.isCopyBlock())
+          variant = (Block)variant.getNext();
+        else if (base.getEndIndex() <= start)
+          base = (Block)base.getNext();
+        else if (start == end)
+          variant = (Block)variant.getNext();
+        else
+          {
+            if (base.getStartIndex() < start)
+              base.split(start);
+            while (base != null)
+              {
+                Block dead = base, next = (Block)base.getNext();
+                if ((next != null) && (next.getStartIndex() < end))
+                  {
+                    base = next;
+                    dead.delete();
+                  }
+                else break;
+              }
+            if (base.getEndIndex() > end) base = base.split(end);
+            base = base.replace(variant);
+            variant = (Block)variant.getNext();
+            base = (Block)base.getNext();
+          }
       }
   }
   
@@ -197,9 +197,9 @@ public class Difference extends Chain implements Serializable
     {
       int position = _start + offset;
       if ((position >= 0) && (position < _variant.length))
-	return _variant[position];
+        return _variant[position];
       else
-	return null;
+        return null;
     }
 
     public final int getStartIndex() { return _start; }
@@ -226,9 +226,9 @@ public class Difference extends Chain implements Serializable
     {
       int end = _start + _length;
       if (!is_fat || (end == _variant.length))
-	return _variant[end - 1].getEndPosition();
+        return _variant[end - 1].getEndPosition();
       else
-	return _variant[end].getPosition();
+        return _variant[end].getPosition();
     }
 
     public boolean contains(Atom atom) 
@@ -255,27 +255,27 @@ public class Difference extends Chain implements Serializable
       if (getEndIndex() <= start) return this;
       else if (getStartIndex() > start) return this;
       else
-	{
-	  Block last =
-	    (getStartIndex() < start) ? split(start) : (Block)getPrev();
-	  Block target = (getEndIndex() > end) ? split(end) : this;
-	  if (other != null)
-	    return target.toRename(start, other.getIndex(), text);
-	  else if (target instanceof MatchBlock)
-	    return target.toRename(start,
-				   ((MatchBlock)target).mapIndex(start),
-				   text);
-	  else if (last instanceof MatchBlock)
-	    return target.toRename(start,
-				   ((MatchBlock)last).mapIndex(start),
-				   text);
-	  else if (this instanceof MatchBlock)
-	    return target.toRename(start,
-				   ((MatchBlock)this).mapIndex(start),
-				   text);
-	  else
-	    return target.toRenameInsert(start, text);
-	}
+        {
+          Block last =
+            (getStartIndex() < start) ? split(start) : (Block)getPrev();
+          Block target = (getEndIndex() > end) ? split(end) : this;
+          if (other != null)
+            return target.toRename(start, other.getIndex(), text);
+          else if (target instanceof MatchBlock)
+            return target.toRename(start,
+                                   ((MatchBlock)target).mapIndex(start),
+                                   text);
+          else if (last instanceof MatchBlock)
+            return target.toRename(start,
+                                   ((MatchBlock)last).mapIndex(start),
+                                   text);
+          else if (this instanceof MatchBlock)
+            return target.toRename(start,
+                                   ((MatchBlock)this).mapIndex(start),
+                                   text);
+          else
+            return target.toRenameInsert(start, text);
+        }
     }
 
     public ChunkList.Chunk getMatch() { return null; }
@@ -308,20 +308,20 @@ public class Difference extends Chain implements Serializable
     int getLastUpBaseEndIndex()
     {
       for (Difference.Block block = (Difference.Block)this.getPrev();
-	   block != null;
-	   block = (Difference.Block)block.getPrev())
-	if (block.isUpBlock())
-	  return (((Difference.MatchBlock)block).getMatchEndIndex());
+           block != null;
+           block = (Difference.Block)block.getPrev())
+        if (block.isUpBlock())
+          return (((Difference.MatchBlock)block).getMatchEndIndex());
       return _from;
     }
 
     int getNextUpBaseStartIndex()
     {
       for (Difference.Block block = (Difference.Block)this.getNext();
-	   block != null;
-	   block = (Difference.Block)block.getNext())
-	if (block.isUpBlock())
-	  return ((Difference.MatchBlock)block).getMatchStartIndex();
+           block != null;
+           block = (Difference.Block)block.getNext())
+        if (block.isUpBlock())
+          return ((Difference.MatchBlock)block).getMatchStartIndex();
       return _to;
     }
 
@@ -347,9 +347,9 @@ public class Difference extends Chain implements Serializable
     {
       Block result;
       if (interloper.isRenameBlock())
-	insertBefore(result = new RenameBlock((RenameBlock)interloper));
+        insertBefore(result = new RenameBlock((RenameBlock)interloper));
       else if (interloper.isUpBlock())
-	insertBefore(result = new MatchBlock((MatchBlock)interloper));
+        insertBefore(result = new MatchBlock((MatchBlock)interloper));
       else return this;
       delete();
       return result;
@@ -360,45 +360,45 @@ public class Difference extends Chain implements Serializable
       int length = replacement.getLength();
 
       if ((length == 0) ||
-	  ((length == 1) && (!equals(replacement.getFirst()))));
+          ((length == 1) && (!equals(replacement.getFirst()))));
       else
-	{
-	  Block block = null, last = null;
+        {
+          Block block = null, last = null;
 
-	  for (block = (Block)replacement.getFirst();
-	       block != null;
-	       block = (Block)block.getNext())
-	    {
-	      if (block.isInsertBlock())
-		last =
-		  (Block)insertBefore(new InsertBlock(block.getLength(),
-						      block.getStartIndex()));
-	      else
-		{
-		  Block next = new MatchBlock((MatchBlock)block);
-		  if ((last != null) && last.isExtendedBy(next))
-		    last._length += next._length;
-		  else
-		    last = (Block)insertBefore(next);
-		}
-	    }
-	  if (last == null) return this;
-	  else if (last.isExtendedBy(block = (Block)getNext()))
-	    {
-	      Difference difference = (Difference)getParent();
-	      block._length += last._length;
-	      ((MatchBlock)block)._base_start -= last._length;
-	      block._start -= last._length;
-	      last.delete();
-	      delete();
-	      return block;
-	    }
-	  else
-	    {
-	      delete();
-	      return last;
-	    }
-	}
+          for (block = (Block)replacement.getFirst();
+               block != null;
+               block = (Block)block.getNext())
+            {
+              if (block.isInsertBlock())
+                last =
+                  (Block)insertBefore(new InsertBlock(block.getLength(),
+                                                      block.getStartIndex()));
+              else
+                {
+                  Block next = new MatchBlock((MatchBlock)block);
+                  if ((last != null) && last.isExtendedBy(next))
+                    last._length += next._length;
+                  else
+                    last = (Block)insertBefore(next);
+                }
+            }
+          if (last == null) return this;
+          else if (last.isExtendedBy(block = (Block)getNext()))
+            {
+              Difference difference = (Difference)getParent();
+              block._length += last._length;
+              ((MatchBlock)block)._base_start -= last._length;
+              block._start -= last._length;
+              last.delete();
+              delete();
+              return block;
+            }
+          else
+            {
+              delete();
+              return last;
+            }
+        }
       return this;
     }
 
@@ -411,20 +411,20 @@ public class Difference extends Chain implements Serializable
 
       // This should be a method call.
       if (isMatched())
-	for (int i = getLength(), current = getStartIndex(), offset = 0;
-	     (i > 0) && (current < _variant.length);
-	     i--, current++, offset++)
-	  {
-	    result += "\n" + new_indent + current + " " + _variant[current];
-	    result += "\t";
-	    result += ((MatchBlock)this).getMatchStartIndex() + offset;
-	    result += " " + ((MatchBlock)this).getMatchChunk(offset);
-	  }
+        for (int i = getLength(), current = getStartIndex(), offset = 0;
+             (i > 0) && (current < _variant.length);
+             i--, current++, offset++)
+          {
+            result += "\n" + new_indent + current + " " + _variant[current];
+            result += "\t";
+            result += ((MatchBlock)this).getMatchStartIndex() + offset;
+            result += " " + ((MatchBlock)this).getMatchChunk(offset);
+          }
       else
-	for (int i = getLength(), current = getStartIndex();
-	     (i > 0) && (current < _variant.length);
-	     i--, current++)
-	  result += "\n" + new_indent + current + " " + _variant[current];
+        for (int i = getLength(), current = getStartIndex();
+             (i > 0) && (current < _variant.length);
+             i--, current++)
+          result += "\n" + new_indent + current + " " + _variant[current];
 
       return result + "]";
     }
@@ -460,9 +460,9 @@ public class Difference extends Chain implements Serializable
     {
       int difference = start - _start;
       if ((difference <= 0) || (difference >= _length))
-	throw new IllegalArgumentException("Split (" + start + " " +
-					   _start + " " + _length +
-					   ") position not in block.");
+        throw new IllegalArgumentException("Split (" + start + " " +
+                                           _start + " " + _length +
+                                           ") position not in block.");
       Block interloper = new InsertBlock(difference, _start);
       insertBefore(interloper);
       _start = start;
@@ -473,10 +473,10 @@ public class Difference extends Chain implements Serializable
     protected void extend(MatchBlock block)
     {
       if (block.getStartIndex() == getStartIndex() + getLength())
-	{
-	  _length += block.getLength();
-	  block.delete();
-	}
+        {
+          _length += block.getLength();
+          block.delete();
+        }
     }
 
     public String getHeaderString() { return "Insert Block"; }
@@ -501,9 +501,9 @@ public class Difference extends Chain implements Serializable
     {
       int difference = start - _start;
       if ((difference <= 0) || (difference >= _length))
-	throw new IllegalArgumentException("Split (" + start + " " +
-					   _start + " " + _length +
-					   ") position not in block.");
+        throw new IllegalArgumentException("Split (" + start + " " +
+                                           _start + " " + _length +
+                                           ") position not in block.");
       Block interloper = new RenameInsertBlock(difference, _start, _text);
       insertBefore(interloper);
       _start = start;
@@ -573,10 +573,10 @@ public class Difference extends Chain implements Serializable
     {
       if (chunk == null) return false;
       else
-	{
-	  int index = chunk.getIndex();
-	  return (index >= _base_start) && (index < (_base_start + _length));
-	}
+        {
+          int index = chunk.getIndex();
+          return (index >= _base_start) && (index < (_base_start + _length));
+        }
     }
 
     public ChunkList.Chunk getMatch() { return getBaseChunks()[_base_start]; }
@@ -585,9 +585,9 @@ public class Difference extends Chain implements Serializable
     {
       int position = _base_start + offset;
       if ((position >= 0) && (position < getBaseLength()))
-	return getBaseChunks()[position];
+        return getBaseChunks()[position];
       else
-	return null;
+        return null;
     }
 
     public final int getMatchStartIndex() { return _base_start; }
@@ -640,7 +640,7 @@ public class Difference extends Chain implements Serializable
       else if (!isMatched()) return false;
       else if ((_start + _length) != block._start) return false;
       else if ((_base_start + _length) != ((MatchBlock)block)._base_start)
-	return false;
+        return false;
       else return true;
     }
 
@@ -656,9 +656,9 @@ public class Difference extends Chain implements Serializable
     {
       int difference = start - _start;
       if ((difference <= 0) || (difference >= _length))
-	throw new IllegalArgumentException("Split (" + start + " " +
-					   _start + " " + _length +
-					   ") position not in block.");
+        throw new IllegalArgumentException("Split (" + start + " " +
+                                           _start + " " + _length +
+                                           ") position not in block.");
       MatchBlock interloper = new MatchBlock(difference, _base_start, _start);
       insertBefore(interloper);
       _start = start;
@@ -688,11 +688,11 @@ public class Difference extends Chain implements Serializable
     {
       int difference = start - _start;
       if ((difference <= 0) || (difference >= _length))
-	throw new IllegalArgumentException("Split (" + start + " " +
-					   _start + " " + _length +
-					   ") position not in block.");
+        throw new IllegalArgumentException("Split (" + start + " " +
+                                           _start + " " + _length +
+                                           ") position not in block.");
       Block interloper =
-	new RenameBlock(difference, _base_start, _start, _text);
+        new RenameBlock(difference, _base_start, _start, _text);
       insertBefore(interloper);
       _start = start;
       _base_start += difference;

@@ -1,12 +1,12 @@
 /*======================================================================*
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  *======================================================================*/
 
 /*
@@ -52,7 +52,7 @@ class Node extends Element
      </jml></pre>
   */
   public Node(int id, Node father, int label, int length, Element was,
-	      ChunkList.Chunk[] chunks)
+              ChunkList.Chunk[] chunks)
   {
     super(id, father, label, length, was, chunks);
     _suffix_link = null;

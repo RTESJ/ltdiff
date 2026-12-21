@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -52,9 +52,9 @@ abstract public class ForkUpdate
   {
     if (_worker != null)
       {
-	Thread thread = new Thread(_worker);
-	thread.setPriority(thread.getPriority() - 1);
-	thread.start();
+        Thread thread = new Thread(_worker);
+        thread.setPriority(thread.getPriority() - 1);
+        thread.start();
       }
   }
 

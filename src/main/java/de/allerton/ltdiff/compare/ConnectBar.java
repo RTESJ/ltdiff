@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -42,43 +42,43 @@ public class ConnectBar extends DifferencePanel
   public ConnectBar() { super(); }
 
   public void initialize(DifferenceMapper.MapperRanges base,
-			 DifferenceMapper.MapperRanges variant,
-			 int extent)
+                         DifferenceMapper.MapperRanges variant,
+                         int extent)
   {
     _extent = extent;
     connections.setSize(0);
 
     for (int i = 0, start = 0, size = variant.getSizeOf(); i < size; i++)
       {
-	int j = variant.getSequenceEnd(i);
-	DifferenceMapper.Translator
-	  from = (DifferenceMapper.Translator)variant.getPropertyAt(i),
-	  to = (DifferenceMapper.Translator)variant.getPropertyAt(i = j);
-	
-	int end = variant.getPointAt(i);
-	int level = variant.getLevelAt(i);
+        int j = variant.getSequenceEnd(i);
+        DifferenceMapper.Translator
+          from = (DifferenceMapper.Translator)variant.getPropertyAt(i),
+          to = (DifferenceMapper.Translator)variant.getPropertyAt(i = j);
+        
+        int end = variant.getPointAt(i);
+        int level = variant.getLevelAt(i);
 
-	if ((from != null) && (to != null))
-	  {
-	    Color color = null;
-	    int base_start = from.translate(start);
-	    int base_end = to.translate(end);
+        if ((from != null) && (to != null))
+          {
+            Color color = null;
+            int base_start = from.translate(start);
+            int base_end = to.translate(end);
 
-	    switch (from.getType())
-	      {
-	      case DifferenceMapper.COPY_BLOCK:
-		color = getCopyColor();			break;
-	      case DifferenceMapper.UP_BLOCK:
-		color = getUpSequenceColor();		break;
-	      case DifferenceMapper.MULTIPLE_COPY:
-		color = getMultipleCopyColor();		break;
-	      default:
-	      }
-	    addConnection(base_start, start, color);
-	    addConnection(base_end, end, color);
-	  }
+            switch (from.getType())
+              {
+              case DifferenceMapper.COPY_BLOCK:
+                color = getCopyColor();                 break;
+              case DifferenceMapper.UP_BLOCK:
+                color = getUpSequenceColor();           break;
+              case DifferenceMapper.MULTIPLE_COPY:
+                color = getMultipleCopyColor();         break;
+              default:
+              }
+            addConnection(base_start, start, color);
+            addConnection(base_end, end, color);
+          }
 
-	start = variant.getPointAt(i);
+        start = variant.getPointAt(i);
       }
     repaint();
   }
@@ -105,16 +105,16 @@ public class ConnectBar extends DifferencePanel
     if ((size.width > 2) && (size.height > 2))
       try
       {
-	float ratio = (((float)size.height) / _extent);
+        float ratio = (((float)size.height) / _extent);
 
-	for (int i = 0; i < connections.size(); i++)
-	  {
-	    Connection current = (Connection)connections.elementAt(i);
+        for (int i = 0; i < connections.size(); i++)
+          {
+            Connection current = (Connection)connections.elementAt(i);
 
-	    g.setColor(current.color);
-	    g.drawLine(0, (int)(current.left * ratio),
-		       size.width - 1, (int)(current.right * ratio));
-	  }
+            g.setColor(current.color);
+            g.drawLine(0, (int)(current.left * ratio),
+                       size.width - 1, (int)(current.right * ratio));
+          }
       }
     catch (NoSuchElementException e) {}
   }

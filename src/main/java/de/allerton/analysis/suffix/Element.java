@@ -1,12 +1,12 @@
 /*======================================================================*
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997-2009, James J. Hunt					*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997-2009, James J. Hunt                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  *======================================================================*\
 
 /*
@@ -53,13 +53,13 @@ abstract public class Element
   private ChunkList.Chunk[] _chunks;
 
   public Element(int id, Node father, int index, int size, int start,
-		 ChunkList.Chunk[] chunks)
+                 ChunkList.Chunk[] chunks)
   {
     this(id, father, index, size, new SegmentCons(start), chunks);
   }
 
   public Element(int id, Node father, int index, int size, Element old,
-		 ChunkList.Chunk[] chunks)
+                 ChunkList.Chunk[] chunks)
   {
     this(id, father, index, size, old._starts, chunks);
   }
@@ -78,7 +78,7 @@ abstract public class Element
      </jml></pre>
   */
   private Element(int id, Node father, int index, int size, SegmentCons starts,
-		  ChunkList.Chunk[] chunks)
+                  ChunkList.Chunk[] chunks)
   {
     if ((size < 1) && (father != null))
       throw new NegativeArraySizeException("Bad Element Size " + size);
@@ -156,7 +156,7 @@ abstract public class Element
          ensures \result == _model_id;
        also
          requires _model_father == null;
-	 ensures \result == _model_father.getLabelLength() +
+         ensures \result == _model_father.getLabelLength() +
                             _model_father.getOffset();
        |}
      </jml></pre>
@@ -178,9 +178,9 @@ abstract public class Element
     int match_length, label;
 
     for (match_length = 0, label = getIndex();
-	 (match_length < _label_length) && (rest < _chunks.length) &&
-	   _chunks[rest].equals(_chunks[label]);
-	 match_length++, rest++, label++);
+         (match_length < _label_length) && (rest < _chunks.length) &&
+           _chunks[rest].equals(_chunks[label]);
+         match_length++, rest++, label++);
 
     return new Match(match_length, rest);
   }
@@ -210,8 +210,8 @@ abstract public class Element
   {
     if (start <= _starts.getFirst())
       {
-	System.err.println("Start " + start + " out of order!");
-	Thread.dumpStack();
+        System.err.println("Start " + start + " out of order!");
+        Thread.dumpStack();
       }
     _starts = _starts.cons(start);
   }
@@ -226,9 +226,9 @@ abstract public class Element
   {
     if (this._father != null)
       for (Node node = this._father;
-	   node.getFather() != null;
-	   node = node.getFather())
-	node.addStart(current);
+           node.getFather() != null;
+           node = node.getFather())
+        node.addStart(current);
   }
   
   /**
@@ -295,14 +295,14 @@ abstract public class Element
     if (from < 0) return true;
     else
       {
-	for (SegmentCons rest = _starts; rest != null; rest = rest.getRest())
-	  {
-	    int current = rest.getFirst();
-	    if (current >= to);
-	    else if (current < from) return false;
-	    else return true;
-	  }
-	return false;
+        for (SegmentCons rest = _starts; rest != null; rest = rest.getRest())
+          {
+            int current = rest.getFirst();
+            if (current >= to);
+            else if (current < from) return false;
+            else return true;
+          }
+        return false;
       }
   }
 

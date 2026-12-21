@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/util/FileEnumeration.java.rca $
@@ -45,12 +45,12 @@ public class FileEnumeration implements Enumeration
   }
 
   public FileEnumeration(File file,
-			 Comparator comparator,
-			 FilenameFilter filter)
+                         Comparator comparator,
+                         FilenameFilter filter)
   {
     String[] file_names;
-    if (filter != null)	file_names = file.list(filter);
-    else		file_names = file.list(filter);
+    if (filter != null) file_names = file.list(filter);
+    else                file_names = file.list(filter);
     _content = new File[file_names.length];
     for (int index = 0; index < _content.length; index++)
       _content[index] = new File(file, file_names[index]);
@@ -65,7 +65,7 @@ public class FileEnumeration implements Enumeration
     try { return new FileLister(_content[_index++]); }
     catch (ArrayIndexOutOfBoundsException e)
       {
-	throw new NoSuchElementException("No more files");
+        throw new NoSuchElementException("No more files");
       }
   }
 }

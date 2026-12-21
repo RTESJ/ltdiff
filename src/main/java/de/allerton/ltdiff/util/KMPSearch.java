@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/util/KMPSearch.java.rca $
@@ -77,13 +77,13 @@ public class KMPSearch
     int j = 0; int k = -1; d[0] = -1;
     while (j < m - 1)
       {
-	while ((k >= 0) && (p.charAt(j) != p.charAt(k)))
-	  k = d[k];
-	j++; k++;
-	if (p.charAt(j) == p.charAt(k))
-	  d[j] = d[k];
-	else
-	  d[j] = k;
+        while ((k >= 0) && (p.charAt(j) != p.charAt(k)))
+          k = d[k];
+        j++; k++;
+        if (p.charAt(j) == p.charAt(k))
+          d[j] = d[k];
+        else
+          d[j] = k;
       }
   }
 
@@ -105,19 +105,19 @@ public class KMPSearch
     int j = 0;
     if (ignore_case)
       while ((j < m) && (i < n))
-	{
-	  while ((j >= 0) &&
-		 (Character.toLowerCase(s.charAt(i)) != p.charAt(j)))
-	    j = d[j];
-	  i++; j++;
-	}
+        {
+          while ((j >= 0) &&
+                 (Character.toLowerCase(s.charAt(i)) != p.charAt(j)))
+            j = d[j];
+          i++; j++;
+        }
     else
       while ((j < m) && (i < n))
-	{
-	  while ((j >= 0) && (s.charAt(i) != p.charAt(j)))
-	    j = d[j];
-	  i++; j++;
-	}
+        {
+          while ((j >= 0) && (s.charAt(i) != p.charAt(j)))
+            j = d[j];
+          i++; j++;
+        }
     return (j == m) ? i - m : -1;
   }
 
@@ -148,13 +148,13 @@ public class KMPSearch
     System.out.println("Starting search...");
     for (int i = 0; i >= 0;)
       {
-	i = search.find(s, i);
-	if (i >= 0)
-	  {
-	    System.out.println("'" + search.p + "'" +
-			       " found at position " + i);
-	    i++;
-	  }
+        i = search.find(s, i);
+        if (i >= 0)
+          {
+            System.out.println("'" + search.p + "'" +
+                               " found at position " + i);
+            i++;
+          }
       }
     System.out.println("Done.");
     System.out.flush();

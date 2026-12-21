@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/widgets/DateFieldBeanInfo.java.rca $
@@ -38,29 +38,29 @@ public class DateFieldBeanInfo extends SimpleBeanInfo
 
     try
       {
-	Class classParent = javax.swing.JPanel.class;
-	Class classSelf = DateField.class;
+        Class classParent = javax.swing.JPanel.class;
+        Class classSelf = DateField.class;
 
-	BeanInfo bi = Introspector.getBeanInfo(classParent);
-	PropertyDescriptor pdParent[] = bi.getPropertyDescriptors();
-	int index = pdParent.length;
+        BeanInfo bi = Introspector.getBeanInfo(classParent);
+        PropertyDescriptor pdParent[] = bi.getPropertyDescriptors();
+        int index = pdParent.length;
 
-	pd = new PropertyDescriptor[index + 1];
-	System.arraycopy(pdParent, 0, pd, 0, index);
+        pd = new PropertyDescriptor[index + 1];
+        System.arraycopy(pdParent, 0, pd, 0, index);
 
-	pd[index + 0] = new PropertyDescriptor("Time", classSelf);
+        pd[index + 0] = new PropertyDescriptor("Time", classSelf);
 
-	// Populate property descriptors
-	pd[index + 0].setDisplayName(_bundle.
-				     getString("date.bean.time.label"));
-	pd[index + 0].setShortDescription(_bundle.
-					  getString("date.bean.time.short"));
-	pd[index + 0].setHidden(true);
+        // Populate property descriptors
+        pd[index + 0].setDisplayName(_bundle.
+                                     getString("date.bean.time.label"));
+        pd[index + 0].setShortDescription(_bundle.
+                                          getString("date.bean.time.short"));
+        pd[index + 0].setHidden(true);
       }
     catch (IntrospectionException exception)
       {
-	System.out.println(_bundle.getString("error.message.introspection") +
-					     ": " + exception.getMessage());
+        System.out.println(_bundle.getString("error.message.introspection") +
+                                             ": " + exception.getMessage());
       }
 
     return pd;
@@ -73,19 +73,19 @@ public class DateFieldBeanInfo extends SimpleBeanInfo
     switch (iconKind)
       {
       case BeanInfo.ICON_COLOR_16x16:
-	image = ResourceHelper.loadImage("DateFieldIconColor16.gif");
-	break;
+        image = ResourceHelper.loadImage("DateFieldIconColor16.gif");
+        break;
       case BeanInfo.ICON_COLOR_32x32:
-	image = ResourceHelper.loadImage("DateFieldIconColor32.gif");
-	break;
+        image = ResourceHelper.loadImage("DateFieldIconColor32.gif");
+        break;
       case BeanInfo.ICON_MONO_16x16:
-	image = ResourceHelper.loadImage("DateFieldIconMono16.gif");
-	break;
+        image = ResourceHelper.loadImage("DateFieldIconMono16.gif");
+        break;
       case BeanInfo.ICON_MONO_32x32:
-	image = ResourceHelper.loadImage("DateFieldIconMono32.gif");
-	break;
+        image = ResourceHelper.loadImage("DateFieldIconMono32.gif");
+        break;
       default:
-	break;
+        break;
       }
 
     return image;

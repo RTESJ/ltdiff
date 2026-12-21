@@ -30,31 +30,31 @@ public class ASTVisitor
     TokenAST node2;
     for (node2 = node; node2 != null ; node2 = node2.getNextSibling())
       {
-	if (node2.getFirstChild() != null)
-	  {
-	    flatten = false;
-	    break;
-	  }
+        if (node2.getFirstChild() != null)
+          {
+            flatten = false;
+            break;
+          }
       }
 
     for (node2 = node; node2 != null; node2 = node2.getNextSibling())
       {
-	if (!flatten || node2 == node) tabs();
+        if (!flatten || node2 == node) tabs();
 
-	if (node2.getText() == null) out.print("nil");
-	else out.print(node2.getText());
+        if (node2.getText() == null) out.print("nil");
+        else out.print(node2.getText());
 
-	out.print(" [" + node2.getType() + "] ");
+        out.print(" [" + node2.getType() + "] ");
 
-	if (flatten) out.print(" ");
-	else out.println("");
+        if (flatten) out.print(" ");
+        else out.println("");
 
-	if ( node2.getFirstChild() != null )
-	  {
-	    level++;
-	    visit(node2.getFirstChild());
-	    level--;
-	  }
+        if ( node2.getFirstChild() != null )
+          {
+            level++;
+            visit(node2.getFirstChild());
+            level--;
+          }
       }
 
     if (flatten) out.println("");

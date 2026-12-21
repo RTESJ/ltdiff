@@ -122,29 +122,29 @@ public class DummyClass extends InterfaceDef implements Constants {
       // class or from an interface. 
       tmp = cl.getSuperclass();
       if (tmp!=null)
-	superInter.addElement(superClass=getTable().
-			      loadClass(tmp.getName()));
+        superInter.addElement(superClass=getTable().
+                              loadClass(tmp.getName()));
       Class[] inter = cl.getInterfaces();
       for (int i=0; i<inter.length; i++)
-	superInter.addElement(getTable().loadClass(inter[i].getName()));
+        superInter.addElement(getTable().loadClass(inter[i].getName()));
       Object[] arrayInter = new Object[superInter.size()];
       superInter.copyInto(arrayInter);
       super.setSuperInterfaces(arrayInter);
 
       Field[] fields = cl.getDeclaredFields();
       for (int i=0; i<fields.length; i++)
-	add(new DummyVariable(fields[i], this, getTable()));
+        add(new DummyVariable(fields[i], this, getTable()));
 
       Method[] methods = cl.getDeclaredMethods();
       for (int i=0; i<methods.length; i++)
-	add(new DummyMethod(methods[i], this, getTable()));
+        add(new DummyMethod(methods[i], this, getTable()));
 
     // this does not work as expected:    :-(((
       Class[] classes = cl.getDeclaredClasses();
       for (int i=0; i<classes.length; i++) {
-	DummyClass dumm = new DummyClass(classes[i], getTable());
-	add(dumm);
-	getTable().addToLoadedClasses(dumm);
+        DummyClass dumm = new DummyClass(classes[i], getTable());
+        add(dumm);
+        getTable().addToLoadedClasses(dumm);
       }
     } catch(NoClassDefFoundError e) { }
 

@@ -25,7 +25,7 @@ public class VariableDef extends Definition implements TypedDef {
   private int dims;
 
   VariableDef(String name, ScopeDef parentScope, Atom atom,
-	      SymbolTable table, Modifiers mods) {
+              SymbolTable table, Modifiers mods) {
     super(name, parentScope, atom, table);
     type=null;
     this.mods = mods;
@@ -41,8 +41,8 @@ public class VariableDef extends Definition implements TypedDef {
       type = sym.resolveType(ref = (Reference)type);
       //System.err.println("   -> "+type);
       if (type != null) {
-	sym.addReferences(ref, (Definition)type);
-	type = sym.getArrayOf((HasImports)type, dims);
+        sym.addReferences(ref, (Definition)type);
+        type = sym.getArrayOf((HasImports)type, dims);
       }
     }
   }
@@ -80,7 +80,7 @@ public class VariableDef extends Definition implements TypedDef {
     /** Only class or interface variables are saved. */
   public boolean save_me() {
     return (getParentScope() instanceof HasImports &&  // Interface / Class
-	    !mods.isPrivate());
+            !mods.isPrivate());
   }
 }
 

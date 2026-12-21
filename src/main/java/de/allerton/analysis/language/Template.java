@@ -4,14 +4,14 @@
 //                   DO NOT COMPILE!
 ///////////////////////////////////////////////////////
 /************************************************************************
- *									*
- * This file is part of the de.allerton.ltdiff package.		*
- *									*
- * Any use without the author's permission is prohibited.		*
- *									*
- * Copyright James J. Hunt 1997--2009					*
- * Neue Straße 33, D-76297 Stutensee, Germany				*
- *									*
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package.         *
+ *                                                                      *
+ * Any use without the author's permission is prohibited.               *
+ *                                                                      *
+ * Copyright James J. Hunt 1997--2009                                   *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 /**
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/language/Template.java.rca $
@@ -52,13 +52,13 @@ public class >>LanguageName<< extends Language
   //  }
 
   public void saveXReferences(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, File file)
+                              ParserResult variant_parse, File file)
   {
     // fill in
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
-			      ParserResult variant_parse, Vector xRefs)
+                              ParserResult variant_parse, Vector xRefs)
   {
     // fill in
   }

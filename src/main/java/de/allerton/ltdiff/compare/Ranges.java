@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /**
@@ -37,23 +37,23 @@ public class Ranges extends Vector
 
     if (upper >= 0)
       {
-	while (upper > lower)
-	  {
-	    int upper_value = ((Transition)elementAt(upper)).point;
-	    int lower_value = ((Transition)elementAt(lower)).point;
-	    int middle = (upper + lower) / 2;
-	    int middle_value = ((Transition)elementAt(middle)).point;
+        while (upper > lower)
+          {
+            int upper_value = ((Transition)elementAt(upper)).point;
+            int lower_value = ((Transition)elementAt(lower)).point;
+            int middle = (upper + lower) / 2;
+            int middle_value = ((Transition)elementAt(middle)).point;
 
-	    if (point >= upper_value)		lower = upper;
-	    else if (point <= lower_value)	upper = lower;
-	    else if (point > middle_value)	lower = middle + 1;
-	    else if (point < middle_value)	upper = middle - 1;
-	    else				upper = lower = middle;
-	  }
+            if (point >= upper_value)           lower = upper;
+            else if (point <= lower_value)      upper = lower;
+            else if (point > middle_value)      lower = middle + 1;
+            else if (point < middle_value)      upper = middle - 1;
+            else                                upper = lower = middle;
+          }
 
-	if (point > ((Transition)elementAt(upper)).point)
-	  return upper + 1;
-	else return upper;
+        if (point > ((Transition)elementAt(upper)).point)
+          return upper + 1;
+        else return upper;
       }
     else return 0;
   }
@@ -73,22 +73,22 @@ public class Ranges extends Vector
   {
     if (point > 0)
       {
-	int position = find_transition(point);
+        int position = find_transition(point);
 
-	if (position == size())
-	  {
-	    Transition transition = new Transition(point, -1, null);
-	    addElement(transition);
-	  }
-	else if (point != ((Transition)elementAt(position)).point)
-	  {
-	    Transition
-	      old = ((Transition)elementAt(position)),
-	      transition = new Transition(point, old.level, old.property);
-	    insertElementAt(transition, position);
-	  }
+        if (position == size())
+          {
+            Transition transition = new Transition(point, -1, null);
+            addElement(transition);
+          }
+        else if (point != ((Transition)elementAt(position)).point)
+          {
+            Transition
+              old = ((Transition)elementAt(position)),
+              transition = new Transition(point, old.level, old.property);
+            insertElementAt(transition, position);
+          }
 
-	return position;
+        return position;
       }
     else return -1;
   }
@@ -100,12 +100,12 @@ public class Ranges extends Vector
 
     for (int i = upper_position; i > lower_position; i--)
       {
-	Transition target = ((Transition)elementAt(i));
-	if (target.level <= level)
-	  {
-	    target.property = property;
-	    target.level = level;
-	  }
+        Transition target = ((Transition)elementAt(i));
+        if (target.level <= level)
+          {
+            target.property = property;
+            target.level = level;
+          }
       }
   }
 

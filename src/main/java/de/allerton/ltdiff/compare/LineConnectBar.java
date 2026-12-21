@@ -1,12 +1,12 @@
 /************************************************************************
- *									*
- * This file is part of James J. Hunt's Doctoral Thesis.		*
- *									*
- * Any use without the author's explicit permission is prohibitted.	*
- *									*
- * Copyright 1997--2009 by James J. Hunt				*
- * Neue Straße 33, D-76297 Stutensee, Germany    			*
- *									*
+ *                                                                      *
+ * This file is part of James J. Hunt's Doctoral Thesis.                *
+ *                                                                      *
+ * Any use without the author's explicit permission is prohibitted.     *
+ *                                                                      *
+ * Copyright 1997--2009 by James J. Hunt                                *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
  ************************************************************************/
 
 /*
@@ -46,47 +46,47 @@ public class LineConnectBar extends DifferencePanel
   }
 
   public void display(DifferenceMapper.MapperRanges base,
-		      DifferenceMapper.MapperRanges variant)
+                      DifferenceMapper.MapperRanges variant)
     throws BadLocationException
   {
     for (int i = 0, start = 0, size = variant.getSizeOf(); i < size; i++)
       {
-	int j = variant.getSequenceEnd(i);
-	DifferenceMapper.Translator
-	  from = (DifferenceMapper.Translator)variant.getPropertyAt(i),
-	  to = (DifferenceMapper.Translator)variant.getPropertyAt(i = j);
+        int j = variant.getSequenceEnd(i);
+        DifferenceMapper.Translator
+          from = (DifferenceMapper.Translator)variant.getPropertyAt(i),
+          to = (DifferenceMapper.Translator)variant.getPropertyAt(i = j);
 
-	if (from.getType() != DifferenceMapper.RENAME_INSERT)
-	  {
-	    int end = variant.getPointAt(i);
-	    int level = variant.getLevelAt(i);
-	    int variant_start = _variant_text.getLineOfOffset(start);
-	    int variant_end = _variant_text.getLineOfOffset(end);
+        if (from.getType() != DifferenceMapper.RENAME_INSERT)
+          {
+            int end = variant.getPointAt(i);
+            int level = variant.getLevelAt(i);
+            int variant_start = _variant_text.getLineOfOffset(start);
+            int variant_end = _variant_text.getLineOfOffset(end);
 
-	    if ((from != null) && (to != null))
-	      {
-		Color color = null;
-		int base_start =
-		  _base_text.getLineOfOffset(from.translate(start));
-		int base_end = _base_text.getLineOfOffset(to.translate(end));
+            if ((from != null) && (to != null))
+              {
+                Color color = null;
+                int base_start =
+                  _base_text.getLineOfOffset(from.translate(start));
+                int base_end = _base_text.getLineOfOffset(to.translate(end));
 
-		switch (from.getType())
-		  {
-		  case DifferenceMapper.COPY_BLOCK:
-		    color = getCopyColor();			break;
-		  case DifferenceMapper.UP_BLOCK:
-		    color = getForeground();			break;
-		  case DifferenceMapper.MULTIPLE_COPY:
-		    color = getMultipleCopyColor();		break;
-		  case DifferenceMapper.RENAME:
-		    color = getRenameColor();			break;
-		  default:
-		  }
-		addConnection(base_start, variant_start, color);
-		addConnection(base_end + 1, variant_end + 1, color);
-	      }
-	  }
-	start = variant.getPointAt(i);
+                switch (from.getType())
+                  {
+                  case DifferenceMapper.COPY_BLOCK:
+                    color = getCopyColor();                     break;
+                  case DifferenceMapper.UP_BLOCK:
+                    color = getForeground();                    break;
+                  case DifferenceMapper.MULTIPLE_COPY:
+                    color = getMultipleCopyColor();             break;
+                  case DifferenceMapper.RENAME:
+                    color = getRenameColor();                   break;
+                  default:
+                  }
+                addConnection(base_start, variant_start, color);
+                addConnection(base_end + 1, variant_end + 1, color);
+              }
+          }
+        start = variant.getPointAt(i);
       }
     repaint();
   }
@@ -116,20 +116,20 @@ public class LineConnectBar extends DifferencePanel
 
     if ((size.width > 2) && (size.height > 2))
       try
-	{
-	  int ratio = SUMMARY_VERTICAL_RATIO;
+        {
+          int ratio = SUMMARY_VERTICAL_RATIO;
 
-	  for (int i = 0; i < connections.size(); i++)
-	    {
-	      Connection current = (Connection)connections.elementAt(i);
+          for (int i = 0; i < connections.size(); i++)
+            {
+              Connection current = (Connection)connections.elementAt(i);
 
-	      g.setColor(current.color);
-	      g.drawLine(0,
-			 (current.left - _scroll_base) * ratio,
-			 size.width - 1,
-			 (current.right - _scroll_base) * ratio);
-	    }
-	}
+              g.setColor(current.color);
+              g.drawLine(0,
+                         (current.left - _scroll_base) * ratio,
+                         size.width - 1,
+                         (current.right - _scroll_base) * ratio);
+            }
+        }
     catch (NoSuchElementException e) {}
   }
 
