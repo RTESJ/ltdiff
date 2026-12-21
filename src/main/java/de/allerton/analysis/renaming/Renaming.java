@@ -227,6 +227,8 @@ public abstract class Renaming
    **/
   public Atom[] findInVariant(Atom baseAtom)
   {
+    // A name has no chunk when a syntax error left it out of the tree.
+    if (baseAtom == null || baseAtom.getOwner() == null) return null;
     int baseIndex = baseAtom.getOwner().getIndex();
     ChunkList.Chunk[] chunksA = mapper.mapToVariants(baseIndex-1);
     ChunkList.Chunk[] chunksB = mapper.mapToVariants(baseIndex+1);

@@ -179,7 +179,11 @@ options
     //System.err.println("Block");
   }
 
+  // After a syntax error in it, a rule goes on without the name it lacks:
+  // the name is null, and so nothing is defined or referenced.
+
   public void defineVariable(Token name, Reference type, Modifiers mods) {
+    if (name == null) return;
     _symbolTable.defineVariable((Atom)name, type, mods);
     //System.err.println("Variable: "+name.getText()+" type: "+
     //		 type.getText());
@@ -191,6 +195,7 @@ options
   }
 
   public void defineLabel(Token tok) {
+    if (tok == null) return;
     _symbolTable.defineLabel((Atom)tok);
     //System.err.println("Label: "+tok.getText());
   }
@@ -206,6 +211,7 @@ options
   }
 
   public void labelReference(Token tok) {
+    if (tok == null) return;
     Reference ref = (Reference)_symbolTable.getRef((Atom)tok);
     ref.setLabel();
     _symbolTable.reference(ref);
