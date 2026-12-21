@@ -1,8 +1,14 @@
 /*
  * Writes the lexer rules for the non-ASCII character classes the ltdiff
- * lexers share into the grammars, from the Unicode 15.0 tables of Java 21:
+ * lexers share into the grammars, from the Unicode tables of the Java
+ * running it:
  *
  *   java src/build/java/UnicodeClasses.java src/main/antlr/.../*.g
+ *
+ * Each Java release has the tables of one Unicode version (Java 21 has
+ * Unicode 15.0, for example), so a newer Java may put characters added to
+ * Unicode since into other classes.  The generated region names the Java
+ * it came from, so such a change shows in the diff of the grammars.
  *
  * In each grammar it replaces the lines from "// BEGIN generated Unicode
  * classes" to "// END generated Unicode classes", which must already be
@@ -96,7 +102,8 @@ public class UnicodeClasses
   static String rules()
   {
     StringBuilder out = new StringBuilder();
-    out.append(BEGIN).append(": Unicode 15.0, from\n");
+    out.append(BEGIN).append(": Unicode tables of Java ")
+      .append(Runtime.version().feature()).append(", from\n");
     out.append("// src/build/java/UnicodeClasses.java, which explains them; do not edit.\n");
     for (Kind kind : Kind.values())
       {
@@ -123,11 +130,6 @@ public class UnicodeClasses
 
   public static void main(String[] args) throws IOException
   {
-    if (Runtime.version().feature() != 21)
-      {
-	System.err.println("Run with Java 21, whose tables are Unicode 15.0.");
-	System.exit(1);
-      }
     if (args.length == 0)
       {
 	System.err.println("usage: java UnicodeClasses.java grammar.g ...");

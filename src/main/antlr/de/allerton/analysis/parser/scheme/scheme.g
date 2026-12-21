@@ -1014,7 +1014,7 @@ protected DIGIT : '0'..'9';
 protected SPECIAL_SUBSEQUENT : ('.'|'+'|'-'|'@');
 //protected PECULIAR_IDENTIFIER : ('+'|'-');
 
-// BEGIN generated Unicode classes: Unicode 15.0, from
+// BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.
 
 protected

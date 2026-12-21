@@ -167,7 +167,7 @@ DOC_COMMENT_BEGIN : "/**" ;
 
 ML_COMMENT_END: "*/" { ((InputState)inputState).terminate(); } ;
 
-// BEGIN generated Unicode classes: Unicode 15.0, from
+// BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.
 
 protected
