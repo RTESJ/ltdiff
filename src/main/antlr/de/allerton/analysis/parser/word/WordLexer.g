@@ -37,7 +37,7 @@ options
 
 // Every character belongs to one of the rules below.
 WORD
-  : ( '0'..'9' | 'A'..'Z' | 'a'..'z' | U_LETTER | U_MARK )+
+  : ( '0'..'9' | 'A'..'Z' | 'a'..'z' | '_' | U_LETTER | U_MARK )+
   ;
 
 PUNCTUATION
@@ -48,7 +48,7 @@ PUNCTUATION
 // Symbols, other non-ASCII characters and control characters
 SPECIALS
   : ('#' | '$' | '%' | '&' | '+' | '<' | '=' | '*' | '/' | '>' | '@'
-	| '\\' | '^' | '_' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
+	| '\\' | '^' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
 	| '\u000E'..'\u001F' | '\u007F'
 	)
   ;

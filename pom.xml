@@ -104,6 +104,7 @@
                   <arg value="de/allerton/analysis/parser/c/CCommentLexer.g"/>
                   <arg value="de/allerton/analysis/parser/c/CCommentParser.g"/>
                   <arg value="de/allerton/analysis/parser/c/CParser.g"/>
+                  <arg value="de/allerton/analysis/parser/c/CTokenParser.g"/>
                 </java>
               </target>
             </configuration>

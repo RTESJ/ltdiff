@@ -80,9 +80,50 @@ tokens
   LITERAL_null;
   LITERAL_new;
 
+  // the other keywords of C, up to C23
+  LITERAL_auto;
+  LITERAL_enum;
+  LITERAL_extern;
+  LITERAL_goto;
+  LITERAL_register;
+  LITERAL_restrict;
+  LITERAL_sizeof;
+  LITERAL_struct;
+  LITERAL_typedef;
+  LITERAL_union;
+  LITERAL_alignas;
+  LITERAL_alignof;
+  LITERAL_bool;
+  LITERAL_constexpr;
+  LITERAL_false;
+  LITERAL_nullptr;
+  LITERAL_static_assert;
+  LITERAL_thread_local;
+  LITERAL_true;
+  LITERAL_typeof;
+  LITERAL_typeof_unqual;
+  LITERAL__Alignas;
+  LITERAL__Alignof;
+  LITERAL__Atomic;
+  LITERAL__BitInt;
+  LITERAL__Bool;
+  LITERAL__Complex;
+  LITERAL__Decimal128;
+  LITERAL__Decimal32;
+  LITERAL__Decimal64;
+  LITERAL__Generic;
+  LITERAL__Imaginary;
+  LITERAL__Noreturn;
+  LITERAL__Static_assert;
+  LITERAL__Thread_local;
+
   // made by NUM_INT
   DOT;
   NUM_FLOAT;
+  ELLIPSIS;
+
+  // made by IDENT: the name of a directive of the preprocessor
+  PP_DIRECTIVE;
 }
 
 @header
@@ -102,43 +143,103 @@ tokens
   /** The types of the keywords, by their text. */
   private static final Map<String, Integer> KEYWORDS = new HashMap<>();
 
+  // The keywords of C, up to C23.  The other LITERAL_ tokens come from the
+  // Java grammar that CParser.g started from: in C, they are identifiers.
   static
   {
-    KEYWORDS.put("void", LITERAL_void);
-    KEYWORDS.put("long", LITERAL_long);
-    KEYWORDS.put("double", LITERAL_double);
-    KEYWORDS.put("signed", LITERAL_signed);
-    KEYWORDS.put("unsigned", LITERAL_unsigned);
-    KEYWORDS.put("char", LITERAL_char);
-    KEYWORDS.put("short", LITERAL_short);
-    KEYWORDS.put("int", LITERAL_int);
-    KEYWORDS.put("float", LITERAL_float);
-    KEYWORDS.put("static", LITERAL_static);
-    KEYWORDS.put("inline", LITERAL_inline);
-    KEYWORDS.put("const", LITERAL_const);
-    KEYWORDS.put("volatile", LITERAL_volatile);
-    KEYWORDS.put("final", LITERAL_final);
-    KEYWORDS.put("if", LITERAL_if);
-    KEYWORDS.put("else", LITERAL_else);
-    KEYWORDS.put("for", LITERAL_for);
-    KEYWORDS.put("while", LITERAL_while);
-    KEYWORDS.put("do", LITERAL_do);
+    KEYWORDS.put("auto", LITERAL_auto);
     KEYWORDS.put("break", LITERAL_break);
-    KEYWORDS.put("continue", LITERAL_continue);
-    KEYWORDS.put("return", LITERAL_return);
-    KEYWORDS.put("switch", LITERAL_switch);
     KEYWORDS.put("case", LITERAL_case);
+    KEYWORDS.put("char", LITERAL_char);
+    KEYWORDS.put("const", LITERAL_const);
+    KEYWORDS.put("continue", LITERAL_continue);
     KEYWORDS.put("default", LITERAL_default);
-    KEYWORDS.put("throw", LITERAL_throw);
-    KEYWORDS.put("synchronized", LITERAL_synchronized);
-    KEYWORDS.put("try", LITERAL_try);
-    KEYWORDS.put("finally", LITERAL_finally);
-    KEYWORDS.put("catch", LITERAL_catch);
-    KEYWORDS.put("instanceof", LITERAL_instanceof);
-    KEYWORDS.put("this", LITERAL_this);
-    KEYWORDS.put("class", LITERAL_class);
-    KEYWORDS.put("null", LITERAL_null);
-    KEYWORDS.put("new", LITERAL_new);
+    KEYWORDS.put("do", LITERAL_do);
+    KEYWORDS.put("double", LITERAL_double);
+    KEYWORDS.put("else", LITERAL_else);
+    KEYWORDS.put("enum", LITERAL_enum);
+    KEYWORDS.put("extern", LITERAL_extern);
+    KEYWORDS.put("float", LITERAL_float);
+    KEYWORDS.put("for", LITERAL_for);
+    KEYWORDS.put("goto", LITERAL_goto);
+    KEYWORDS.put("if", LITERAL_if);
+    KEYWORDS.put("inline", LITERAL_inline);
+    KEYWORDS.put("int", LITERAL_int);
+    KEYWORDS.put("long", LITERAL_long);
+    KEYWORDS.put("register", LITERAL_register);
+    KEYWORDS.put("restrict", LITERAL_restrict);
+    KEYWORDS.put("return", LITERAL_return);
+    KEYWORDS.put("short", LITERAL_short);
+    KEYWORDS.put("signed", LITERAL_signed);
+    KEYWORDS.put("sizeof", LITERAL_sizeof);
+    KEYWORDS.put("static", LITERAL_static);
+    KEYWORDS.put("struct", LITERAL_struct);
+    KEYWORDS.put("switch", LITERAL_switch);
+    KEYWORDS.put("typedef", LITERAL_typedef);
+    KEYWORDS.put("union", LITERAL_union);
+    KEYWORDS.put("unsigned", LITERAL_unsigned);
+    KEYWORDS.put("void", LITERAL_void);
+    KEYWORDS.put("volatile", LITERAL_volatile);
+    KEYWORDS.put("while", LITERAL_while);
+    KEYWORDS.put("alignas", LITERAL_alignas);
+    KEYWORDS.put("alignof", LITERAL_alignof);
+    KEYWORDS.put("bool", LITERAL_bool);
+    KEYWORDS.put("constexpr", LITERAL_constexpr);
+    KEYWORDS.put("false", LITERAL_false);
+    KEYWORDS.put("nullptr", LITERAL_nullptr);
+    KEYWORDS.put("static_assert", LITERAL_static_assert);
+    KEYWORDS.put("thread_local", LITERAL_thread_local);
+    KEYWORDS.put("true", LITERAL_true);
+    KEYWORDS.put("typeof", LITERAL_typeof);
+    KEYWORDS.put("typeof_unqual", LITERAL_typeof_unqual);
+    KEYWORDS.put("_Alignas", LITERAL__Alignas);
+    KEYWORDS.put("_Alignof", LITERAL__Alignof);
+    KEYWORDS.put("_Atomic", LITERAL__Atomic);
+    KEYWORDS.put("_BitInt", LITERAL__BitInt);
+    KEYWORDS.put("_Bool", LITERAL__Bool);
+    KEYWORDS.put("_Complex", LITERAL__Complex);
+    KEYWORDS.put("_Decimal128", LITERAL__Decimal128);
+    KEYWORDS.put("_Decimal32", LITERAL__Decimal32);
+    KEYWORDS.put("_Decimal64", LITERAL__Decimal64);
+    KEYWORDS.put("_Generic", LITERAL__Generic);
+    KEYWORDS.put("_Imaginary", LITERAL__Imaginary);
+    KEYWORDS.put("_Noreturn", LITERAL__Noreturn);
+    KEYWORDS.put("_Static_assert", LITERAL__Static_assert);
+    KEYWORDS.put("_Thread_local", LITERAL__Thread_local);
+  }
+
+  /** Whether the last '#' was the first token of its line. */
+  private boolean _hashStartsLine = false;
+
+  /**
+   * Whether the '#' that the rule matched is the first token of its line,
+   * so that it starts a directive.
+   */
+  private boolean startsLine()
+  {
+    TokenAST last = getLastToken();
+    return last == null || last.getLine() != state.tokenStartLine - 1;
+  }
+
+  /**
+   * The type of the identifier text: PP_DIRECTIVE after a '#' that starts
+   * a line, else that of a keyword, or IDENT.
+   */
+  private int word(String text)
+  {
+    TokenAST last = getLastToken();
+    if (last != null && last.getType() == HASH && _hashStartsLine)
+      return PP_DIRECTIVE;
+    else
+      return identifier(text);
+  }
+
+  /** Whether a '+' or '-' next is the sign of the exponent of a number. */
+  private boolean isExponentSign()
+  {
+    int c = input.LA(-1);
+    return (c == 'e' || c == 'E' || c == 'p' || c == 'P') &&
+      (input.LA(1) == '+' || input.LA(1) == '-');
   }
 
   /** The type of the identifier text: that of a keyword, or IDENT. */
@@ -175,12 +276,12 @@ tokens
 
 // OPERATORS
 QUESTION	:	'?'	;
-LPAREN		:	'('	;
-RPAREN		:	')'	;
-LBRACK		:	'['	;
-RBRACK		:	']'	;
-LCURLY		:	'{'	;
-RCURLY		:	'}'	;
+LPAREN		:	'('	{ balance(RPAREN, true); } ;
+RPAREN		:	')'	{ terminate(LPAREN); } ;
+LBRACK		:	'['	{ balance(RBRACK, true); } ;
+RBRACK		:	']'	{ terminate(LBRACK); } ;
+LCURLY		:	'{'	{ balance(RCURLY, true); } ;
+RCURLY		:	'}'	{ terminate(LCURLY); } ;
 COLON		:	':'	;
 COMMA		:	','	;
 ASSIGN		:	'='	;
@@ -194,6 +295,7 @@ PLUS		:	'+'	;
 PLUS_ASSIGN	:	'+='	;
 INC		:	'++'	;
 MINUS		:	'-'	;
+ARROW		:	'->'	;
 MINUS_ASSIGN	:	'-='	;
 DEC		:	'--'	;
 STAR		:	'*'	;
@@ -218,12 +320,18 @@ LOR		:	'||'	;
 BAND		:	'&'	;
 BAND_ASSIGN	:	'&='	;
 LAND		:	'&&'	;
-SEMI		:	';'	;
+SEMI		:	';'	{ terminate(); } ;
+HASH		:	'#'	{ _hashStartsLine = startsLine(); } ;
+HASHHASH	:	'##'	;
+BACKSLASH	:	'\\'	;
+AT		:	'@'	;
+BACKQUOTE	:	'`'	;
 
 
-// Whitespace -- ignored; the SourceStream ends every line in '\n'.
+// Whitespace -- ignored; the SourceStream ends every line in '\n'.  A
+// backslash that ends a line continues it, as in a macro definition.
 WS
-  : ( ' ' | '\t' | '\f' | '\n' | U_SPACE )+
+  : ( ' ' | '\t' | '\f' | '\n' | ('\\' '\n')=> '\\' '\n' | U_SPACE )+
 	{ skip(); }
   ;
 
@@ -240,37 +348,20 @@ ML_COMMENT
 	{ comment(ML_COMMENT_BEGIN, 2); skip(); }
   ;
 
-// character literals
-CHAR_LITERAL :	'\'' ( ESC | ~('\''|'\\') ) '\'' ;
+// character literals, which may hold several characters.  An unclosed one,
+// as an apostrophe in #error text, ends with its line.
+CHAR_LITERAL :	'\'' ( ESC | ~('\''|'\\'|'\n') )* ( '\'' )? ;
 
-// string literals
-STRING_LITERAL : '"' ( ESC | ~('"'|'\\') )* '"' ;
+// string literals; an unclosed one ends with its line.  A prefix such as
+// L or u8 is an identifier of its own.
+STRING_LITERAL : '"' ( ESC | ~('"'|'\\'|'\n') )* ( '"' )? ;
 
 
-// escape sequence -- note that this is a fragment; it can only be called
-//   from another lexer rule -- it will not ever directly return a token to
-//   the parser
+// an escape sequence: a backslash and the character after it, which may be
+// the newline of a continued line.  Any octal, hexadecimal or universal
+// digits that follow are characters of the literal of their own.
 fragment
-ESC :
-	'\\' ( 'n'	|
-	  'r'	|
-	  't'	|
-	  'b'	|
-	  'f'	|
-	  '"'	|
-	  '\''	|
-	  '\\'	|
-	  ('u')+ HEX_DIGIT HEX_DIGIT HEX_DIGIT HEX_DIGIT	|
-	  '0'..'3'
-	  ( options { greedy = true; } :
-	    '0'..'9' ( options { greedy = true; } : '0'..'9' )?
-	  )?	|
-	  '4'..'7' ( options { greedy = true; } : '0'..'9' )?	) ;
-
-
-// hexadecimal digit (again, note it's a fragment!)
-fragment
-HEX_DIGIT : ('0'..'9'|'A'..'F'|'a'..'f') ;
+ESC : '\\' . ;
 
 
 // an identifier, or a keyword.  Besides ASCII, any Unicode letter may
@@ -278,40 +369,29 @@ HEX_DIGIT : ('0'..'9'|'A'..'F'|'a'..'f') ;
 IDENT
   : ('a'..'z'|'A'..'Z'|'_'|'$'|U_LETTER)
 	('a'..'z'|'A'..'Z'|'_'|'0'..'9'|'$'|U_LETTER|U_MARK)*
-	{ $type = identifier(getText()); }
+	{ $type = word(getText()); }
   ;
 
-// a numeric literal, or a DOT.  As in ANTLR 2, only a number that begins
-// with a '.' is a NUM_FLOAT: there, FLOAT_EXTEND set the type of a token of
-// its own, which was not the one the lexer returned.
+// a numeric literal, a DOT or an ELLIPSIS.  A number is a preprocessing
+// number of C: a digit, or a '.' and a digit, and then digits, letters,
+// '_', '.', a digit separator '\'', or a sign after an exponent e, E, p or
+// P.  So it takes in every literal of C23, with any suffix, as one token.
+// Only a number that begins with a '.' is a NUM_FLOAT.
 NUM_INT
   :  '.' { $type = DOT; }
-	(('0'..'9')+ (EXPONENT)? (FLOAT_SUFFIX)? { $type = NUM_FLOAT; })?
-  |  (  '0' // special case for just '0'
-	  (  ('x'|'X') ( options { greedy = true; } : HEX_DIGIT )+ //hex
-	  |  ('0'..'8')+                  // octal
-	  |  FLOAT_EXTEND
-	  )
-	|  ('1'..'9') ('0'..'9')* FLOAT_EXTEND    // non-zero decimal
-	)
-	('l'|'L')?
-  ;
-
-
-fragment FLOAT_EXTEND :
-	(    (  '.' ('0'..'9')* (EXPONENT)? (FLOAT_SUFFIX)?
-	  |  EXPONENT (FLOAT_SUFFIX)?
-	  |  FLOAT_SUFFIX
-	  )
+	(  '..' { $type = ELLIPSIS; }
+	|  '0'..'9' PP_NUMBER_REST { $type = NUM_FLOAT; }
 	)?
+  |  '0'..'9' PP_NUMBER_REST
   ;
 
-// a couple fragments to assist in matching floating point numbers
 fragment
-EXPONENT : ('e'|'E') ('+'|'-')? ('0'..'9')+ ;
-
-fragment
-FLOAT_SUFFIX : ('f'|'F'|'d'|'D') ;
+PP_NUMBER_REST
+  : (  '0'..'9' | 'a'..'z' | 'A'..'Z' | '_' | '.'
+     | { isExponentSign() }?=> ( '+' | '-' )
+     | ( '\'' ('0'..'9'|'a'..'z'|'A'..'Z'|'_') )=> '\''
+     )*
+  ;
 
 // BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.
