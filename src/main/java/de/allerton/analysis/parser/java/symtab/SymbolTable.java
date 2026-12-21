@@ -985,6 +985,8 @@ public class SymbolTable
 	  }
 	} else if (child.getType() == INODE_EXPRESSION) {
 	  expressionType(child);
+	} else if (isTypeDecoration(child)) {
+	  // the type arguments of a call, resolved on their own
 	} else
 	  children.addElement(child);
       }
@@ -1206,7 +1208,12 @@ public class SymbolTable
     // We are looking at this:
     //      "new" ident "(" [parameterList] ")"
     // or:  "new" ident ( "[" [expression] "]" )+
-    TokenAST ident = (TokenAST)children.elementAt(1);
+    // where type arguments and annotations may come before ident.
+    int at = 1;
+    while (at < children.size() - 1 &&
+	   isTypeDecoration((TokenAST)children.elementAt(at)))
+      at++;
+    TokenAST ident = (TokenAST)children.elementAt(at);
     if (ident == null) return null;
     int type = ident.getType();
     HasImports def;
@@ -1620,6 +1627,8 @@ public class SymbolTable
   // first place
   private Reference expr2ref(TokenAST expr) {
     Reference erg = null;
+    // type arguments and annotations are not part of the name
+    if (isTypeDecoration(expr)) return null;
     if (expr.getType() == IDENT) {
       erg = (Reference)this.getRef(expr);
       erg.setNextScope(null);
@@ -1642,7 +1651,10 @@ public class SymbolTable
     if (type != INODE_TYPE)
       throw new RuntimeException("Wrong type in typeLookup(TokenAST)!");
 
-    type = expr.getFirstChild().getType();
+    TokenAST first = (TokenAST)expr.getFirstChild();
+    while (first != null && isTypeDecoration(first))
+      first = (TokenAST)first.getNextSibling();
+    type = (first == null) ? IDENT : first.getType();
     HasImports def;
     switch (type) {
     case LITERAL_boolean: def = pBoolean; break;
@@ -1670,10 +1682,40 @@ public class SymbolTable
     return getArrayOf(def, dimensions);
   }
 
+  /**
+   * Whether expr is the type arguments or annotation of a type or call,
+   * which are resolved on their own.
+   */
+  private static boolean isTypeDecoration(TokenAST expr) {
+    int type = expr.getType();
+    return type == INODE_TYPE_ARGUMENTS || type == INODE_ANNOTATION;
+  }
+
   // this method calculates the type of an expression
   HasImports expressionType(TokenAST expr) {
     int type = expr.getType();
     if (type == INODE_COMMENT) return null;
+
+    // The expressions in a lambda or a switch expression are references
+    // of their own; the type of these, of a method reference and of a
+    // pattern is not calculated.
+    switch (type) {
+    case INODE_LAMBDA:
+    case INODE_SWITCH_EXPR:
+    case INODE_PATTERN:
+    case INODE_TYPE_ARGUMENTS:
+    case INODE_ANNOTATION:
+      return null;
+    case INODE_METHOD_REF:
+      for (TokenAST child = (TokenAST)expr.getFirstChild(); child != null;
+	   child = (TokenAST)child.getNextSibling())
+	if (child.getType() != INODE_COMMENT) {
+	  expressionType(child);  // resolves the names in it
+	  break;
+	}
+      return null;
+    default:
+    }
 
     //System.err.println("   ~~~ "+traverse(expr));
     Vector childrenTypes = null;

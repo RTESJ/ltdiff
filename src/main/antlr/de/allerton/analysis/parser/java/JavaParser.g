@@ -21,6 +21,12 @@
  *
  * changed to: Java 1.3 Grammar!
  *
+ * changed to: Java 25 Grammar, with what came since Java 1.4: assert,
+ * generics, enums, annotations, the enhanced for, varargs, static and
+ * module imports, try with resources, multi-catch, lambdas, method
+ * references, modules, var, switch expressions and rules, yield, text
+ * blocks, records, sealed classes, patterns and compact source files.
+ *
  * Contributing authors:
  *		John Mitchell		johnm@non.net
  *		Terence Parr		parrt@magelang.com
@@ -65,12 +71,25 @@
 
 parser grammar JavaParser;
 
+// Every token the lexer passes on is in the tree, in the order of the
+// source, brackets and parentheses included: the tree is what the
+// differencer compares.  The only tokens the parser makes are those of a
+// shift, ">>" or ">>>", and of their assignments, which the lexer passes on
+// as one GT for every '>', so that a '>' of a shift can also close type
+// arguments, as in List<List<String>>.
+//
+// The parser backtracks where a decision needs more than LL(*), as the
+// many contextual keywords since Java 9 do.  Actions are not run while it
+// backtracks, so only predicates may look at the input there.
+
 options
 {
   tokenVocab = JavaLexer;
   output = AST;
   ASTLabelType = TokenAST;
   superClass = TokenParser;
+  backtrack = true;
+  memoize = true;
 }
 
 @header
@@ -96,6 +115,16 @@ options
 {
   private SymbolTable _symbolTable;
   private boolean _savingExpression = false;
+  /** Whether the members of a compact source file have a class. */
+  private boolean _implicitClass = false;
+
+  // The arguments of a rule that its caller parsed, such as the modifiers
+  // of a definition.  The predicates of a backtracking parser call rules
+  // as their alternatives do, but cannot refer to the labels and local
+  // variables of these, so their arguments are passed in these.
+  private Modifiers _mods;
+  private Reference _type;
+  private Token _name;
 
   public SymbolTable getSymbolTable() { return _symbolTable; }
   public void setSymbolTable(SymbolTable value) { _symbolTable = value; }
@@ -119,6 +148,129 @@ options
   }
 
   ///////////////////////////
+  // Input Tests:          //
+  ///////////////////////////
+
+  /** Whether the k-th token ahead is the identifier word. */
+  private boolean isWord(int k, String word)
+  {
+    return input.LA(k) == IDENT && word.equals(input.LT(k).getText());
+  }
+
+  /** Whether a record declaration starts at the k-th token ahead. */
+  private boolean isRecord(int k)
+  {
+    return isWord(k, "record") && input.LA(k + 1) == IDENT &&
+      (input.LA(k + 2) == LPAREN || input.LA(k + 2) == LT);
+  }
+
+  /**
+   * Whether a yield statement comes next, rather than an expression of a
+   * variable named yield.
+   */
+  private boolean isYield()
+  {
+    if (!isWord(1, "yield")) return false;
+    switch (input.LA(2))
+      {
+      case ASSIGN: case PLUS_ASSIGN: case MINUS_ASSIGN: case STAR_ASSIGN:
+      case DIV_ASSIGN: case MOD_ASSIGN: case SL_ASSIGN: case BAND_ASSIGN:
+      case BXOR_ASSIGN: case BOR_ASSIGN: case GT: case DOT: case LBRACK:
+      case SEMI: case COLON: case COLONCOLON: case ARROW: case INC: case DEC:
+	return false;
+      default:
+	return true;
+      }
+  }
+
+  /**
+   * Whether a module declaration comes next: annotations, then "open
+   * module" or "module" and a name.
+   */
+  private boolean isModuleStart()
+  {
+    int k = 1;
+    while (input.LA(k) == AT)		// skip an annotation
+      {
+	k++;
+	while (input.LA(k) == IDENT && input.LA(k + 1) == DOT) k += 2;
+	if (input.LA(k) != IDENT) return false;
+	k++;
+	if (input.LA(k) == LPAREN)
+	  {
+	    int depth = 0;
+	    do
+	      {
+		int type = input.LA(k++);
+		if (type == LPAREN) depth++;
+		else if (type == RPAREN) depth--;
+		else if (type == Token.EOF) return false;
+	      }
+	    while (depth > 0);
+	  }
+      }
+    if (isWord(k, "open")) k++;
+    return isWord(k, "module") && input.LA(k + 1) == IDENT;
+  }
+
+  /** Whether a modifier, or an annotation, comes next. */
+  private boolean isModifier()
+  {
+    switch (input.LA(1))
+      {
+      case LITERAL_private: case LITERAL_public: case LITERAL_protected:
+      case LITERAL_static: case LITERAL_transient: case LITERAL_final:
+      case LITERAL_abstract: case LITERAL_native: case LITERAL_threadsafe:
+      case LITERAL_synchronized: case LITERAL_volatile: case LITERAL_strictfp:
+      case LITERAL_non_sealed:
+	return true;
+      case LITERAL_default:	// not a label of a switch
+	return input.LA(2) != COLON && input.LA(2) != ARROW;
+      case IDENT:
+	return isWord(1, "sealed");
+      case AT:			// not an annotation type definition
+	return input.LA(2) != LITERAL_interface;
+      default:
+	return false;
+      }
+  }
+
+  ///////////////////////////
+  // Tree Building:        //
+  ///////////////////////////
+
+  /** One token of type for the tokens of an operator, such as ">>". */
+  private TokenAST merge(int type, Token... parts)
+  {
+    StringBuilder text = new StringBuilder();
+    for (Token part : parts) text.append(part.getText());
+    TokenAST first = (TokenAST)parts[0];
+    TokenAST token = new TokenAST(type, text.toString());
+    token.setPosition(first.getPosition());
+    token.setLine(first.getLine());
+    token.setColumn(first.getColumn());
+    return token;
+  }
+
+  /** The type ref, or null for the "var" of an inferred type. */
+  private static Reference typeRef(Reference ref)
+  {
+    if (ref != null && ref.getNextScope() == null &&
+	ref.getDimension() == 0 && "var".equals(ref.getName()))
+      return null;
+    return ref;
+  }
+
+  /** vector with param, a parameter, or with nothing for null. */
+  private static Vector addParameter(Vector vector, Definition param)
+  {
+    if (param == null) return vector;
+    if (vector == null) vector = new Vector();
+    vector.addElement(param);
+    return vector;
+  }
+
+  ///////////////////////////
   // SymbolTable Gateways: //
   ///////////////////////////
 
@@ -130,6 +282,12 @@ options
   public void addImport(Reference ref) {
     _symbolTable.addImport(ref);
     //System.err.println("Import: "+ref.getText());
+  }
+
+  /** The names of a static or module import are pure references. */
+  public void pureReference(Reference ref) {
+    for (Reference scope = ref; scope != null; scope = scope.getNextScope())
+      scope.setPureReference(true);
   }
 
   public void defineClass(Token name, Reference superClass,
@@ -146,7 +304,18 @@ options
     //		 (interfaces != null ? ", int: " + interfaces:""));
   }
 
+  /**
+   * The fields and methods of a compact source file, of Java 25, are
+   * members of a class without name.
+   */
+  public void implicitClass() {
+    if (_implicitClass) return;
+    _implicitClass = true;
+    defineClass(null, null, null, new Modifiers());
+  }
+
   public void defineInterface(Token name, Vector extV, Modifiers mods) {
+    if (name == null) return;
     Object[] ext = null;
     if (extV!=null) {
       ext = new Object[extV.size()];
@@ -180,18 +349,63 @@ options
   }
 
   // After a syntax error in it, a rule goes on without the name it lacks:
-  // the name is null, and so nothing is defined or referenced.
+  // the name is null, and so nothing is defined or referenced.  The
+  // unnamed variable "_" of Java 22 is not defined either.
 
   public void defineVariable(Token name, Reference type, Modifiers mods) {
-    if (name == null) return;
+    if (name == null || name.getText().equals("_")) return;
     _symbolTable.defineVariable((Atom)name, type, mods);
     //System.err.println("Variable: "+name.getText()+" type: "+
     //		 type.getText());
   }
 
+  /** The components of a record, which are its fields. */
+  public void defineComponents(Vector components) {
+    if (components == null) return;
+    for (int i = 0; i < components.size(); i++)
+      {
+	Object[] component = (Object[])components.elementAt(i);
+	defineVariable((Token)component[0], (Reference)component[1],
+		       new Modifiers(MOD_PRIVATE | MOD_FINAL));
+      }
+  }
+
   public Definition defineParameter(Token name, Reference type,
 				    boolean isFinal) {
+    if (name != null && name.getText().equals("_")) return null;
     return _symbolTable.defineParameter((Atom)name, type, isFinal);
+  }
+
+  /**
+   * The scopes of the variables of patterns, innermost first: the token
+   * of the statement or switch label they are in, the scope current at it,
+   * and whether a block for them was opened.  The block is only opened for
+   * a pattern, so that other statements keep their scopes.
+   */
+  private final java.util.ArrayDeque<Object[]> _patternScopes =
+    new java.util.ArrayDeque<>();
+
+  public void openPatternScope(Token owner) {
+    _patternScopes.push(new Object[] { owner, _symbolTable.currentScope(),
+				       Boolean.FALSE });
+  }
+
+  public void closePatternScope() {
+    Object[] scope = _patternScopes.poll();
+    if (scope != null && scope[2] == Boolean.TRUE) popScope();
+  }
+
+  /** The variable of a pattern is in the scope of its statement. */
+  public void definePatternVariable(Token name, Reference type,
+				    Modifiers mods) {
+    Object[] scope = _patternScopes.peek();
+    if (name != null && scope != null && scope[2] == Boolean.FALSE &&
+	scope[1] == _symbolTable.currentScope())
+      {
+	defineBlock((Token)scope[0]);
+	scope[2] = Boolean.TRUE;
+      }
+    defineVariable(name, type, mods);
   }
 
   public void defineLabel(Token tok) {
@@ -206,8 +420,17 @@ options
   }
 
   public void reference(TokenAST ref) {
+    if (ref == null || _symbolTable.currentScope() == null) return;
     _symbolTable.reference(ref);
     //System.err.println("Reference: ");
+  }
+
+  /**
+   * The type tree of a type nothing else resolves, such as a type
+   * argument, is resolved as an expression is.
+   */
+  public void typeReference(TokenAST type) {
+    reference(type);
   }
 
   public void labelReference(Token tok) {
@@ -242,51 +465,109 @@ options
 //   rule for this parser
 compilationUnit
   :	//A compilation unit starts with an optional package definition
-	( packageDefinition )?
+	( (packageStart)=> packageDefinition )?
 
 	// Next we have a series of zero or more import statements
 	( importDefinition )*
 
-	// Wrapping things up with any number of class or interface
-	//    definitions
-	( objectDefinition )*
+	// Wrapping things up with a module declaration, or any number of
+	// class or interface definitions, or the fields and methods of a
+	// compact source file
+	(	{isModuleStart()}?=> moduleDeclaration
+	|	( topLevelDefinition )*
+	)
 
 	EOF
-	{ root_0 = TokenAST.tree(INODE_FILE, "compilationUnit", root_0); }
+	{ if (_implicitClass) popScope();
+	  root_0 = TokenAST.tree(INODE_FILE, "compilationUnit", root_0);
+	}
   ;
 
+// The start of a package statement, which may be annotated
+packageStart
+  :	( annotation )* LITERAL_package
+  ;
 
 // Package statement: "package" followed by an identifier.
 packageDefinition
-  :	LITERAL_package id=identifier SEMI
+  :	( annotation )* LITERAL_package id=identifier SEMI
 	{ root_0 = TokenAST.tree(INODE_MODULE, "packageDef", root_0);
 	  definePackage($id.ref);
 	}
   ;
 
 
-// Import statement: import followed by a package or class name
+// Import statement: import followed by a package or class name, or since
+// Java 5 a static import of members, or since Java 25 a module import
 importDefinition
-  :	LITERAL_import id=identifierStar SEMI
+@init { boolean members = false; }
+  :	LITERAL_import
+	(	LITERAL_static { members = true; }
+	|	{isWord(1, "module") && input.LA(2) == IDENT}?=> IDENT
+		{ members = true; }
+	)?
+	id=identifierStar SEMI
 	{ root_0 = TokenAST.tree(INODE_IMPORT, "importDefinition", root_0);
-	  addImport($id.ref);
+	  if (members) pureReference($id.ref);
+	  else addImport($id.ref);
 	}
   ;
 
-// A type definition in a file is either a class or interface definition.
-objectDefinition
-  :	m=modifiers
-	( classDefinition[$m.mods]
-	| interfaceDefinition[$m.mods]
-	)
-	{ root_0 = TokenAST.tree(INODE_CLASS, "objectDef", root_0); }
+// A definition in a file is a type definition, or a field or method of a
+// compact source file.
+topLevelDefinition
+  :	(modifiers typeDefinitionStart)=> objectDefinition
   |	SEMI
+  |	{ implicitClass(); } field
   ;
+
+// A type definition in a file is a class, interface, enum, record or
+// annotation type definition.
+objectDefinition
+  :	m=modifiers { _mods = $m.mods; } typeDefinition[_mods]
+	{ root_0 = TokenAST.tree(INODE_CLASS, "objectDef", root_0); }
+  ;
+
+// The token after the modifiers of a type definition
+typeDefinitionStart
+  :	LITERAL_class
+  |	LITERAL_interface
+  |	LITERAL_enum
+  |	AT LITERAL_interface
+  |	{isRecord(1)}? IDENT
+  ;
+
+typeDefinition [Modifiers mods]
+  :	classDefinition[mods]
+  |	interfaceDefinition[mods]
+  |	enumDefinition[mods]
+  |	annotationTypeDefinition[mods]
+  |	{isRecord(1)}?=> recordDefinition[mods]
+  ;
+
+
+// A module declaration, of Java 9, is all of a module-info.java:
+// "open module" or "module", which isModuleStart() tells, and its name.
+// Its directives, such as "requires transitive a.b;" or "provides a.B
+// with c.D;", are words, names and commas.
+moduleDeclaration
+  :	( annotation )* IDENT ( IDENT )? identifier
+	LCURLY ( moduleDirective )* RCURLY
+	{ root_0 = TokenAST.tree(INODE_MODULE, "moduleDef", root_0); }
+  ;
+
+moduleDirective
+  :	IDENT ( IDENT | LITERAL_static | DOT | COMMA )* SEMI
+	{ root_0 = TokenAST.tree(INODE_STATEMENT, "moduleDirective", root_0); }
+  ;
+
 
 // A declaration is the creation of a reference or primitive-type variable
 //  Create a separate Type/Var tree for each var in the var list.
 declaration
-  :	m=modifiers t=typeSpec variableDefinitions[null, $t.ref]
+  :	m=modifiers t=typeSpec
+	{ _type = typeRef($t.ref); }
+	variableDefinitions[null, _type]
 	{ root_0 = TokenAST.tree(INODE_VARIABLE, "declaration", root_0); }
   ;
 
@@ -297,20 +578,24 @@ declaration
 modifiers returns [Modifiers mods]
 @init { $mods = new Modifiers(); }
   :
-	(       ( modifier[$mods] )+
+	(       ( {isModifier()}?=> f=modifier { $mods.setModifier($f.flag); } )+
 	  { root_0 = TokenAST.tree(INODE_QUALIFIERS, "modifiers", root_0); }
 	)?
   ;
 
 
-// modifiers for Java classes, interfaces, class/instance vars and methods
-modifier [Modifiers mods]
-  :	LITERAL_private          { mods.setModifier(MOD_PRIVATE); }
-  |	LITERAL_public           { mods.setModifier(MOD_PUBLIC); }
-  |	LITERAL_protected        { mods.setModifier(MOD_PROTECTED); }
-  |	LITERAL_static           { mods.setModifier(MOD_STATIC); }
+// modifiers for Java classes, interfaces, class/instance vars and methods,
+// and annotations, which are modifiers too.  Whether one comes next,
+// isModifier() decides, which the loop of modifiers asks: the predicates
+// of a backtracking parser would not ask modifier.
+modifier returns [int flag]
+@init { $flag = MOD_DEFAULT; }
+  :	LITERAL_private          { $flag = MOD_PRIVATE; }
+  |	LITERAL_public           { $flag = MOD_PUBLIC; }
+  |	LITERAL_protected        { $flag = MOD_PROTECTED; }
+  |	LITERAL_static           { $flag = MOD_STATIC; }
   |	LITERAL_transient
-  |	LITERAL_final            { mods.setModifier(MOD_FINAL); }
+  |	LITERAL_final            { $flag = MOD_FINAL; }
   |	LITERAL_abstract
   |	LITERAL_native
   |	LITERAL_threadsafe
@@ -318,13 +603,57 @@ modifier [Modifiers mods]
     //	|	"const"			// reserved word; leave out
   |	LITERAL_volatile
   |	LITERAL_strictfp
+  |	LITERAL_default		// a default method of an interface
+  |	IDENT			// sealed
+  |	LITERAL_non_sealed
+  |	annotation
+  ;
+
+
+// An annotation, of Java 5.  Its name is that of an annotation type.
+annotation
+  :	AT annotationName
+	(	LPAREN
+		(	(IDENT ASSIGN)=> elementValuePair ( COMMA elementValuePair )*
+		|	elementValue
+		)?
+		RPAREN
+	)?
+	{ root_0 = TokenAST.tree(INODE_ANNOTATION, "annotation", root_0); }
+  ;
+
+annotationName
+  :	identifier
+	{ root_0 = TokenAST.tree(INODE_TYPE, "typeSpec", root_0);
+	  typeReference(root_0);
+	}
+  ;
+
+elementValuePair
+  :	IDENT ASSIGN elementValue
+  ;
+
+elementValue
+  :	annotation
+  |	elementValueArrayInitializer
+  |	constantExpression
+  ;
+
+elementValueArrayInitializer
+  :	LCURLY
+	( elementValue ( (COMMA elementValue)=> COMMA elementValue )* )?
+	( COMMA )?
+	RCURLY
+	{ root_0 = TokenAST.tree(INODE_ARRAY_INITIALIZER, "arrayInit", root_0); }
   ;
 
 
 // A type specification is a type name with possible brackets afterwards
-//   (which would make it an array type).
+//   (which would make it an array type).  Since Java 8, types may be
+//   annotated.
 typeSpec returns [Reference ref]
-  :	(       c=classTypeSpec { $ref = $c.ref; }
+  :	( annotation )*
+	(       c=classTypeSpec { $ref = $c.ref; }
 	|       b=builtInTypeSpec { $ref = $b.ref; } )
 	{ root_0 = TokenAST.tree(INODE_TYPE, "typeSpec", root_0); }
   ;
@@ -332,13 +661,27 @@ typeSpec returns [Reference ref]
 // A class type specification is a class type with possible brackets afterwards
 //   (which would make it an array type).
 classTypeSpec returns [Reference ref]
-  :	i=identifier { $ref = $i.ref; } (LBRACK RBRACK { $ref.increaseDim(); } )*
+  :	c=classType { $ref = $c.ref; }
+	( ( annotation )* LBRACK RBRACK { if ($ref != null) $ref.increaseDim(); } )*
+  ;
+
+// A class type is a (possibly qualified) class name, with the type
+//   arguments of a generic class; each name may be annotated.
+classType returns [Reference ref]
+  :	i=identifier { $ref = $i.ref; }
+	(	typeArguments
+	|	DOT ( annotation )* id=IDENT
+		{ if ($ref != null)
+		    $ref.addScope((Reference)_symbolTable.getRef((Atom)$id));
+		}
+	)*
   ;
 
 // A builtin type specification is a builtin type with possible brackets
 // afterwards (which would make it an array type).
 builtInTypeSpec returns [Reference ref]
-  :	b=builtInType { $ref = $b.ref; } (LBRACK RBRACK { $ref.increaseDim(); } )*
+  :	b=builtInType { $ref = $b.ref; }
+	( ( annotation )* LBRACK RBRACK { if ($ref != null) $ref.increaseDim(); } )*
   ;
 
 // A type name. which is either a (possibly qualified) class name or
@@ -359,6 +702,37 @@ builtInType returns [Reference ref]
   |     f=LITERAL_float    { $ref = (Reference)_symbolTable.getRef((Atom)$f); }
   |     l=LITERAL_long     { $ref = (Reference)_symbolTable.getRef((Atom)$l); }
   |     d=LITERAL_double   { $ref = (Reference)_symbolTable.getRef((Atom)$d); }
+  ;
+
+// The type arguments of a generic type or method, of Java 5; they are
+//   empty for the diamond of Java 7.
+typeArguments
+  :	LT ( typeArgument ( COMMA typeArgument )* )? GT
+	{ root_0 = TokenAST.tree(INODE_TYPE_ARGUMENTS, "typeArguments", root_0); }
+  ;
+
+typeArgument
+  :	(( annotation )* QUESTION)=>
+	( annotation )* QUESTION
+	( ( LITERAL_extends | LITERAL_super ) t=typeSpec
+	  { typeReference($t.tree); }
+	)?
+  |	t2=typeSpec { typeReference($t2.tree); }
+  ;
+
+// The type parameters of a generic class or method, of Java 5
+typeParameters
+  :	LT typeParameter ( COMMA typeParameter )* GT
+	{ root_0 = TokenAST.tree(INODE_TYPE_PARAMETERS, "typeParameters",
+				  root_0);
+	}
+  ;
+
+typeParameter
+  :	( annotation )* IDENT
+	(	LITERAL_extends t=typeSpec { typeReference($t.tree); }
+		( BAND t2=typeSpec { typeReference($t2.tree); } )*
+	)?
   ;
 
 // A (possibly-qualified) java identifier.  We start with the first IDENT
@@ -386,10 +760,13 @@ classDefinition [Modifiers mods]
   Vector interfaces = null;
   Token name = null; }
   :	LITERAL_class n=ident { name = $n.t; }
+	( typeParameters )?
 	// it _might_ have a superclass...
-	( LITERAL_extends s=identifier { superClass = $s.ref; } )?
+	( LITERAL_extends s=classType { superClass = $s.ref; } )?
 	// it might implement some interfaces...
 	( i=implementsClause { interfaces = $i.interfaces; } )?
+	// it might permit some subclasses
+	( permitsClause )?
 	{ defineClass(name, superClass, interfaces, mods); }
 	// now parse the body of the class
 	classBlock[name]
@@ -401,9 +778,17 @@ classDefinition [Modifiers mods]
 // A class can implement several interfaces...
 implementsClause returns [Vector interfaces]
   :       LITERAL_implements        { $interfaces = new Vector(); }
-	id=identifier             { $interfaces.addElement($id.ref); }
-	( COMMA id2=identifier    { $interfaces.addElement($id2.ref); }  )*
+	id=classType              { $interfaces.addElement($id.ref); }
+	( COMMA id2=classType     { $interfaces.addElement($id2.ref); }  )*
 	{ root_0 = TokenAST.tree(INODE_INHERIT, "implementsClause", root_0); }
+  ;
+
+// A sealed class or interface, of Java 17, permits its subclasses.
+permitsClause
+  :	{isWord(1, "permits")}?=> IDENT
+	t=typeSpec { typeReference($t.tree); }
+	( COMMA t2=typeSpec { typeReference($t2.tree); } )*
+	{ root_0 = TokenAST.tree(INODE_INHERIT, "permitsClause", root_0); }
   ;
 
 
@@ -413,13 +798,15 @@ interfaceDefinition[Modifiers mods]
 { Vector ext = null;
   Token name = null; }
   :	LITERAL_interface n=ident { name = $n.t; }
+	( typeParameters )?
 	// it might extend some other interfaces
 	( e=extendsClause { ext = $e.ext; } )?
+	( permitsClause )?
 	{ defineInterface(name, ext, mods); }
 	// now parse the body of the interface (looks like a class...)
 	classBlock[name]
 	{ root_0 = TokenAST.tree(INODE_BLOCK, "interfaceDef", root_0);
-	  popScope();
+	  if (name != null) popScope();
 	}
   ;
 
@@ -427,9 +814,108 @@ interfaceDefinition[Modifiers mods]
 // An interface can extend several interfaces...
 extendsClause returns [Vector ext]
   :       LITERAL_extends           { $ext = new Vector(); }
-	id=identifier             { $ext.addElement($id.ref); }
-	( COMMA id2=identifier    { $ext.addElement($id2.ref); }  )*
+	id=classType              { $ext.addElement($id.ref); }
+	( COMMA id2=classType     { $ext.addElement($id2.ref); }  )*
 	{ root_0 = TokenAST.tree(INODE_INHERIT, "interfaceExtends", root_0); }
+  ;
+
+
+// Definition of an enum, of Java 5: a class with its instances
+enumDefinition [Modifiers mods]
+@init
+{ Vector interfaces = null;
+  Token name = null; }
+  :	LITERAL_enum n=ident { name = $n.t; }
+	( i=implementsClause { interfaces = $i.interfaces; } )?
+	{ defineClass(name, null, interfaces, mods); }
+	enumBlock[name]
+	{ root_0 = TokenAST.tree(INODE_BLOCK, "enumDef", root_0);
+	  popScope();
+	}
+  ;
+
+// The constants of an enum, then the fields of a class
+enumBlock [Token name]
+  :	begin=LCURLY
+	( enumConstant ( (COMMA enumConstant)=> COMMA enumConstant )* )?
+	( COMMA )?
+	( SEMI ( field | SEMI )* )?
+	end=RCURLY
+	{ root_0 = TokenAST.tree(INODE_BLOCK, "classBlock", root_0);
+	  if (name != null) saveBlock(name, $begin, $end, 0);
+	}
+  ;
+
+enumConstant
+  :	( annotation )* id=ident
+	{ defineVariable($id.t, null,
+			 new Modifiers(MOD_PUBLIC | MOD_STATIC | MOD_FINAL));
+	}
+	( LPAREN parameterList RPAREN )?
+	(       { defineClass(null, null, null, new Modifiers()); }
+		classBlock[null]
+		{ popScope(); }
+	)?
+	{ root_0 = TokenAST.tree(INODE_STATEMENT, "enumConstant", root_0); }
+  ;
+
+
+// Definition of a record, of Java 16: a class with its fields in its
+// header
+recordDefinition [Modifiers mods]
+@init
+{ Vector interfaces = null;
+  Token name = null; }
+  :	IDENT n=ident { name = $n.t; }
+	( typeParameters )?
+	c=recordHeader
+	( i=implementsClause { interfaces = $i.interfaces; } )?
+	{ defineClass(name, null, interfaces, mods);
+	  defineComponents($c.components);
+	}
+	classBlock[name]
+	{ root_0 = TokenAST.tree(INODE_BLOCK, "recordDef", root_0);
+	  popScope();
+	}
+  ;
+
+recordHeader returns [Vector components]
+@init { $components = new Vector(); }
+  :	LPAREN
+	(	c=recordComponent
+		{ $components.addElement(new Object[] { $c.componentName, $c.componentType }); }
+		( COMMA c2=recordComponent
+		  { $components.addElement(new Object[] { $c2.componentName, $c2.componentType }); }
+		)*
+	)?
+	RPAREN
+	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "recordHeader",
+				  root_0);
+	}
+  ;
+
+recordComponent returns [Token componentName, Reference componentType]
+  :	( annotation )* t=typeSpec
+	( ( annotation )* ELLIPSIS { if ($t.ref != null) $t.ref.increaseDim(); } )?
+	id=ident
+	{ $componentName = $id.t;
+	  $componentType = $t.ref;
+	  root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "recordComponent",
+				  root_0);
+	}
+  ;
+
+
+// Definition of an annotation type, of Java 5: an interface with
+// elements, which are methods with defaults
+annotationTypeDefinition [Modifiers mods]
+@init { Token name = null; }
+  :	AT LITERAL_interface n=ident { name = $n.t; }
+	{ defineInterface(name, null, mods); }
+	classBlock[name]
+	{ root_0 = TokenAST.tree(INODE_BLOCK, "annotationDef", root_0);
+	  if (name != null) popScope();
+	}
   ;
 
 
@@ -457,27 +943,42 @@ field
   Vector except = null; }
   :	// method, constructor, or variable declaration
 	(	m=modifiers
-	  (	c=ctorHead[$m.mods] compoundStatement[false, $c.name]
-		{ popScope(); }
-		// constructor
-	  |	classDefinition[$m.mods]       // inner class
-	  |	interfaceDefinition[$m.mods]   // inner interface
-	  |	t=typeSpec { type = $t.ref; } // method or variable declaration(s)
-		(	n=ident { name = $n.t; } // the name of the method
+	  (	(typeDefinitionStart)=>
+		{ _mods = $m.mods; } typeDefinition[_mods]
+		// inner class, interface, enum, record or annotation type
+	  |	( typeParameters )?	// of a generic method or constructor
+		(	(IDENT LPAREN)=>
+			{ _mods = $m.mods; } c=ctorHead[_mods]
+			{ _name = $c.name; } compoundStatement[false, _name]
+			{ popScope(); }
+			// constructor
+		|	(IDENT LCURLY)=> n=ident
+			// compact canonical constructor of a record
+			{ defineMethod($n.t, null, null, null, $m.mods);
+			  _name = $n.t; }
+			compoundStatement[false, _name]
+			{ popScope(); }
+		|	t=typeSpec { type = $t.ref; } // method or variable declaration(s)
+			(	(IDENT LPAREN)=> n=ident { name = $n.t; } // the name of the method
 
-		  // parse the formal parameter declarations.
-		  p=parameterDeclarationList { param = $p.param; }
+				// parse the formal parameter declarations.
+				p=parameterDeclarationList { param = $p.param; }
 
-		  (LBRACK RBRACK { type.increaseDim(); } )*
+				( ( annotation )* LBRACK RBRACK
+				  { if (type != null) type.increaseDim(); } )*
 
-		  // get the list of exceptions
-		  ( x=throwsClause { except = $x.except; } )?
-		  { defineMethod(name, type, param, except, $m.mods); }
-		  ( compoundStatement[false, name]
-		  | SEMI
-		  )
-		  { popScope(); }
-		| variableDefinitions[$m.mods, type] SEMI
+				// get the list of exceptions
+				( x=throwsClause { except = $x.except; } )?
+				{ defineMethod(name, type, param, except, $m.mods); }
+				// the default of an element of an annotation type
+				( LITERAL_default elementValue )?
+				( { _name = name; } compoundStatement[false, _name]
+				| SEMI
+				)
+				{ popScope(); }
+			|	{ _mods = $m.mods; _type = type; }
+				variableDefinitions[_mods, _type] SEMI
+			)
 		)
 	  )
 
@@ -509,9 +1010,12 @@ variableDefinitions[Modifiers mods, Reference typeRef]
 //  It can also include possible initialization.
 variableDeclarator[Modifiers mods, Reference typeRef]
 @init { int dim=0; }
-  :	id=ident { dim = typeRef.getDimension(); }
-	(LBRACK RBRACK { typeRef.increaseDim(); } )*
-	{ defineVariable($id.t, typeRef, mods); typeRef.setDimension(dim); }
+  :	id=ident { if (typeRef != null) dim = typeRef.getDimension(); }
+	( ( annotation )* LBRACK RBRACK
+	  { if (typeRef != null) typeRef.increaseDim(); } )*
+	{ defineVariable($id.t, typeRef, mods);
+	  if (typeRef != null) typeRef.setDimension(dim);
+	}
 	( ASSIGN initializer )?
   ;
 
@@ -525,7 +1029,7 @@ arrayInitializer
 		// start a new initializer or start the option
 		// ',' at end?  ANTLR generates proper code by
 		// matching the comma as soon as possible.
-		COMMA initializer
+		(COMMA initializer)=> COMMA initializer
 	  )*
 	  (COMMA)?
 	)?
@@ -561,9 +1065,9 @@ ctorHead [Modifiers mods] returns [Token name]
 
 // This is a list of exception classes that the method is declared to throw
 throwsClause returns [Vector except]
-  :	LITERAL_throws id=identifier { $except = new Vector();
+  :	LITERAL_throws id=classType { $except = new Vector();
 	  $except.addElement($id.ref); }
-	( COMMA id2=identifier  { $except.addElement($id2.ref); }  )*
+	( COMMA id2=classType  { $except.addElement($id2.ref); }  )*
   ;
 
 
@@ -571,9 +1075,8 @@ throwsClause returns [Vector except]
 parameterDeclarationList returns [Vector param]
   :
 	LPAREN
-	( p=parameterDeclaration          { $param = new Vector();
-					    $param.addElement($p.param); }
-	  ( COMMA p2=parameterDeclaration { $param.addElement($p2.param); }  )*
+	( p=parameterDeclaration          { $param = addParameter($param, $p.param); }
+	  ( COMMA p2=parameterDeclaration { $param = addParameter($param, $p2.param); }  )*
 	)?
 	RPAREN
 	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDeclList",
@@ -581,16 +1084,21 @@ parameterDeclarationList returns [Vector param]
 	}
   ;
 
-// A formal parameter.
+// A formal parameter, which may be variable arity since Java 5, or the
+// receiver parameter "this" of Java 8, which is not a variable.
 parameterDeclaration returns [Definition param]
 @init { boolean isFinal = false; }
   :
-	( LITERAL_final { isFinal = true; } )?
-	t=typeSpec id=ident
-	( LBRACK RBRACK { $t.ref.increaseDim(); } )*
-	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDecl", root_0);
-	  $param = defineParameter($id.t, $t.ref, isFinal);
-	}
+	( LITERAL_final { isFinal = true; } | annotation )*
+	t=typeSpec
+	(	( IDENT DOT )? LITERAL_this
+	|	( ( annotation )* ELLIPSIS
+		  { if ($t.ref != null) $t.ref.increaseDim(); } )?
+		id=ident
+		( LBRACK RBRACK { if ($t.ref != null) $t.ref.increaseDim(); } )*
+		{ $param = defineParameter($id.t, $t.ref, isFinal); }
+	)
+	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDecl", root_0); }
   ;
 
 
@@ -617,14 +1125,18 @@ statement
 // A list of statements in curly braces -- start a new scope!
   :	(compoundStatement[true, null]
 
+	  // class, interface, enum or record definition
+	|	(modifiers typeDefinitionStart)=>
+		m=modifiers { _mods = $m.mods; } typeDefinition[_mods]
+
+	  // yield the value of a switch expression, of Java 14
+	|	{isYield()}?=> IDENT expression SEMI
+
 	  // declarations are ambiguous with "ID DOT" relative to expression
 	  // statements.  Must backtrack to be sure.  Could use a semantic
 	  // predicate to test symbol table to see what the type was coming
 	  // up, but that's pretty hard without a symbol table ;)
 	|	(declaration)=> declaration SEMI
-
-	  // class definition
-	|	m=modifiers classDefinition[$m.mods]
 
 	  // An expression statement.  This could be a method call,
 	  // assignment statement, or any other expression evaluated for
@@ -635,7 +1147,8 @@ statement
 	|	id=ident COLON { defineLabel($id.t); } statement
 
 	  // If-else statement
-	|	LITERAL_if LPAREN expression RPAREN statement
+	|	i=LITERAL_if { openPatternScope($i); }
+	  LPAREN expression RPAREN statement
 	  (
 		// CONFLICT: the old "dangling-else" problem...
 		//           ANTLR generates proper code matching
@@ -646,19 +1159,25 @@ statement
 	  :
 		LITERAL_else statement
 	  )?
+	  { closePatternScope(); }
 
-	  // For statement
+	  // For statement, which may be an enhanced for of Java 5
 	|	t=LITERAL_for
 	  LPAREN                      { defineBlock($t); }
-	  forInit         SEMI   // initializer
-	  (expression)?	SEMI   // condition test
-	  (expressionList)?      // updater
+	  (	(forEachVariable COLON)=>
+		forEachVariable COLON expression
+	  |	forInit         SEMI   // initializer
+		(expression)?	SEMI   // condition test
+		(expressionList)?      // updater
+	  )
 	  RPAREN
 	  // statement to loop over
 	  statement                   { popScope(); }
 
 	  // While statement
-	|	LITERAL_while LPAREN expression RPAREN statement
+	|	w=LITERAL_while { openPatternScope($w); }
+	  LPAREN expression RPAREN statement
+	  { closePatternScope(); }
 
 	  // do-while statement
 	|	LITERAL_do statement LITERAL_while LPAREN expression RPAREN SEMI
@@ -673,9 +1192,7 @@ statement
 	|	LITERAL_return (expression)? SEMI
 
 	  // switch/case statement
-	|	LITERAL_switch LPAREN expression RPAREN LCURLY
-	  ( casesGroup )*
-	  RCURLY
+	|	LITERAL_switch LPAREN expression RPAREN switchBlock
 
 	  // exception try-catch block
 	|	tryBlock
@@ -687,14 +1204,39 @@ statement
 	|	LITERAL_synchronized LPAREN expression RPAREN
 	  compoundStatement[true, null]
 
+	  // check an assertion, of Java 1.4
+	|	LITERAL_assert expression ( COLON expression )? SEMI
+
 	  // empty statement
 	|	SEMI)
 	{ root_0 = TokenAST.tree(INODE_STATEMENT, "statement", root_0); }
   ;
 
 
+// The body of a switch: groups of statements after labels, or since
+// Java 14, rules after labels with arrows
+switchBlock
+  :	LCURLY
+	(	(switchLabel ARROW)=> ( switchRule )*
+	|	( casesGroup )*
+	)
+	RCURLY
+  ;
+
+switchRule
+  :	{ openPatternScope(input.LT(1)); }
+	switchLabel ARROW
+	(	expression SEMI
+	|	compoundStatement[true, null]
+	|	LITERAL_throw expression SEMI
+	)
+	{ closePatternScope();
+	  root_0 = TokenAST.tree(INODE_STATEMENT, "switchRule", root_0); }
+  ;
+
 casesGroup
-  :	(    // CONFLICT: to which case group do the statements bind?
+  :	{ openPatternScope(input.LT(1)); }
+	(    // CONFLICT: to which case group do the statements bind?
 	  //           ANTLR generates proper code: it groups the
 	  //           many "case"/"default" labels together then
 	  //           follows them with the statements
@@ -702,10 +1244,51 @@ casesGroup
 	  aCase
 	)+
 	(statement)*
+	{ closePatternScope(); }
   ;
 
 aCase
-  :	(LITERAL_case expression | LITERAL_default) COLON
+  :	switchLabel COLON
+  ;
+
+// A label of a switch: constants, or patterns of Java 21, possibly with a
+// guard
+switchLabel
+  :	LITERAL_case caseLabel ( COMMA caseLabel )*
+	( {isWord(1, "when")}?=> IDENT constantExpression )?
+  |	LITERAL_default
+  ;
+
+caseLabel
+  :	(pattern)=> pattern
+  |	LITERAL_default		// of case null, default
+  |	constantExpression
+  ;
+
+
+// A pattern, of Java 16 and 21: a type with a variable, or a record type
+// with patterns of its components
+pattern
+  :	(typeSpec LPAREN)=> recordPattern
+  |	typePattern
+  ;
+
+typePattern
+  :	m=modifiers t=typeSpec id=ident
+	{ definePatternVariable($id.t, typeRef($t.ref), null);
+	  root_0 = TokenAST.tree(INODE_PATTERN, "typePattern", root_0);
+	}
+  ;
+
+recordPattern
+  :	t=typeSpec { typeReference($t.tree); }
+	LPAREN ( componentPattern ( COMMA componentPattern )* )? RPAREN
+	{ root_0 = TokenAST.tree(INODE_PATTERN, "recordPattern", root_0); }
+  ;
+
+componentPattern
+  :	(pattern)=> pattern
+  |	IDENT			// the unnamed pattern _ of Java 22
   ;
 
 
@@ -718,20 +1301,54 @@ forInit
 	)?
   ;
 
-// an exception handler try/catch block
+// The variable of an enhanced for loop
+forEachVariable
+  :	m=modifiers t=typeSpec id=ident
+	{ defineVariable($id.t, typeRef($t.ref), null);
+	  root_0 = TokenAST.tree(INODE_VARIABLE, "declaration", root_0);
+	}
+  ;
+
+// an exception handler try/catch block, which may have resources since
+// Java 7
 tryBlock
-  :	LITERAL_try compoundStatement[true, null]
+  :	t=LITERAL_try
+	(	{ defineBlock($t); }
+		resourceSpecification compoundStatement[true, null]
+		{ popScope(); }
+	|	compoundStatement[true, null]
+	)
 	(handler)*
 	( LITERAL_finally compoundStatement[true, null] )?
   ;
 
+resourceSpecification
+  :	LPAREN resource ( (SEMI resource)=> SEMI resource )* ( SEMI )? RPAREN
+  ;
 
-// an exception handler
+// A resource is a declaration, or since Java 9 a variable
+resource
+  :	(declaration)=> declaration
+  |	expression
+  ;
+
+
+// an exception handler, which may catch several types since Java 7
 handler
-  :	c=LITERAL_catch LPAREN p=parameterDeclaration RPAREN
+  :	c=LITERAL_catch LPAREN p=catchParameter RPAREN
 	{ defineCatch($c, $p.param); }
 	compoundStatement[false, null]
 	{ popScope(); }
+  ;
+
+catchParameter returns [Definition param]
+@init { boolean isFinal = false; }
+  :	( LITERAL_final { isFinal = true; } | annotation )*
+	t=typeSpec ( BOR t2=typeSpec { typeReference($t2.tree); } )*
+	id=ident
+	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDecl", root_0);
+	  $param = defineParameter($id.t, $t.ref, isFinal);
+	}
   ;
 
 
@@ -742,7 +1359,8 @@ handler
 //           (OPERATOR nextHigherPrecedenceExpression)*
 // which is a standard recursive definition for a parsing an expression.
 // The operators in java have the following precedences:
-//    lowest  (13)  = *= /= %= += -= <<= >>= >>>= &= ^= |=
+//    lowest  (14)  ->  (lambda)
+//            (13)  = *= /= %= += -= <<= >>= >>>= &= ^= |=
 //            (12)  ?:
 //            (11)  ||
 //            (10)  &&
@@ -756,6 +1374,7 @@ handler
 //            ( 2)  * / %
 //            ( 1)  ++ -- +(unary) -(unary)  ~  !  (type)
 //                  []   () (method call)  . (dot -- identifier qualification)
+//                  ::  (method reference)
 //                  new   ()  (explicit parenthesis)
 //
 // the last two are not usually on a precedence chart; I put them in
@@ -784,6 +1403,22 @@ expression
 	}
   ;
 
+// An expression without assignment or lambda, as a label of a switch or
+// an element of an annotation
+constantExpression
+@init { boolean save=false; }
+  :	{ save = !_savingExpression;
+	  _savingExpression = true;
+	}
+	conditionalExpression
+	{ root_0 = TokenAST.tree(INODE_EXPRESSION, "Expression", root_0);
+	  if (save) {
+	    reference(root_0);
+	    _savingExpression = false;
+	  }
+	}
+  ;
+
 
 // This is a list of expressions.
 expressionList
@@ -800,37 +1435,96 @@ parameterList
   ;
 
 
-// assignment expression (level 13)
+// assignment expression (level 13), or a lambda (level 14)
 assignmentExpression
-  :	conditionalExpression
-	(	(	ASSIGN
-	  |   PLUS_ASSIGN
-	  |   MINUS_ASSIGN
-	  |   STAR_ASSIGN
-	  |   DIV_ASSIGN
-	  |   MOD_ASSIGN
-	  |   SR_ASSIGN
-	  |   BSR_ASSIGN
-	  |   SL_ASSIGN
-	  |   BAND_ASSIGN
-	  |   BXOR_ASSIGN
-	  |   BOR_ASSIGN
-	  )
+  :	(lambdaStart)=> lambdaExpression
+  |	conditionalExpression
+	(	assignmentOperator
 	  assignmentExpression
 	  { root_0 = TokenAST.tree(INODE_ASSIGNMENT_EXPR, "AssignmentExpr",
 				    root_0); }
 	)?
   ;
 
+assignmentOperator
+  :	ASSIGN
+  |   PLUS_ASSIGN
+  |   MINUS_ASSIGN
+  |   STAR_ASSIGN
+  |   DIV_ASSIGN
+  |   MOD_ASSIGN
+  |   SL_ASSIGN
+  |   BAND_ASSIGN
+  |   BXOR_ASSIGN
+  |   BOR_ASSIGN
+  |	(GT GT GE)=> g1=GT! g2=GT! g3=GE!
+	{ adaptor.addChild(root_0, merge(BSR_ASSIGN, $g1, $g2, $g3)); }
+  |	(GT GE)=> g4=GT! g5=GE!
+	{ adaptor.addChild(root_0, merge(SR_ASSIGN, $g4, $g5)); }
+  ;
 
-// conditional test (level 12)
+
+// A lambda, of Java 8: its parameters are variables of its own scope,
+// and the expressions of its body are references of their own.
+lambdaStart
+  :	lambdaParameters ARROW
+  ;
+
+lambdaExpression
+@init { boolean saved = false; }
+  :	{ defineBlock(input.LT(1));
+	  saved = _savingExpression;
+	  _savingExpression = false;
+	}
+	lambdaParameters ARROW
+	(	expression
+	|	compoundStatement[false, null]
+	)
+	{ _savingExpression = saved;
+	  popScope();
+	  root_0 = TokenAST.tree(INODE_LAMBDA, "lambda", root_0);
+	}
+  ;
+
+lambdaParameters
+  :	id=ident { defineVariable($id.t, null, null); }
+  |	LPAREN
+	(	(ident (COMMA ident)* RPAREN)=>
+		id2=ident { defineVariable($id2.t, null, null); }
+		( COMMA id3=ident { defineVariable($id3.t, null, null); } )*
+	|	lambdaParameter ( COMMA lambdaParameter )*
+	)?
+	RPAREN
+	{ root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDeclList",
+				  root_0);
+	}
+  ;
+
+lambdaParameter
+  :	m=modifiers t=typeSpec
+	( ( annotation )* ELLIPSIS { if ($t.ref != null) $t.ref.increaseDim(); } )?
+	id=ident
+	( LBRACK RBRACK { if ($t.ref != null) $t.ref.increaseDim(); } )*
+	{ defineVariable($id.t, typeRef($t.ref), null);
+	  root_0 = TokenAST.tree(INODE_DEFINE_ARGUMENTS, "parameterDecl", root_0);
+	}
+  ;
+
+
+// conditional test (level 12); the first result may be any expression,
+// the second a lambda
 conditionalExpression
   :
     logicalOrExpression
-    ( QUESTION conditionalExpression COLON conditionalExpression
+    ( QUESTION assignmentExpression COLON conditionalOperand
 	  { root_0 = TokenAST.tree(INODE_COND_TEST_EXPR, "ConditionalExpr",
 				    root_0); }
 	)?
+  ;
+
+conditionalOperand
+  :	(lambdaStart)=> lambdaExpression
+  |	conditionalExpression
   ;
 
 
@@ -884,10 +1578,19 @@ equalityExpression
   ;
 
 
-// boolean relational expressions (level 5)
+// boolean relational expressions (level 5); instanceof may test a
+// pattern since Java 16
+// The alternatives may not be empty: a backtracking parser would always
+// take an empty one.
 relationalExpression
   :	shiftExpression
-	(       ({ root_0 = TokenAST.tree(INODE_REL_EXPR, "RelationalExpr",
+	(	LITERAL_instanceof
+	  (	(pattern)=> pattern
+	  |	typeSpec
+	  )
+	  { root_0 = TokenAST.tree(INODE_INSTANCE_EXPR, "InstanceExpr",
+				    root_0); }
+	|       ({ root_0 = TokenAST.tree(INODE_REL_EXPR, "RelationalExpr",
 					   root_0); }
 		(	LT
 		|	GT
@@ -895,11 +1598,8 @@ relationalExpression
 		|	GE
 		)
 		shiftExpression
-	  )*
-	|	LITERAL_instanceof typeSpec
-	  { root_0 = TokenAST.tree(INODE_INSTANCE_EXPR, "InstanceExpr",
-				    root_0); }
-	)
+	  )+
+	)?
   ;
 
 
@@ -907,7 +1607,16 @@ relationalExpression
 shiftExpression
   :	additiveExpression
     ( { root_0 = TokenAST.tree(INODE_SHIFT_EXPR, "ShiftExpr", root_0); }
-	  (SL | SR | BSR) additiveExpression)*
+	  shiftOperator additiveExpression)*
+  ;
+
+// The GTs of ">>" and ">>>" make one token.
+shiftOperator
+  :	SL
+  |	(GT GT GT)=> g1=GT! g2=GT! g3=GT!
+	{ adaptor.addChild(root_0, merge(BSR, $g1, $g2, $g3)); }
+  |	(GT GT)=> g4=GT! g5=GT!
+	{ adaptor.addChild(root_0, merge(SR, $g4, $g5)); }
   ;
 
 
@@ -947,7 +1656,7 @@ unaryExpressionNotPlusMinus
 		// operand.  Also, no reason to backtrack if type
 		// keyword like int, float...  The predicate decides as
 		// two tokens of lookahead did in ANTLR 2.
-		(LPAREN builtInType)=>
+		(LPAREN builtInTypeSpec RPAREN)=>
 		LPAREN builtInTypeSpec RPAREN
 		unaryExpression
 		{ root_0 = TokenAST.tree(INODE_CAST_EXPR, "CastExpr", root_0); }
@@ -957,13 +1666,45 @@ unaryExpressionNotPlusMinus
 		// checking needed to parse.
 		// if it _looks_ like a cast, it _is_ a cast;
 		// else it's a "(expr)"
-	|	(LPAREN classTypeSpec RPAREN
-		 unaryExpressionNotPlusMinus)=>
-		LPAREN classTypeSpec RPAREN
-		unaryExpressionNotPlusMinus
+		// Since Java 8, the type may be an intersection, and a lambda
+		// may be cast.
+	|	(LPAREN castType RPAREN castOperand)=>
+		LPAREN castType RPAREN
+		castOperand
 		{ root_0 = TokenAST.tree(INODE_CAST_EXPR, "CastExpr", root_0); }
+
+		// a reference to a method or constructor of a type with type
+		// arguments or brackets, of Java 8
+	|	(typeMethodReferenceStart)=>
+		t=typeSpec { typeReference($t.tree); }
+		COLONCOLON ( typeArguments )? ( IDENT | LITERAL_new )
+		{ root_0 = TokenAST.tree(INODE_METHOD_REF, "MethodRef", root_0); }
+
 	|	postfixExpression
+		// a reference to a method or constructor, of Java 8
+		(	COLONCOLON ( typeArguments )? ( IDENT | LITERAL_new )
+			{ root_0 = TokenAST.tree(INODE_METHOD_REF, "MethodRef",
+						  root_0);
+			}
+		)?
 	)
+  ;
+
+castType
+  :	( annotation )* classTypeSpec ( BAND classType )*
+  ;
+
+castOperand
+  :	(lambdaStart)=> lambdaExpression
+  |	unaryExpressionNotPlusMinus
+  ;
+
+typeMethodReferenceStart
+  :	( annotation )* builtInType ( ( annotation )* LBRACK RBRACK )* COLONCOLON
+  |	( annotation )* identifier typeArguments
+	( DOT ( annotation )* IDENT ( typeArguments )? )*
+	( ( annotation )* LBRACK RBRACK )* COLONCOLON
+  |	( annotation )* identifier ( ( annotation )* LBRACK RBRACK )+ COLONCOLON
   ;
 
 // qualified names, array expressions, method invocation, post inc/dec
@@ -973,7 +1714,7 @@ postfixExpression
 	(       primaryExpression // start with a primary
 
 	  (	// qualified id (id.id.id.id...) -- build the name
-		DOT ( IDENT
+		DOT ( ( typeArguments )? IDENT
 		| LITERAL_this
 		| LITERAL_class
 		| newExpression
@@ -984,7 +1725,7 @@ postfixExpression
 
 		// allow ClassName[].class
 	  |	( LBRACK RBRACK )+
-		DOT LITERAL_class
+		DOT LITERAL_class { makeNode = true; }
 
 		// an array indexing operation
 	  |	LBRACK
@@ -1025,15 +1766,32 @@ primaryExpression
     | LITERAL_null
     | LPAREN expression RPAREN { makeNode = true; }
     | builtInType ( LBRACK RBRACK )* DOT LITERAL_class { makeNode = true; }
+    | switchExpression
     )
 	{ if (makeNode)
 	    root_0 = TokenAST.tree(INODE_PRIMARY_EXPR, "PrimaryExpr", root_0);
 	}
   ;
 
+// A switch expression, of Java 14: the expressions in it are references
+// of their own.
+switchExpression
+@init { boolean saved = false; }
+  :	{ saved = _savingExpression;
+	  _savingExpression = false;
+	}
+	LITERAL_switch LPAREN expression RPAREN switchBlock
+	{ _savingExpression = saved;
+	  root_0 = TokenAST.tree(INODE_SWITCH_EXPR, "SwitchExpr", root_0);
+	}
+  ;
+
 newExpression
 @init { boolean savingBackup = false; }
-  :	LITERAL_new s=type
+  :	LITERAL_new ( typeArguments )? ( annotation )* s=type
+	(	typeArguments
+		( DOT ( annotation )* IDENT ( typeArguments )? )*
+	)?
 	(	LPAREN parameterList RPAREN
 	  (       { defineClass(null, $s.ref, null, new Modifiers());
 		    savingBackup = _savingExpression;
@@ -1069,8 +1827,8 @@ newArrayDeclarator
 	  // as the generated code will stay in this loop as
 	  // long as it sees an LBRACK (proper behavior); the predicate
 	  // says so to ANTLR 3.
-	  (LBRACK)=>
-	  LBRACK
+	  (( annotation )* LBRACK)=>
+	  ( annotation )* LBRACK
 	  (expression)?
 	  RBRACK
 	)+

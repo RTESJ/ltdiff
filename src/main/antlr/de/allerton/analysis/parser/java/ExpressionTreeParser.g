@@ -161,6 +161,15 @@ expression_content [boolean rhs]
 
 	|	LITERAL_this | LITERAL_null | LITERAL_super | constant
 	|	^(INODE_PRIMARY_EXPR primaryExpression[rhs])
+
+		// The expressions of the body of a lambda or of a switch
+		// expression are walked on their own.
+	|	^(INODE_LAMBDA .*)
+	|	^(INODE_SWITCH_EXPR .*)
+	|	^(INODE_METHOD_REF .*)
+
+		// a type the parser refers to, such as a type argument
+	|	typeSpec
 	;
 
 // assignment expression (level 13)
@@ -225,14 +234,24 @@ relationalExpression
 	:	expression[true] ( ( LT | GT | LE | GE ) expression[true] )*
 	;
 instanceExpression
-	:	expression[true] LITERAL_instanceof typeSpec
+	:	expression[true] LITERAL_instanceof
+		( typeSpec | ^(INODE_PATTERN .*) )
 	;
 
 
 // A type specification is a type name with possible brackets afterwards
-//   (which would make it an array type).
+//   (which would make it an array type).  The type arguments and
+//   annotations in it are walked on their own.
 typeSpec
-	:	^(INODE_TYPE type (LBRACK RBRACK)*)
+	:	^(INODE_TYPE typePart+)
+	;
+
+typePart
+	:	identifier[true]
+	|	builtInType
+	|	^(INODE_TYPE_ARGUMENTS .*)
+	|	^(INODE_ANNOTATION .*)
+	|	DOT | IDENT | LBRACK | RBRACK
 	;
 
 // A type name. which is either a (possibly qualified) class name or
@@ -308,7 +327,7 @@ unaryExpression
 unaryExpressionNotPlusMinus
 	:	BNOT expression[true]
 	|	LNOT expression[true]
-	|	^(INODE_CAST_EXPR LPAREN (classTypeSpec | builtInTypeSpec) RPAREN
+	|	^(INODE_CAST_EXPR LPAREN ( typePart | BAND )+ RPAREN
 			expression[true])
 	;
 
@@ -327,7 +346,8 @@ postfixExpression [boolean rhs]
 	(                                       { method = false; }
 	  (	// qualified id (id.id.id.id...) -- build the name
 		DOT
-		( id2=IDENT                         { names.addElement($id2); }
+		( ( ^(INODE_TYPE_ARGUMENTS .*) )?
+		  id2=IDENT                         { names.addElement($id2); }
 		| LITERAL_this                      { names.addElement(null); }
 		| LITERAL_class                     { names.addElement(null); }
 		| ^(INODE_NEW_EXPR newExpression)   { names.addElement(null); }
@@ -365,11 +385,15 @@ primaryExpression [boolean rhs]
 	|	LITERAL_null
 	|	LPAREN expression[rhs] RPAREN
 	|	builtInType ( LBRACK RBRACK )* DOT LITERAL_class
+	|	^(INODE_SWITCH_EXPR .*)
 	;
 
-// The class block of an anonymous class is not walked.
+// The class block of an anonymous class is not walked, nor are type
+// arguments and annotations.
 newExpression
-	:	LITERAL_new t=type
+	:	LITERAL_new ( ^(INODE_TYPE_ARGUMENTS .*) )?
+		( ^(INODE_ANNOTATION .*) )* t=type
+		( ^(INODE_TYPE_ARGUMENTS .*) | ^(INODE_ANNOTATION .*) | DOT | IDENT )*
 		(	LPAREN parameterList[$t.lastID] RPAREN
 			( ^(INODE_BLOCK .*) )?
 
@@ -386,7 +410,7 @@ newExpression
 	;
 
 newArrayDeclarator
-	:	( LBRACK (expression[true])? RBRACK )+
+	:	( ( ^(INODE_ANNOTATION .*) )* LBRACK (expression[true])? RBRACK )+
 	;
 
 // This is an initializer used to set up an array.

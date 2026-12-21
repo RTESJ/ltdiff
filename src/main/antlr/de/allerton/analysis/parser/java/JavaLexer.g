@@ -129,6 +129,31 @@ tokens
   // made by NUM_INT
   DOT;
   NUM_FLOAT;
+
+  // The lexer makes a GT of every '>', so that one of a shift can close
+  // type arguments; the parser makes these of the GTs of a shift.
+  SR;
+  SR_ASSIGN;
+  BSR;
+  BSR_ASSIGN;
+
+  // the nodes of the trees of the syntax since Java 1.4
+  INODE_TYPE_PARAMETERS;
+  INODE_TYPE_ARGUMENTS;
+  INODE_ANNOTATION;
+  INODE_LAMBDA;
+  INODE_METHOD_REF;
+  INODE_SWITCH_EXPR;
+  INODE_PATTERN;
+
+  // keywords since Java 1.4; the other words of the newer syntax, such
+  // as record, var or yield, are identifiers, which the parser tells apart
+  LITERAL_assert;
+  LITERAL_enum;
+  LITERAL_non_sealed;
+
+  // made by NUM_INT
+  ELLIPSIS;
 }
 
 @header
@@ -200,6 +225,8 @@ tokens
     KEYWORDS.put("new", LITERAL_new);
     KEYWORDS.put("true", LITERAL_true);
     KEYWORDS.put("false", LITERAL_false);
+    KEYWORDS.put("assert", LITERAL_assert);
+    KEYWORDS.put("enum", LITERAL_enum);
   }
 
   /** The type of the identifier text: that of a keyword, or IDENT. */
@@ -207,6 +234,30 @@ tokens
   {
     Integer type = KEYWORDS.get(text);
     return (type == null) ? IDENT : type;
+  }
+
+  /**
+   * The type of the identifier the rule matched, which takes in the
+   * "-sealed" of a "non-sealed".
+   */
+  private int identifier()
+  {
+    String text = getText();
+    if (text.equals("non") && follows("-sealed"))
+      {
+	for (int i = "-sealed".length(); i > 0; i--) input.consume();
+	return LITERAL_non_sealed;
+      }
+    return identifier(text);
+  }
+
+  /** Whether word, as a whole word, comes next in the input. */
+  private boolean follows(String word)
+  {
+    for (int i = 0; i < word.length(); i++)
+      if (input.LA(i + 1) != word.charAt(i)) return false;
+    int next = input.LA(word.length() + 1);
+    return !(Character.isLetterOrDigit(next) || next == '_' || next == '$');
   }
 
   /**
@@ -266,10 +317,6 @@ STAR		:	'*'	;
 STAR_ASSIGN	:	'*='	;
 MOD		:	'%'	;
 MOD_ASSIGN	:	'%='	;
-SR		:	'>>'	;
-SR_ASSIGN	:	'>>='	;
-BSR		:	'>>>'	;
-BSR_ASSIGN	:	'>>>='	;
 GE		:	'>='	;
 GT		:	'>'	;
 SL		:	'<<'	;
@@ -285,6 +332,9 @@ BAND		:	'&'	;
 BAND_ASSIGN	:	'&='	;
 LAND		:	'&&'	;
 SEMI		:	';'	{ terminate(); } ;
+ARROW		:	'->'	;
+COLONCOLON	:	'::'	;
+AT		:	'@'	;
 
 // Whitespace -- ignored; the SourceStream ends every line in '\n'.
 WS
@@ -317,9 +367,10 @@ CHAR_LITERAL
   :	'\'' ( ESC | ~('\''|'\\') ) '\''
   ;
 
-// string literals
+// string literals, and the text blocks of Java 15, which are strings too
 STRING_LITERAL
-  :	'"' ( ESC | ~('"'|'\\') )* '"'
+  :	('"""')=> '"""' ( options { greedy = false; } : ESC | ~'\\' )* '"""'
+  |	'"' ( ESC | ~('"'|'\\') )* '"'
   ;
 
 
@@ -339,6 +390,8 @@ ESC
 	|	'"'
 	|	'\''
 	|	'\\'
+	|	's'	// a space, since Java 15
+	|	'\n'	// a line continued, in a text block
 	|	('u')+ HEX_DIGIT HEX_DIGIT HEX_DIGIT HEX_DIGIT
 	|	'0'..'3'
 	  (	options { greedy = true; } :
@@ -361,26 +414,32 @@ HEX_DIGIT : ('0'..'9'|'A'..'F'|'a'..'f') ;
 IDENT
   : ('a'..'z'|'A'..'Z'|'_'|'$'|U_LETTER)
 	('a'..'z'|'A'..'Z'|'_'|'0'..'9'|'$'|U_LETTER|U_MARK)*
-	{ $type = identifier(getText()); }
+	{ $type = identifier(); }
   ;
 
 
-// a numeric literal, or a DOT
+// a numeric literal, a DOT or an ELLIPSIS.  Since Java 7, digits may be
+// separated by underscores, and binary literals begin with 0b.
 NUM_INT
   :	'.' { $type = DOT; }
-	( ('0'..'9')+ (EXPONENT)? (FLOAT_SUFFIX)? { $type = NUM_FLOAT; } )?
-  |	(	'0' // special case for just '0'
-	  (	('x'|'X')
-		// the 'e'|'E' and float suffix stuff look like hex digits,
-		// hence the (...)+ doesn't know when to stop: ambig.  ANTLR
-		// resolves it correctly by matching immediately.
-		( options { greedy = true; } : HEX_DIGIT )+ // hex
-	  |	('0'..'7')+	// octal
-	  )?
-	|	('1'..'9') ('0'..'9')*  // non-zero decimal
-	)
+	(	'..' { $type = ELLIPSIS; }
+	|	DIGITS (EXPONENT)? (FLOAT_SUFFIX)? { $type = NUM_FLOAT; }
+	)?
+  |	'0' ('x'|'X')
+	// the 'e'|'E' and float suffix stuff look like hex digits,
+	// hence the (...)+ doesn't know when to stop: ambig.  ANTLR
+	// resolves it correctly by matching immediately.
+	( options { greedy = true; } : HEX_DIGIT | '_' )*
 	(	('l'|'L')
-	|	(	'.' ('0'..'9')* (EXPONENT)? (FLOAT_SUFFIX)?
+	|	// a hexadecimal floating point number
+		( '.' ( options { greedy = true; } : HEX_DIGIT | '_' )* )?
+		('p'|'P') ('+'|'-')? DIGITS (FLOAT_SUFFIX)?
+		{ $type = NUM_FLOAT; }
+	)?
+  |	'0' ('b'|'B') ('0'|'1'|'_')+ ('l'|'L')?
+  |	DIGITS	// decimal, or octal if it begins with 0
+	(	('l'|'L')
+	|	(	'.' (DIGITS)? (EXPONENT)? (FLOAT_SUFFIX)?
 		|	EXPONENT (FLOAT_SUFFIX)?
 		|	FLOAT_SUFFIX
 		)
@@ -389,9 +448,13 @@ NUM_INT
   ;
 
 
+// digits, which may be separated by underscores
+fragment
+DIGITS : '0'..'9' ( options { greedy = true; } : '0'..'9' | '_' )* ;
+
 // a couple fragments to assist in matching floating point numbers
 fragment
-EXPONENT : ('e'|'E') ('+'|'-')? ('0'..'9')+ ;
+EXPONENT : ('e'|'E') ('+'|'-')? DIGITS ;
 
 
 fragment

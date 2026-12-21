@@ -44,6 +44,9 @@ class ClassDef extends HasImports {
     // Implicitly we subclass java.lang.Object, if nothing else */
     if (superClass==null && !(this instanceof PrimitiveDef))
       superClass = sym.loadClass("java.lang.Object");
+    // java.lang.Object itself has no superclass
+    if (superClass == this)
+      superClass = null;
     if (superInterfaces!=null)
       for (int i=0; i<superInterfaces.length; i++) {
 	if (superInterfaces[i]!=null && 
