@@ -358,6 +358,11 @@ options
       }
   }
 
+  /** The implicit accessor methods of the components of a record. */
+  public void defineAccessors() {
+    _symbolTable.defineAccessors();
+  }
+
   public Definition defineParameter(Token name, Reference type,
                                     boolean isFinal) {
     if (name != null && name.getText().equals("_")) return null;
@@ -893,6 +898,7 @@ recordDefinition [Modifiers mods]
         }
         classBlock[name]
         { root_0 = TokenAST.tree(INODE_BLOCK, "recordDef", root_0);
+          defineAccessors();
           popScope();
         }
   ;

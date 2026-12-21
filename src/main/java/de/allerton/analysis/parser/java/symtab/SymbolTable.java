@@ -296,6 +296,35 @@ public class SymbolTable
     saveDefinition(atom, def);
   }
 
+  /** Defines the accessor methods of the components of the record whose
+   ** scope is current, but those that it declares itself.  Its components
+   ** are its fields that are not static, since it has no others. */
+  public void defineAccessors() {
+    ScopeDef record = currentScope();
+    ArrayList<VariableDef> components = new ArrayList<>();
+    for (Definition def : record.getChildren().values()) {
+      ArrayList<Definition> defs = (def instanceof MultiDef ?
+                                    ((MultiDef)def).getDefs() :
+                                    new ArrayList<>(List.of(def)));
+      VariableDef component = null;
+      boolean declared = false;
+      for (Definition one : defs) {
+        if (one instanceof VariableDef &&
+            ((VariableDef)one).getModifiers() != null &&
+            !((VariableDef)one).getModifiers().isStatic())
+          component = (VariableDef)one;
+        Object[] parameters;
+        if (one instanceof MethodDef &&
+            ((parameters = ((MethodDef)one).getParameters(this)) == null ||
+             parameters.length == 0))
+          declared = true;
+      }
+      if (component != null && !declared) components.add(component);
+    }
+    for (VariableDef component : components)
+      record.add(new AccessorDef(component, this));
+  }
+
   /** Puts the type parameters being parsed, and the references in the
    ** header of their declaration, in the current scope. */
   private void adoptTypeParameters() {
