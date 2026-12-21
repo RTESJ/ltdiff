@@ -25,6 +25,7 @@ package de.allerton.ltdiff;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -35,6 +36,7 @@ import java.awt.GraphicsConfiguration;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.LayoutManager;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Shape;
@@ -69,7 +71,6 @@ import java.util.stream.Stream;
 import javax.accessibility.AccessibleText;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -735,18 +736,7 @@ public class Differencer extends DifferencePanel
       names.add(_file_name);
       names.add(_revision_name);
       _search = new SearchBar(this);
-      JButton toggle = _search.getToggle();
-      // In a panel of its own, so it is not stretched when the header grows.
-      JPanel east = new JPanel(new BorderLayout());
-      east.add(toggle, BorderLayout.NORTH);
-      JPanel center = new JPanel(new BorderLayout());
-      center.add(names, BorderLayout.CENTER);
-      center.add(changeBar(), BorderLayout.SOUTH);
-      header.add(center, BorderLayout.CENTER);
-      header.add(east, BorderLayout.EAST);
-      // Balances the find button, so the file name stays centered.
-      header.add(Box.createRigidArea(toggle.getPreferredSize()),
-		 BorderLayout.WEST);
+      header.add(headerRow(names), BorderLayout.CENTER);
       header.add(_search, BorderLayout.SOUTH);
       header.setBorder(new BevelBorder(BevelBorder.RAISED));
       new Constrain(Differencer.this, header, x_pos, 0, 1, 1,
@@ -766,34 +756,35 @@ public class Differencer extends DifferencePanel
     protected MapCaretListener getListener() { return _listener; }
 
     /**
-     * The row below the file name: buttons for the previous and the next
-     * change, and between them how many changes there are.
+     * The top row of the header: how many changes there are at the left,
+     * names in the middle, and at the right the buttons for the previous
+     * and the next change and for the search bar.
      */
-    private JPanel changeBar()
+    private JPanel headerRow(JPanel names)
     {
-      // No width of its own, like the search bar, to keep the columns even.
-      JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0))
-        {
-          public Dimension getPreferredSize()
-          {
-            return new Dimension(0, super.getPreferredSize().height);
-          }
-
-          public Dimension getMinimumSize() { return getPreferredSize(); }
-        };
-      bar.add(smallButton(label("action.previous_change", "Previous change") +
-                          " (Alt+Up)",
-                          "images/help_up.gif", event -> gotoChange(false)));
-      bar.add(_change_count);
-      bar.add(smallButton(label("action.next_change", "Next change") +
-                          " (Alt+Down)",
-                          "images/help_down.gif", event -> gotoChange(true)));
-      _change_count.setToolTipText(label("label.changes_tip", null));
+      JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
+      buttons.add(smallButton(label("action.previous_change",
+                                    "Previous change") + " (Alt+Up)",
+                              "images/help_up.gif",
+                              event -> gotoChange(false)));
+      buttons.add(smallButton(label("action.next_change", "Next change") +
+                              " (Alt+Down)",
+                              "images/help_down.gif",
+                              event -> gotoChange(true)));
+      buttons.add(_search.getToggle());
       bind(this, KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK,
            "previous-change", event -> gotoChange(false));
       bind(this, KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK,
            "next-change", event -> gotoChange(true));
-      return bar;
+
+      _change_count.setBorder(new EmptyBorder(0, 6, 0, 0));
+      _change_count.setToolTipText(label("label.changes_tip", null));
+
+      JPanel row = new JPanel(new HeaderRow());
+      row.add(_change_count);
+      row.add(names);
+      row.add(buttons);
+      return row;
     }
 
     /**
@@ -843,21 +834,18 @@ public class Differencer extends DifferencePanel
     }
 
     /**
-     * Shows how many changes this text has: the base its deleted and
-     * changed text, the variant its added and changed text.
+     * Shows how many changes this text has: the base its changed and
+     * deleted text, the variant its changed and added text.
      */
     protected void showChanges()
     {
       int[] count = new int[3];
       for (Change change : _changes) count[change.kind]++;
 
-      String text;
-      if (_own_kind == ADDED)
-        text = count[ADDED] + " " + label("label.added", "added") + ", " +
-          count[CHANGED] + " " + label("label.changed", "changed");
-      else
-        text = count[CHANGED] + " " + label("label.changed", "changed") +
-          ", " + count[DELETED] + " " + label("label.deleted", "deleted");
+      String text = count[CHANGED] + " " + label("label.changed", "changed") +
+        ", " + count[_own_kind] + " " +
+        (_own_kind == ADDED ? label("label.added", "added")
+                            : label("label.deleted", "deleted"));
       if (_current >= 0)
         text = (_current + 1) + "/" + _changes.size() + ":  " + text;
       _change_count.setText(text);
@@ -1280,6 +1268,77 @@ public class Differencer extends DifferencePanel
     private void select(int start, int end)
     {
       _area.showSelection(start, end);
+    }
+  }
+
+  /**
+   * Lays out three components in a row: the first at the left, the second
+   * centered in the whole row, and the third at the right.  The middle one
+   * moves right when the first needs the room, and keeps clear of the
+   * third; if the row is too narrow, the first is shortened, then the
+   * middle one.  The width of the first does not count for the preferred
+   * width, so a longer text there does not widen the column.
+   */
+  private static class HeaderRow implements LayoutManager
+  {
+    private static final int GAP = 6;
+
+    public void addLayoutComponent(String name, Component component) {}
+
+    public void removeLayoutComponent(Component component) {}
+
+    public Dimension preferredLayoutSize(Container row)
+    {
+      Dimension middle = row.getComponent(1).getPreferredSize();
+      Dimension right = row.getComponent(2).getPreferredSize();
+      int height =
+        Math.max(row.getComponent(0).getPreferredSize().height,
+                 Math.max(middle.height, right.height));
+      Insets insets = row.getInsets();
+      return new Dimension(middle.width + 2 * (right.width + GAP) +
+                           insets.left + insets.right,
+                           height + insets.top + insets.bottom);
+    }
+
+    public Dimension minimumLayoutSize(Container row)
+    {
+      return preferredLayoutSize(row);
+    }
+
+    public void layoutContainer(Container row)
+    {
+      Insets insets = row.getInsets();
+      int x0 = insets.left;
+      int width = row.getWidth() - insets.left - insets.right;
+      int height = row.getHeight() - insets.top - insets.bottom;
+      Component left = row.getComponent(0);
+      Component middle = row.getComponent(1);
+      Component right = row.getComponent(2);
+      int left_width = left.getPreferredSize().width;
+      int middle_width = middle.getPreferredSize().width;
+      int right_width = Math.min(right.getPreferredSize().width, width);
+
+      int x = (width - middle_width) / 2;
+      x = Math.max(x, left_width + GAP);
+      x = Math.min(x, width - right_width - GAP - middle_width);
+      if (x < 0)
+        {
+          x = 0;
+          middle_width = Math.max(0, width - right_width - GAP);
+        }
+      left_width = Math.min(left_width, Math.max(0, x - GAP));
+
+      place(left, x0, insets.top, left_width, height);
+      place(middle, x0 + x, insets.top, middle_width, height);
+      place(right, x0 + width - right_width, insets.top, right_width, height);
+    }
+
+    /** Places component in the given box, vertically centered. */
+    private void place(Component component, int x, int y, int width,
+                       int height)
+    {
+      int own = Math.min(component.getPreferredSize().height, height);
+      component.setBounds(x, y + (height - own) / 2, width, own);
     }
   }
 
