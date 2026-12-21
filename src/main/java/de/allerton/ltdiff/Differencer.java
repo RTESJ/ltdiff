@@ -56,6 +56,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
@@ -179,6 +181,29 @@ public class Differencer extends DifferencePanel
   private String _title;
 
   /**
+   * The kinds of change counted for each side: text only in the variant,
+   * text replaced, moved or renamed, and text only in the base.
+   */
+  private static final int ADDED = 0;
+  private static final int CHANGED = 1;
+  private static final int DELETED = 2;
+
+  /** A change in one of the texts: its kind and where it is. */
+  private static class Change
+  {
+    int start;
+    int end;
+    int kind;
+
+    Change(int start, int end, int kind)
+    {
+      this.start = start;
+      this.end = end;
+      this.kind = kind;
+    }
+  }
+
+  /**
    *  Constructor
    */
   public Differencer()
@@ -268,11 +293,78 @@ public class Differencer extends DifferencePanel
 	_mapper = mapper;
 	_bar.display(_mapper);
 
-	_base.initialize_highlighter(_mapper.getBaseRanges(), _delete_painter);
+	_base.initialize_highlighter(_mapper.getBaseRanges(), _delete_painter,
+                                     DELETED);
 	_variant.initialize_highlighter(_mapper.getVariantRanges(),
-					  _insert_painter);
+					  _insert_painter, ADDED);
+        pairReplacements();
+        _base.showChanges();
+        _variant.showChanges();
 	repaint();
       }
+    else
+      {
+        _base.showChanges("");
+        _variant.showChanges("");
+      }
+  }
+
+  /**
+   * A deletion in the base and an insertion in the variant at the same
+   * place, apart from white space, are one change: both count as changed.
+   */
+  private void pairReplacements()
+  {
+    String base = _base.getText();
+    String variant = _variant.getText();
+
+    for (Change deleted : _base._changes)
+      if (deleted.kind == DELETED)
+        {
+          int position = _mapper.baseToVariant(deleted.start);
+          Change added = changeAt(_variant._changes, ADDED, position, variant);
+          if (added != null)
+            {
+              deleted.kind = CHANGED;
+              added.kind = CHANGED;
+            }
+        }
+    // The mapping need not be symmetric, so look from the variant too.
+    for (Change added : _variant._changes)
+      if (added.kind == ADDED)
+        {
+          int position = _mapper.variantToBase(added.start);
+          Change deleted = changeAt(_base._changes, DELETED, position, base);
+          if (deleted != null)
+            {
+              deleted.kind = CHANGED;
+              added.kind = CHANGED;
+            }
+        }
+  }
+
+  /**
+   * The change of the given kind at position in text, or separated from it
+   * only by white space; null if there is none.
+   */
+  private static Change changeAt(List<Change> changes, int kind,
+                                 int position, String text)
+  {
+    for (Change change : changes)
+      if (change.kind == kind &&
+          (change.start <= position && position <= change.end ||
+           isBlank(text, Math.min(position, change.start),
+                   Math.max(position, change.start))))
+        return change;
+    return null;
+  }
+
+  /** Whether text has only white space from start to end. */
+  private static boolean isBlank(String text, int start, int end)
+  {
+    for (int i = Math.max(start, 0); i < Math.min(end, text.length()); i++)
+      if (!Character.isWhitespace(text.charAt(i))) return false;
+    return true;
   }
 
   /**
@@ -608,6 +700,18 @@ public class Differencer extends DifferencePanel
     private JLabel _revision_name = new JLabel(" ");
     private SearchBar _search;
 
+    /** The changes in this text, in order. */
+    private final List<Change> _changes = new ArrayList<>();
+
+    /** The kind of the changes not in the other text: ADDED or DELETED. */
+    private int _own_kind;
+
+    /** The index of the change at the caret, or -1. */
+    private int _current = -1;
+
+    /** Counts the changes, and tells which one is at the caret. */
+    private final JLabel _change_count = new JLabel(" ");
+
     /**
      *  Constructor support method
      */
@@ -617,7 +721,9 @@ public class Differencer extends DifferencePanel
       super();
       setEditable(false);
 
+      _own_kind = (x_pos == 0) ? DELETED : ADDED;
       addCaretListener(_listener);
+      addCaretListener(event -> caretMoved());
       getCaret().setBlinkRate(0);
       getCaret().setVisible(true);
 
@@ -633,7 +739,10 @@ public class Differencer extends DifferencePanel
       // In a panel of its own, so it is not stretched when the header grows.
       JPanel east = new JPanel(new BorderLayout());
       east.add(toggle, BorderLayout.NORTH);
-      header.add(names, BorderLayout.CENTER);
+      JPanel center = new JPanel(new BorderLayout());
+      center.add(names, BorderLayout.CENTER);
+      center.add(changeBar(), BorderLayout.SOUTH);
+      header.add(center, BorderLayout.CENTER);
       header.add(east, BorderLayout.EAST);
       // Balances the find button, so the file name stays centered.
       header.add(Box.createRigidArea(toggle.getPreferredSize()),
@@ -656,6 +765,133 @@ public class Differencer extends DifferencePanel
 
     protected MapCaretListener getListener() { return _listener; }
 
+    /**
+     * The row below the file name: buttons for the previous and the next
+     * change, and between them how many changes there are.
+     */
+    private JPanel changeBar()
+    {
+      // No width of its own, like the search bar, to keep the columns even.
+      JPanel bar = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0))
+        {
+          public Dimension getPreferredSize()
+          {
+            return new Dimension(0, super.getPreferredSize().height);
+          }
+
+          public Dimension getMinimumSize() { return getPreferredSize(); }
+        };
+      bar.add(smallButton(label("action.previous_change", "Previous change") +
+                          " (Alt+Up)",
+                          "images/help_up.gif", event -> gotoChange(false)));
+      bar.add(_change_count);
+      bar.add(smallButton(label("action.next_change", "Next change") +
+                          " (Alt+Down)",
+                          "images/help_down.gif", event -> gotoChange(true)));
+      _change_count.setToolTipText(label("label.changes_tip", null));
+      bind(this, KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK,
+           "previous-change", event -> gotoChange(false));
+      bind(this, KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK,
+           "next-change", event -> gotoChange(true));
+      return bar;
+    }
+
+    /**
+     * Selects the next or previous change from the selection, wrapping
+     * around the end of the text.
+     */
+    protected void gotoChange(boolean forward)
+    {
+      if (_changes.isEmpty()) return;
+      int at = getSelectionStart();
+      boolean nothing_selected = getSelectionEnd() == at;
+      int index = -1;
+      if (forward)
+        {
+          for (int i = 0; i < _changes.size() && index < 0; i++)
+            {
+              int start = _changes.get(i).start;
+              if (start > at || nothing_selected && start == at) index = i;
+            }
+          if (index < 0) index = 0;
+        }
+      else
+        {
+          for (int i = _changes.size() - 1; i >= 0 && index < 0; i--)
+            if (_changes.get(i).start < at) index = i;
+          if (index < 0) index = _changes.size() - 1;
+        }
+      Change change = _changes.get(index);
+      showSelection(change.start, change.end);
+    }
+
+    /** Shows which change is at the caret, if it moved to another one. */
+    private void caretMoved()
+    {
+      int at = getSelectionStart();
+      int index = -1;
+      for (int i = 0; i < _changes.size() && index < 0; i++)
+        {
+          Change change = _changes.get(i);
+          if (change.start <= at && at < change.end) index = i;
+        }
+      if (index != _current)
+        {
+          _current = index;
+          showChanges();
+        }
+    }
+
+    /**
+     * Shows how many changes this text has: the base its deleted and
+     * changed text, the variant its added and changed text.
+     */
+    protected void showChanges()
+    {
+      int[] count = new int[3];
+      for (Change change : _changes) count[change.kind]++;
+
+      String text;
+      if (_own_kind == ADDED)
+        text = count[ADDED] + " " + label("label.added", "added") + ", " +
+          count[CHANGED] + " " + label("label.changed", "changed");
+      else
+        text = count[CHANGED] + " " + label("label.changed", "changed") +
+          ", " + count[DELETED] + " " + label("label.deleted", "deleted");
+      if (_current >= 0)
+        text = (_current + 1) + "/" + _changes.size() + ":  " + text;
+      _change_count.setText(text);
+    }
+
+    /** Shows message instead of the changes, which are not known. */
+    protected void showChanges(String message)
+    {
+      _changes.clear();
+      _current = -1;
+      _change_count.setText(message.isEmpty() ? " " : message);
+    }
+
+    /** Selects start to end, centering it vertically if it is not shown. */
+    protected void showSelection(int start, int end)
+    {
+      try
+        {
+          Rectangle shown = modelToView2D(start).getBounds();
+          Rectangle visible = getVisibleRect();
+          if (!visible.contains(shown))
+            scrollRectToVisible
+              (new Rectangle(shown.x,
+                             Math.max(0, shown.y -
+                                      (visible.height - shown.height) / 2),
+                             shown.width, visible.height));
+        }
+      catch (BadLocationException error) {}     // just do not scroll
+      setCaretPosition(start);
+      moveCaretPosition(end);
+      // The focus may be elsewhere, and then the caret would hide it.
+      getCaret().setSelectionVisible(true);
+    }
+
     protected void load(File name)
       throws FileNotFoundException, IOException
     {
@@ -670,6 +906,7 @@ public class Differencer extends DifferencePanel
     {
       Highlighter highlighter = getHighlighter();
       highlighter.removeAllHighlights();
+      showChanges(label("label.computing_changes", "Comparing…"));
       read(reader, null);
       if (version == null) _file_name.setText(name.getName());
       else _file_name.setText(name.getName() + "[" + version + "]");
@@ -678,13 +915,22 @@ public class Differencer extends DifferencePanel
       _revision_name.setText(" ");
     }
     
+    /**
+     * Highlights the changes in pattern, and records them: text without a
+     * counterpart, also with renamed names in it, as own_kind; moved and
+     * renamed text as CHANGED.
+     */
     protected void
     initialize_highlighter(DifferenceMapper.MapperRanges pattern,
-			   Painter default_painter)
+			   Painter default_painter, int own_kind)
     {
       DefaultHighlighter highlighter = (DefaultHighlighter)getHighlighter();
+      String text = getText();
 
       highlighter.setDrawsLayeredHighlights(false);
+      _own_kind = own_kind;
+      _changes.clear();
+      _current = -1;
 
       for (int i = 0, start = 0, size = pattern.getSizeOf(); i < size; i++)
 	{
@@ -712,6 +958,13 @@ public class Differencer extends DifferencePanel
 		else
 		  end = current.getEndPosition();
 
+              // A renamed name in inserted text is inserted text too.
+	      if (current == null ||
+                  current.getType() == DifferenceMapper.RENAME_INSERT)
+                addChange(text, start, end, own_kind);
+              else if (current.getType() != DifferenceMapper.UP_BLOCK)
+                addChange(text, start, end, CHANGED);
+
 	      if (current == null)
 		highlighter.addHighlight(start, end, default_painter);
 	      else switch (current.getType())
@@ -735,6 +988,29 @@ public class Differencer extends DifferencePanel
 
 	  start = pattern.getPointAt(i);
 	}
+      caretMoved();
+    }
+
+    /**
+     * Records start to end, without white space around it, as a change of
+     * kind.  It joins the last change if that has the same kind and only
+     * white space lies between them.
+     */
+    private void addChange(String text, int start, int end, int kind)
+    {
+      start = Math.max(start, 0);
+      end = Math.min(end, text.length());
+      while (start < end && Character.isWhitespace(text.charAt(start)))
+        start++;
+      while (start < end && Character.isWhitespace(text.charAt(end - 1)))
+        end--;
+      if (start >= end) return;
+
+      Change last = _changes.isEmpty() ? null : _changes.get(_changes.size() - 1);
+      if (last != null && last.kind == kind && isBlank(text, last.end, start))
+        last.end = Math.max(last.end, end);
+      else
+        _changes.add(new Change(start, end, kind));
     }
 
     protected class MapCaretListener implements CaretListener
@@ -883,27 +1159,7 @@ public class Differencer extends DifferencePanel
     private JButton button(String tip, String icon_path,
 			   ActionListener listener)
     {
-      JButton button = new JButton(new ImageIcon(Differencer.class
-						 .getResource(icon_path)));
-      button.setToolTipText(tip);
-      button.setMargin(new Insets(0, 0, 0, 0));
-      button.setFocusable(false);	// keep typing in the search field
-      button.addActionListener(listener);
-      return button;
-    }
-
-    private void bind(JComponent component, int key, int modifiers,
-		      String name, ActionListener listener)
-    {
-      component.getInputMap().put(KeyStroke.getKeyStroke(key, modifiers),
-				  name);
-      component.getActionMap().put(name, new AbstractAction()
-	{
-	  public void actionPerformed(ActionEvent event)
-	  {
-	    listener.actionPerformed(event);
-	  }
-	});
+      return smallButton(tip, icon_path, listener);
     }
 
     protected void open()
@@ -1023,23 +1279,38 @@ public class Differencer extends DifferencePanel
     /** Selects start to end, centering it vertically if it is not shown. */
     private void select(int start, int end)
     {
-      try
-	{
-	  Rectangle match = _area.modelToView2D(start).getBounds();
-	  Rectangle visible = _area.getVisibleRect();
-	  if (!visible.contains(match))
-	    _area.scrollRectToVisible
-	      (new Rectangle(match.x,
-			     Math.max(0, match.y
-				      - (visible.height - match.height) / 2),
-			     match.width, visible.height));
-	}
-      catch (BadLocationException error) {}	// just do not scroll
-      _area.setCaretPosition(start);
-      _area.moveCaretPosition(end);
-      // The search field has the focus, so the caret would hide it.
-      _area.getCaret().setSelectionVisible(true);
+      _area.showSelection(start, end);
     }
+  }
+
+  /**
+   * A button with just an icon and a tooltip, which does not take the
+   * focus, so typing goes on in the search field or the text.
+   */
+  private static JButton smallButton(String tip, String icon_path,
+                                     ActionListener listener)
+  {
+    JButton button =
+      new JButton(new ImageIcon(Differencer.class.getResource(icon_path)));
+    button.setToolTipText(tip);
+    button.setMargin(new Insets(0, 0, 0, 0));
+    button.setFocusable(false);
+    button.addActionListener(listener);
+    return button;
+  }
+
+  /** Lets the key with modifiers call listener while component has the focus. */
+  private static void bind(JComponent component, int key, int modifiers,
+                           String name, ActionListener listener)
+  {
+    component.getInputMap().put(KeyStroke.getKeyStroke(key, modifiers), name);
+    component.getActionMap().put(name, new AbstractAction()
+      {
+        public void actionPerformed(ActionEvent event)
+        {
+          listener.actionPerformed(event);
+        }
+      });
   }
 
   /**
