@@ -51,6 +51,10 @@ public abstract class Renaming
   /** Compiled rules, keyed by rule file URL; compiling DRL is expensive. */
   private static final Map<String, KieBase> KIE_BASES = new HashMap<>();
 
+  /** The package a rule file declares. */
+  private static final java.util.regex.Pattern RULE_PACKAGE =
+    java.util.regex.Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)");
+
   private Hashtable referenceMapping; // key: definition FROM 
                                       // value: another hashtable:
                                          // key: definition TO
@@ -153,7 +157,12 @@ public abstract class Renaming
       "1.0.0"));
     try (java.io.InputStream in = ruleFile.openStream())
       {
-	kfs.write("src/main/resources/" + file, in.readAllBytes());
+	byte[] rules = in.readAllBytes();
+	// Drools expects a rule file in the folder of the package it declares.
+	java.util.regex.Matcher pkg = RULE_PACKAGE.matcher(
+	  new String(rules, java.nio.charset.StandardCharsets.UTF_8));
+	String folder = pkg.find() ? pkg.group(1).replace('.', '/') + "/" : "";
+	kfs.write("src/main/resources/" + folder + file, rules);
       }
     catch (java.io.IOException e)
       {

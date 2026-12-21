@@ -92,14 +92,15 @@ when
   Comparison(type == "references", name == $def, similarTo == $other,
              $s2 : similarity, $r2 : relevance)
   Comparison(type == "block", name == $def, similarTo == $other,
-             $s3 : similarity, $r3 : relevance)
+             $s3 : similarity, $r3 : relevance,
+             drbScore($s1, $s2, $r2, similarity, relevance) >=
+               Thresholds.BOUND_DRB)
   not Comparison(type == "definition", name == $def,
                  similarTo != $other, similarity > $s1)
   not Comparison(type == "references", name == $def,
                  similarTo != $other, similarity > $s2)
   not Comparison(type == "block", name == $def,
                  similarTo != $other, similarity > $s3)
-  eval(drbScore($s1, $s2, $r2, $s3, $r3) >= Thresholds.BOUND_DRB)
 then
   modify($fact) {
     setRenamed(true),
@@ -118,12 +119,12 @@ when
   Comparison(type == "definition", name == $def,
              $other : similarTo, $s1 : similarity)
   Comparison(type == "reference", name == $def, similarTo == $other,
-             $s2 : similarity, $r2 : relevance)
+             $s2 : similarity, $r2 : relevance,
+             drScore($s1, similarity, relevance) >= Thresholds.BOUND_DR)
   not Comparison(type == "definition", name == $def,
                  similarTo != $other, similarity > $s1)
   not Comparison(type == "reference", name == $def,
                  similarTo != $other, similarity > $s2)
-  eval(drScore($s1, $s2, $r2) >= Thresholds.BOUND_DR)
 then
   modify($fact) {
     setRenamed(true),
@@ -140,12 +141,12 @@ when
   Comparison(type == "references", name == $def,
              $other : similarTo, $s2 : similarity, $r2 : relevance)
   Comparison(type == "block", name == $def, similarTo == $other,
-             $s3 : similarity, $r3 : relevance)
+             $s3 : similarity, $r3 : relevance,
+             rbScore($s2, $r2, similarity, relevance) >= Thresholds.BOUND_RB)
   not Comparison(type == "references", name == $def,
                  similarTo != $other, similarity > $s2)
   not Comparison(type == "block", name == $def,
                  similarTo != $other, similarity > $s3)
-  eval(rbScore($s2, $r2, $s3, $r3) >= Thresholds.BOUND_RB)
 then
   modify($fact) {
     setRenamed(true),
@@ -179,12 +180,12 @@ when
   Comparison(type == "definition", name == $def,
              $other : similarTo, $s1 : similarity)
   Comparison(type == "block", name == $def, similarTo == $other,
-             $s3 : similarity, $r3 : relevance >= Thresholds.RELEVANCE_DB)
+             $s3 : similarity, $r3 : relevance >= Thresholds.RELEVANCE_DB,
+             dbScore($s1, similarity, relevance) >= Thresholds.BOUND_DB)
   not Comparison(type == "definition", name == $def,
                  similarTo != $other, similarity > $s1)
   not Comparison(type == "block", name == $def,
                  similarTo != $other, similarity > $s3)
-  eval(dbScore($s1, $s3, $r3) >= Thresholds.BOUND_DB)
 then
   modify($fact) {
     setRenamed(true),
@@ -217,8 +218,8 @@ rule "renameDN"
 when
   $fact : DefinitionFact(renamed == false, $def : name)
   Comparison(type == "definition", name == $def, similarity == 100,
-             $other : similarTo != null)
-  eval($def.getName().equals($other.getName()))
+             $other : similarTo != null,
+             $def.getName().equals(similarTo.getName()))
   not Comparison(type == "references", name == $def)
 then
   modify($fact) {
