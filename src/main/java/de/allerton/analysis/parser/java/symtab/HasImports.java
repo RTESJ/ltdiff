@@ -8,8 +8,10 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.parser.Type;
@@ -41,6 +43,32 @@ public abstract class HasImports extends ScopeDef implements Type {
   }
 
   abstract Object[] getSuperInterfaces();
+
+  /** The type parameters of a generic type, in their order. */
+  private transient ArrayList<TypeParameterDef> typeParameters;
+
+  /** Returns the type parameters, in their order; none for a type that is
+   ** not generic. */
+  List<TypeParameterDef> getTypeParameters() {
+    return (typeParameters != null ? typeParameters :
+            Collections.<TypeParameterDef>emptyList());
+  }
+
+  /** Sets the type parameters of a generic type. */
+  void setTypeParameters(ArrayList<TypeParameterDef> parameters) {
+    typeParameters = parameters;
+  }
+
+  /** Returns the super class and interfaces with their type arguments,
+   ** those that are known. */
+  List<HasImports> getGenericSupertypes() {
+    ArrayList<HasImports> result = new ArrayList<>();
+    Object[] supertypes = getSuperInterfaces();
+    for (int i = 0; supertypes != null && i < supertypes.length; i++)
+      if (supertypes[i] instanceof HasImports)
+        result.add((HasImports)supertypes[i]);
+    return result;
+  }
 
   /** This method is needed to distinguish between relfected classes and
    ** interfaces which are both represented by a DummyClass */

@@ -23,6 +23,11 @@ class ClassDef extends HasImports {
 
   private Modifiers mods;
 
+  /** The super class and interfaces with their type arguments, after type
+   ** resolution; null for one without. */
+  private transient HasImports genericSuperClass;
+  private transient HasImports[] genericSuperInterfaces;
+
   ClassDef(String name, ScopeDef parentScope, Atom atom, SymbolTable table,
            Modifiers mods) {
     super(name, parentScope, atom, table);
@@ -38,8 +43,11 @@ class ClassDef extends HasImports {
     Reference ref = null;
     if (superClass!=null && superClass instanceof Reference) {
       superClass = sym.resolveType(ref = (Reference)superClass, this);
-      if (superClass != null)
+      if (superClass != null) {
         sym.addReferences(ref, (Definition)superClass);
+        genericSuperClass =
+          sym.parameterize((HasImports)superClass, ref, this);
+      }
     }
     // Implicitly we subclass java.lang.Object, if nothing else */
     if (superClass==null && !(this instanceof PrimitiveDef))
@@ -47,16 +55,35 @@ class ClassDef extends HasImports {
     // java.lang.Object itself has no superclass
     if (superClass == this)
       superClass = null;
-    if (superInterfaces!=null)
+    if (superInterfaces!=null) {
+      genericSuperInterfaces = new HasImports[superInterfaces.length];
       for (int i=0; i<superInterfaces.length; i++) {
         if (superInterfaces[i]!=null && 
             superInterfaces[i] instanceof Reference) {
           superInterfaces[i] =
             sym.resolveType(ref = (Reference)superInterfaces[i], this);
-          if (superInterfaces[i] != null)
+          if (superInterfaces[i] != null) {
             sym.addReferences(ref, (Definition)superInterfaces[i]);
+            genericSuperInterfaces[i] =
+              sym.parameterize((HasImports)superInterfaces[i], ref, this);
+          }
         }
       }
+    }
+  }
+
+  /** The super class and interfaces, with their type arguments. */
+  List<HasImports> getGenericSupertypes() {
+    ArrayList<HasImports> result = new ArrayList<>();
+    if (genericSuperClass != null) result.add(genericSuperClass);
+    else if (superClass instanceof HasImports)
+      result.add((HasImports)superClass);
+    for (int i = 0; superInterfaces != null && i < superInterfaces.length; i++)
+      if (genericSuperInterfaces != null && genericSuperInterfaces[i] != null)
+        result.add(genericSuperInterfaces[i]);
+      else if (superInterfaces[i] instanceof HasImports)
+        result.add((HasImports)superInterfaces[i]);
+    return result;
   }
     
   public Modifiers getModifiers() { return mods; }

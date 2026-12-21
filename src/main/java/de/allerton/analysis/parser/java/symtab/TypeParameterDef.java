@@ -1,6 +1,7 @@
 package de.allerton.analysis.parser.java.symtab;
 
 import java.util.ArrayList;
+import java.util.List;
 import de.allerton.analysis.suffix.Atom;
 
 /**
@@ -22,24 +23,49 @@ class TypeParameterDef extends ClassDef {
     this.bounds = bounds;
   }
 
+  /** A type parameter of a class that was not parsed, of owner, whose
+   ** bounds setBounds sets. */
+  TypeParameterDef(String name, HasImports owner, SymbolTable table) {
+    super(name, null, null, table, null);
+    setParentScope(owner);
+  }
+
   /**
    * Resolves the bounds in the scope of the declaration, where the other
    * type parameters are, too.  A bound that would make a type parameter
    * its own bound, which is an error, is dropped.
    */
   void resolveTypes(SymbolTable sym) {
-    HasImports superClass = null;
-    ArrayList<Object> interfaces = new ArrayList<>();
     for (int i = 0; bounds != null && i < bounds.length; i++) {
       if (bounds[i] instanceof Reference) {
         Reference ref = (Reference)bounds[i];
         HasImports type = sym.resolveType(ref, getParentScope());
         if (type != null) sym.addReferences(ref, type);
         if (type instanceof TypeParameterDef && boundBy(type)) type = null;
-        bounds[i] = type;
+        bounds[i] = sym.parameterize(type, ref, getParentScope());
       }
+    }
+    applyBounds(sym);
+  }
+
+  /** Sets the resolved bounds, with their type arguments. */
+  void setBounds(HasImports[] resolved, SymbolTable sym) {
+    bounds = resolved;
+    for (int i = 0; i < bounds.length; i++)
+      if (bounds[i] instanceof TypeParameterDef &&
+          boundBy((HasImports)bounds[i]))
+        bounds[i] = null;
+    applyBounds(sym);
+  }
+
+  /** Makes the bounds, without their type arguments, the super class and
+   ** interfaces, which lookups use. */
+  private void applyBounds(SymbolTable sym) {
+    HasImports superClass = null;
+    ArrayList<Object> interfaces = new ArrayList<>();
+    for (int i = 0; bounds != null && i < bounds.length; i++) {
       if (!(bounds[i] instanceof HasImports)) continue;
-      HasImports type = (HasImports)bounds[i];
+      HasImports type = ParameterizedDef.raw((HasImports)bounds[i]);
       if (i == 0 && !type.isInterface()) superClass = type;
       else interfaces.add(type);
     }
@@ -59,6 +85,14 @@ class TypeParameterDef extends ClassDef {
     return type == this;
   }
 
+  /** The bounds with their type arguments, or java.lang.Object. */
+  List<HasImports> getGenericSupertypes() {
+    ArrayList<HasImports> result = getBounds();
+    if (result.isEmpty() && getSuperClass() instanceof HasImports)
+      result.add((HasImports)getSuperClass());
+    return result;
+  }
+
   /** The resolved bounds. */
   ArrayList<HasImports> getBounds() {
     ArrayList<HasImports> result = new ArrayList<>();
@@ -74,7 +108,8 @@ class TypeParameterDef extends ClassDef {
   HasImports erasure() {
     Object first =
       (bounds != null && bounds.length > 0 ? bounds[0] : getSuperClass());
-    return (first instanceof HasImports ? (HasImports)first : null);
+    return (first instanceof HasImports ?
+            ParameterizedDef.raw((HasImports)first) : null);
   }
 
   /**

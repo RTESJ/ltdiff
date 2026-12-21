@@ -57,6 +57,24 @@ class DummyMethod extends MethodDef implements Constants {
   /** nothing to resolve... */
   void resolveTypes(SymbolTable sym) { }
 
+  /** The return type with its type parameters and type arguments, when it
+   ** is first needed; null until then. */
+  private transient HasImports genericType;
+
+  /** Returns the return type with its type parameters and arguments. */
+  HasImports getGenericType(SymbolTable symtab) {
+    if (genericType == null) {
+      try {
+        if (method != null)
+          genericType = symtab.reflectedType(method.getGenericReturnType());
+      } catch (RuntimeException | LinkageError e) {
+        // a signature the VM does not understand: the erased type
+      }
+      if (genericType == null) genericType = (HasImports)getType();
+    }
+    return genericType;
+  }
+
   /** Used for binops... */
   void setParameters(Object[] param) {
     super.setParameters(param);

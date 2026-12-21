@@ -52,7 +52,8 @@ public class MethodDef extends ScopeDef implements TypedDef, Callable {
       if (returnType != null) {
         sym.addReferences(ref, (Definition)returnType);
         returnType =
-          sym.getArrayOf((HasImports)returnType, dims);
+          sym.getArrayOf(sym.parameterize((HasImports)returnType, ref, this),
+                         dims);
       }
     }
     if (parameters!=null)

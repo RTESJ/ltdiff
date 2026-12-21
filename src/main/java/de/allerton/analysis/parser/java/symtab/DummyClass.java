@@ -9,7 +9,9 @@ package de.allerton.analysis.parser.java.symtab;
  */
 import de.allerton.analysis.suffix.Atom;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.lang.reflect.*;
 
 /** The DummyClass represents a class or interface that was not parsed, but
@@ -100,6 +102,57 @@ public class DummyClass extends InterfaceDef implements Constants {
   Object getSuperClass() {
     loadAllFields();
     return superClass;
+  }
+
+  /** The type parameters, from the class file, when they are needed. */
+  private transient ArrayList<TypeParameterDef> typeParameters;
+
+  /** The super class and interfaces with their type arguments, from the
+   ** class file, when they are needed. */
+  private transient ArrayList<HasImports> genericSupertypes;
+
+  /** Returns the type parameters of a generic class or interface. */
+  List<TypeParameterDef> getTypeParameters() {
+    if (typeParameters != null) return typeParameters;
+    typeParameters = new ArrayList<>();
+    if (cl == null) return typeParameters;
+    try {
+      TypeVariable<?>[] variables = cl.getTypeParameters();
+      // all of them first, since the bounds may name them
+      for (TypeVariable<?> variable : variables)
+        typeParameters.add(new TypeParameterDef(variable.getName(), this,
+                                                getTable()));
+      for (int i = 0; i < variables.length; i++) {
+        Type[] bounds = variables[i].getBounds();
+        HasImports[] resolved = new HasImports[bounds.length];
+        for (int j = 0; j < bounds.length; j++)
+          resolved[j] = getTable().reflectedType(bounds[j]);
+        typeParameters.get(i).setBounds(resolved, getTable());
+      }
+    } catch (RuntimeException | LinkageError e) {
+      typeParameters.clear();  // a class file the VM does not understand
+    }
+    return typeParameters;
+  }
+
+  /** Returns the super class and interfaces with their type arguments. */
+  List<HasImports> getGenericSupertypes() {
+    if (genericSupertypes != null) return genericSupertypes;
+    if (cl == null) return super.getGenericSupertypes();
+    genericSupertypes = new ArrayList<>();
+    try {
+      ArrayList<Type> supertypes = new ArrayList<>();
+      if (cl.getGenericSuperclass() != null)
+        supertypes.add(cl.getGenericSuperclass());
+      supertypes.addAll(Arrays.asList(cl.getGenericInterfaces()));
+      for (Type supertype : supertypes) {
+        HasImports type = getTable().reflectedType(supertype);
+        if (type != null) genericSupertypes.add(type);
+      }
+    } catch (RuntimeException | LinkageError e) {
+      genericSupertypes = new ArrayList<>(super.getGenericSupertypes());
+    }
+    return genericSupertypes;
   }
 
   /** Returns a hashtable of all methods and variables defined within this

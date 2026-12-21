@@ -42,7 +42,8 @@ public class VariableDef extends Definition implements TypedDef {
       //System.err.println("   -> "+type);
       if (type != null) {
         sym.addReferences(ref, (Definition)type);
-        type = sym.getArrayOf((HasImports)type, dims);
+        type = sym.getArrayOf(sym.parameterize((HasImports)type, ref,
+                                               getParentScope()), dims);
       }
     }
   }

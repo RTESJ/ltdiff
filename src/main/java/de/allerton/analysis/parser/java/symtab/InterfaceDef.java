@@ -18,6 +18,10 @@ class InterfaceDef extends HasImports {
   protected Object[] superInterfaces;
   private Modifiers mods;
 
+  /** The super interfaces with their type arguments, after type
+   ** resolution; null for one without. */
+  private transient HasImports[] genericSuperInterfaces;
+
   InterfaceDef(String name, ScopeDef parentScope, Atom atom,
                SymbolTable table, Modifiers mods) {
     super(name, parentScope, atom, table);
@@ -32,15 +36,32 @@ class InterfaceDef extends HasImports {
     super.resolveTypes(sym);
     Object obj;
     Reference ref;
-    if (superInterfaces != null)
+    if (superInterfaces != null) {
+      genericSuperInterfaces = new HasImports[superInterfaces.length];
       for (int i=0; i<superInterfaces.length; i++)
         if (superInterfaces[i]!=null && 
             superInterfaces[i] instanceof Reference) {
           superInterfaces[i] =
             sym.resolveType(ref = (Reference)superInterfaces[i], this);
-          if (superInterfaces[i] != null)
+          if (superInterfaces[i] != null) {
             sym.addReferences(ref,(Definition)superInterfaces[i]);
+            genericSuperInterfaces[i] =
+              sym.parameterize((HasImports)superInterfaces[i], ref, this);
+          }
         }
+    }
+  }
+
+  /** The super interfaces, with their type arguments. */
+  List<HasImports> getGenericSupertypes() {
+    if (genericSuperInterfaces == null) return super.getGenericSupertypes();
+    ArrayList<HasImports> result = new ArrayList<>();
+    for (int i = 0; superInterfaces != null && i < superInterfaces.length; i++)
+      if (genericSuperInterfaces[i] != null)
+        result.add(genericSuperInterfaces[i]);
+      else if (superInterfaces[i] instanceof HasImports)
+        result.add((HasImports)superInterfaces[i]);
+    return result;
   }
 
   /** Returns the Modifiers of this class. */

@@ -17,6 +17,7 @@ class DummyVariable extends VariableDef {
      ** type resolution. */
     DummyVariable(Field field, HasImports parent, SymbolTable symtab) {
         super(field.getName(), parent, null, symtab, new Modifiers(field));
+        this.field = field;
         //System.err.println("  CONST: "+this);
         Class<?> type = field.getType();
         int dimension = 0;
@@ -46,6 +47,26 @@ class DummyVariable extends VariableDef {
 
     /** Resolving is already done in the contructor */
     void resolveTypes(SymbolTable sym) { }
+
+    /** The field, for its type with type parameters and arguments. */
+    private transient Field field;
+
+    /** That type, when it is first needed; null until then. */
+    private transient HasImports genericType;
+
+    /** Returns the type with its type parameters and type arguments. */
+    HasImports getGenericType(SymbolTable symtab) {
+        if (genericType == null) {
+            try {
+                if (field != null)
+                    genericType = symtab.reflectedType(field.getGenericType());
+            } catch (RuntimeException | LinkageError e) {
+                // a signature the VM does not understand: the erased type
+            }
+            if (genericType == null) genericType = (HasImports)getType();
+        }
+        return genericType;
+    }
 
     /** Returns the package name of the class */
     public String getPackageName() {

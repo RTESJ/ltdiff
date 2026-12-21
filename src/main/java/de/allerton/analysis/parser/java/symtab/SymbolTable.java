@@ -333,6 +333,8 @@ public class SymbolTable
     if (scope != null) {
       for (TypeParameterDef def : pendingTypeParameters) scope.add(def);
       for (Object ref : pendingReferences) scope.addUnresolved(ref);
+      if (scope instanceof HasImports)
+        ((HasImports)scope).setTypeParameters(pendingTypeParameters);
     }
     pendingTypeParameters = null;
     pendingReferences = null;
@@ -960,6 +962,203 @@ public class SymbolTable
     return cl;
   }
 
+  ///////////////////////////////////////////////////////////////////////////
+  // type arguments of generic types ////////////////////////////////////////
+  ///////////////////////////////////////////////////////////////////////////
+
+  /** The most supertypes looked at to bind the type parameters of one. */
+  private static final int MAX_SUPERTYPES = 256;
+
+  /** The deepest type looked at in a reflected type. */
+  private static final int MAX_DEPTH = 16;
+
+  /** The type raw, the resolution of ref in context, with the type
+   ** arguments of ref, if it has the right number of them. */
+  HasImports parameterize(HasImports raw, Reference ref, ScopeDef context) {
+    if (raw == null || ref == null) return raw;
+    Reference[] arguments = ref.getLastScope().getTypeArguments();
+    if (arguments == null || arguments.length == 0 ||
+        arguments.length != raw.getTypeParameters().size())
+      return raw;  // raw, or the diamond of Java 7
+    HasImports[] types = new HasImports[arguments.length];
+    boolean known = false;
+    for (int i = 0; i < arguments.length; i++) {
+      if (arguments[i] == null) continue;  // a wildcard
+      HasImports type = resolveType(arguments[i], context);
+      if (type == null || type instanceof PrimitiveDef &&
+          arguments[i].getDimension() == 0) continue;
+      types[i] = getArrayOf(parameterize(type, arguments[i], context),
+                            arguments[i].getDimension());
+      known = true;
+    }
+    return (known ? new ParameterizedDef(raw, types, this) : raw);
+  }
+
+  /** The type of a reflected type, with its type parameters and type
+   ** arguments; a type parameter of a method is erased. */
+  HasImports reflectedType(java.lang.reflect.Type type) {
+    return reflectedType(type, 0);
+  }
+
+  private HasImports reflectedType(java.lang.reflect.Type type, int depth) {
+    if (type == null || depth > MAX_DEPTH) return null;
+    if (type instanceof Class) {
+      Class<?> cl = (Class<?>)type;
+      if (cl.isArray())
+        return arrayOf(reflectedType(cl.getComponentType(), depth + 1));
+      if (cl.isPrimitive()) return primitive(cl);
+      return loadClass(cl.getName());
+    }
+    if (type instanceof java.lang.reflect.ParameterizedType) {
+      java.lang.reflect.ParameterizedType parameterized =
+        (java.lang.reflect.ParameterizedType)type;
+      HasImports raw = reflectedType(parameterized.getRawType(), depth + 1);
+      java.lang.reflect.Type[] arguments =
+        parameterized.getActualTypeArguments();
+      if (raw == null || arguments.length != raw.getTypeParameters().size())
+        return raw;
+      HasImports[] types = new HasImports[arguments.length];
+      for (int i = 0; i < arguments.length; i++)
+        types[i] = reflectedType(arguments[i], depth + 1);
+      return new ParameterizedDef(raw, types, this);
+    }
+    if (type instanceof java.lang.reflect.GenericArrayType)
+      return arrayOf(reflectedType(((java.lang.reflect.GenericArrayType)
+                                    type).getGenericComponentType(),
+                                   depth + 1));
+    if (type instanceof java.lang.reflect.WildcardType) {
+      java.lang.reflect.WildcardType wildcard =
+        (java.lang.reflect.WildcardType)type;
+      java.lang.reflect.Type[] upper = wildcard.getUpperBounds();
+      if (wildcard.getLowerBounds().length > 0 || upper.length == 0 ||
+          upper[0] == Object.class)
+        return null;  // not known
+      return reflectedType(upper[0], depth + 1);
+    }
+    if (type instanceof java.lang.reflect.TypeVariable) {
+      java.lang.reflect.TypeVariable<?> variable =
+        (java.lang.reflect.TypeVariable<?>)type;
+      Object declaration = variable.getGenericDeclaration();
+      if (declaration instanceof Class) {
+        HasImports owner = loadClass(((Class<?>)declaration).getName());
+        if (owner != null)
+          for (TypeParameterDef parameter : owner.getTypeParameters())
+            if (parameter.getName().equals(variable.getName()))
+              return parameter;
+        return null;
+      }
+      // of a method or constructor: its erasure, the class of its first
+      // bound, which may name it
+      java.lang.reflect.Type bound = variable.getBounds()[0];
+      while (bound instanceof java.lang.reflect.TypeVariable)
+        bound = ((java.lang.reflect.TypeVariable<?>)bound).getBounds()[0];
+      if (bound instanceof java.lang.reflect.ParameterizedType)
+        bound = ((java.lang.reflect.ParameterizedType)bound).getRawType();
+      return reflectedType(bound, depth + 1);
+    }
+    return null;
+  }
+
+  /** The array of component, or null for none. */
+  private HasImports arrayOf(HasImports component) {
+    return (component != null ? getArrayOf(component, 1) : null);
+  }
+
+  /** The primitive type of cl, a primitive class. */
+  private PrimitiveDef primitive(Class<?> cl) {
+    if (cl == Boolean.TYPE)   return pBoolean;
+    if (cl == Byte.TYPE)      return pByte;
+    if (cl == Character.TYPE) return pChar;
+    if (cl == Short.TYPE)     return pShort;
+    if (cl == Integer.TYPE)   return pInt;
+    if (cl == Long.TYPE)      return pLong;
+    if (cl == Float.TYPE)     return pFloat;
+    if (cl == Double.TYPE)    return pDouble;
+    if (cl == Void.TYPE)      return pVoid;
+    return null;
+  }
+
+  /** The type member has where it is declared, with the type parameters
+   ** it uses. */
+  private HasImports declaredType(Definition member) {
+    if (member instanceof DummyMethod)
+      return ((DummyMethod)member).getGenericType(this);
+    if (member instanceof DummyVariable)
+      return ((DummyVariable)member).getGenericType(this);
+    Object type = ((TypedDef)member).getType();
+    return (type instanceof HasImports ? (HasImports)type : null);
+  }
+
+  /** The type of member, a variable or method, when it is accessed in
+   ** receiver, or without one where the current scope is: its declared
+   ** type with the type arguments of receiver for the type parameters of
+   ** the class that declares it. */
+  private HasImports memberType(Definition member, HasImports receiver) {
+    HasImports type = declaredType(member);
+    if (type == null || !(member.getParentScope() instanceof HasImports))
+      return type;  // a local variable or parameter
+    HasImports declaring = (HasImports)member.getParentScope();
+    HashMap<TypeParameterDef, HasImports> bindings = null;
+    if (receiver != null)
+      bindings = bindings(receiver, declaring);
+    else  // the class around, or one around that
+      for (HasImports cl = findNextClass(currentScope());
+           cl != null && bindings == null;
+           cl = findNextClass(cl.getParentScope()))
+        bindings = bindings(cl, declaring);
+    return (bindings == null ? type : substitute(type, bindings));
+  }
+
+  /** The type arguments of type for the type parameters of declaring, a
+   ** super type of type or type itself, or null if it is neither. */
+  private HashMap<TypeParameterDef, HasImports> bindings(HasImports type,
+                                                         HasImports declaring) {
+    ArrayDeque<HasImports> queue = new ArrayDeque<>();
+    Set<HasImports> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    queue.add(type);
+    while (!queue.isEmpty() && seen.size() < MAX_SUPERTYPES) {
+      HasImports next = queue.poll();
+      HasImports raw = ParameterizedDef.raw(next);
+      if (raw == null || !seen.add(raw)) continue;
+      HashMap<TypeParameterDef, HasImports> bindings =
+        (next instanceof ParameterizedDef ?
+         ((ParameterizedDef)next).bindings() : new HashMap<>());
+      if (raw == declaring) return bindings;
+      for (HasImports supertype : raw.getGenericSupertypes())
+        queue.add(substitute(supertype, bindings));
+    }
+    return null;
+  }
+
+  /** type with the type parameters that bindings binds replaced. */
+  private HasImports substitute(HasImports type,
+                                HashMap<TypeParameterDef, HasImports> bindings) {
+    if (type == null || bindings.isEmpty()) return type;
+    if (type instanceof TypeParameterDef) {
+      HasImports argument = bindings.get(type);
+      return (argument != null ? argument : type);
+    }
+    if (type instanceof ArrayDef) {
+      HasImports component = ((ArrayDef)type).getComponent();
+      HasImports substituted = substitute(component, bindings);
+      return (substituted == component ? type : getArrayOf(substituted, 1));
+    }
+    if (type instanceof ParameterizedDef) {
+      HasImports[] arguments = ((ParameterizedDef)type).getArguments();
+      HasImports[] substituted = new HasImports[arguments.length];
+      boolean changed = false;
+      for (int i = 0; i < arguments.length; i++) {
+        substituted[i] = substitute(arguments[i], bindings);
+        changed |= substituted[i] != arguments[i];
+      }
+      return (changed ?
+              new ParameterizedDef(((ParameterizedDef)type).getGeneric(),
+                                   substituted, this) :
+              type);
+    }
+    return type;
+  }
+
   /** this routine traverses the inheritence hierarchy and looks for inner
      * classes.  */
   private HasImports findInnerClass(Reference ref, ScopeDef cl) {
@@ -1178,9 +1377,15 @@ public class SymbolTable
           resolved = pInt;
           break;
         }
+        // the members are looked up in the generic type of a receiver
+        // with type arguments, and their types get those arguments
+        HasImports receiver = (resolved instanceof HasImports ?
+                               (HasImports)resolved : null);
         boolean changeScope = (resolved != null &&
                                resolved instanceof ScopeDef);
-        if (changeScope) pushScope(resolved);
+        if (changeScope)
+          pushScope(receiver != null ? ParameterizedDef.raw(receiver) :
+                    resolved);
         if (parameter == null)
           resolved = variableLookup(child, static_context);
         else {
@@ -1189,10 +1394,10 @@ public class SymbolTable
         }
         //System.err.println("  TEST1: "+resolved);
         if (changeScope) popScope();
-                
+
         if (resolved != null && resolved instanceof TypedDef) {
           addReference((Reference)this.getRef(child), resolved);
-          resolved = (Definition)((TypedDef)resolved).getType();
+          resolved = memberType(resolved, receiver);
         }
         break;
       case LITERAL_this:
@@ -1610,6 +1815,9 @@ public class SymbolTable
     return true;
   }
   private boolean applicable(HasImports formal, HasImports actual) {
+    // applicability is that of the types without type arguments
+    formal = ParameterizedDef.raw(formal);
+    actual = ParameterizedDef.raw(actual);
     //System.err.println(" FORMAL: "+formal.getQualifiedName()+
     //" ACTUAL: "+actual.getQualifiedName());
     if (formal == actual ||

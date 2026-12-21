@@ -686,7 +686,8 @@ classTypeSpec returns [Reference ref]
 //   arguments of a generic class; each name may be annotated.
 classType returns [Reference ref]
   :     i=identifier { $ref = $i.ref; }
-        (       typeArguments
+        (       a=typeArguments
+                { if ($ref != null) $ref.getLastScope().setTypeArguments($a.args); }
         |       DOT ( annotation )* id=IDENT
                 { if ($ref != null)
                     $ref.addScope((Reference)_symbolTable.getRef((Atom)$id));
@@ -723,18 +724,28 @@ builtInType returns [Reference ref]
 
 // The type arguments of a generic type or method, of Java 5; they are
 //   empty for the diamond of Java 7.
-typeArguments
-  :     LT ( typeArgument ( COMMA typeArgument )* )? GT
+typeArguments returns [ArrayList<Reference> args]
+@init { $args = new ArrayList<>(); }
+  :     LT
+        (       a=typeArgument { $args.add($a.ref); }
+                ( COMMA a2=typeArgument { $args.add($a2.ref); } )*
+        )?
+        GT
         { root_0 = TokenAST.tree(INODE_TYPE_ARGUMENTS, "typeArguments", root_0); }
   ;
 
-typeArgument
+// A type argument; its type is that of a type or of the upper bound of a
+//   wildcard, and null for a wildcard without one.
+typeArgument returns [Reference ref]
   :     (( annotation )* QUESTION)=>
         ( annotation )* QUESTION
-        ( ( LITERAL_extends | LITERAL_super ) t=typeSpec
-          { typeReference($t.tree); }
+        (       LITERAL_extends t=typeSpec
+                { typeReference($t.tree);
+                  $ref = $t.ref;
+                }
+        |       LITERAL_super t3=typeSpec { typeReference($t3.tree); }
         )?
-  |     t2=typeSpec { typeReference($t2.tree); }
+  |     t2=typeSpec { typeReference($t2.tree); $ref = $t2.ref; }
   ;
 
 // The type parameters of a generic class or method, of Java 5.  They are

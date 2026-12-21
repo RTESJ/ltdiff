@@ -39,6 +39,10 @@ public class Reference
   /** */
   private boolean _is_pure_reference;
 
+  /** The type arguments of a generic type, null for a wildcard without
+   ** upper bound; or null for none. */
+  private transient Reference[] typeArguments;
+
   private /*transient*/ SymbolTable table;
 
   public Reference(Atom atom, SymbolTable table)
@@ -84,6 +88,14 @@ public class Reference
   public void setDimension(int dims) { this.dims = dims; }
   /** Returns the dimension of the array that is declared */
   public int getDimension() { return dims; }
+
+  /** Sets the type arguments of the type this names. */
+  public void setTypeArguments(java.util.List<Reference> arguments) {
+    typeArguments = (arguments == null ? null :
+                     arguments.toArray(new Reference[arguments.size()]));
+  }
+  /** Returns the type arguments of the type this names, or null. */
+  public Reference[] getTypeArguments() { return typeArguments; }
 
   public boolean isPureReference() { return _is_pure_reference; }
   public void setPureReference(boolean value) { _is_pure_reference = value; }
