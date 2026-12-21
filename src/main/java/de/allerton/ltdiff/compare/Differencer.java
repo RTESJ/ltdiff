@@ -683,7 +683,9 @@ public class Differencer extends DifferencePanel implements Externalizable
       Highlighter highlighter = getHighlighter();
       highlighter.removeAllHighlights();
 
-      FileReader reader = new FileReader(name);
+      // UTF-8 like the parsers, so positions in the text agree with theirs.
+      FileReader reader =
+	new FileReader(name, java.nio.charset.StandardCharsets.UTF_8);
       read(reader, null);
       reader.close();
 

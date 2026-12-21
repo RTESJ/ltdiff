@@ -52,6 +52,7 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
@@ -631,7 +632,8 @@ public class Differencer extends DifferencePanel
     protected void load(File name)
       throws FileNotFoundException, IOException
     {
-      Reader reader = new FileReader(name);
+      // UTF-8 like the parsers, so positions in the text agree with theirs.
+      Reader reader = new FileReader(name, StandardCharsets.UTF_8);
       load(name, null, reader);
       reader.close();
     }
