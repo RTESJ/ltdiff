@@ -35,6 +35,7 @@ options
 {
   package de.allerton.analysis.parser.scheme;
 
+  import de.allerton.analysis.parser.scheme.lexer.SchemeLexer;
   import de.allerton.analysis.parser.scheme.symtab.*;
   import de.allerton.analysis.parser.Block;
   import de.allerton.analysis.parser.SourceStream;

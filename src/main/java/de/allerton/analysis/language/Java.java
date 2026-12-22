@@ -18,10 +18,10 @@
  */
 package de.allerton.analysis.language;
 
-import static de.allerton.analysis.parser.java.JavaLexer.INODE_CLASS;
-import static de.allerton.analysis.parser.java.JavaLexer.INODE_COMMENT;
-import static de.allerton.analysis.parser.java.JavaLexer.INODE_METHOD;
-import static de.allerton.analysis.parser.java.JavaLexer.INODE_STATEMENT;
+import static de.allerton.analysis.parser.java.lexer.JavaLexer.INODE_CLASS;
+import static de.allerton.analysis.parser.java.lexer.JavaLexer.INODE_COMMENT;
+import static de.allerton.analysis.parser.java.lexer.JavaLexer.INODE_METHOD;
+import static de.allerton.analysis.parser.java.lexer.JavaLexer.INODE_STATEMENT;
 
 import java.io.File;
 import java.io.FileInputStream;

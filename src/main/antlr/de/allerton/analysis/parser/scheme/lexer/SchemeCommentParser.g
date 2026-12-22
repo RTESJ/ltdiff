@@ -26,7 +26,7 @@ options
 
 @header
 {
-  package de.allerton.analysis.parser.scheme;
+  package de.allerton.analysis.parser.scheme.lexer;
 
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenParser;

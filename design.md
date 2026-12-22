@@ -165,7 +165,11 @@ variants of one base and merges them (see "Three-way merge").
 | `….analysis.merge` | the three-way merge: `MergeEngine`, and `Merge`, which combines two differences and resolves their conflicts |
 | `….analysis.language` | `Language`, which loads a language by name, and one subclass per language: `Java`, `C`, `Scheme`, `Meson`, `Word`, and `Byte`; `Template` is a fill-in for new ones and is not compiled |
 | `….analysis.parser` | tokens and trees shared by all languages (`TokenAST`, `TokenAdaptor`, `SourceStream`), their `SyntaxError`s, the generic `SymbolTable`, `Definition`, and `Reference`, and the sets of files to compare (`VersionSet`, `VersionEntry`) |
-| `….analysis.parser.java.symtab` | the Java symbol table |
+| `….analysis.parser.java` | `JavaParser`, the Java grammar |
+| `….analysis.parser.java.lexer` | `JavaLexer`, with `JavaCommentLexer` and `JavaCommentParser`, which split its comments |
+| `….analysis.parser.java.symtab` | the Java symbol table, with `ExpressionTreeParser`, the tree grammar that resolves its expressions |
+| `….analysis.parser.scheme` | `SchemeParser`, the R5RS grammar |
+| `….analysis.parser.scheme.lexer` | `SchemeLexer`, with `SchemeCommentLexer` and `SchemeCommentParser` |
 | `….analysis.parser.scheme.symtab` | the Scheme symbol table |
 | `….analysis.parser.c` | an old C symbol table, which the C language does not use |
 | `….analysis.suffix` | the token difference: `ChunkList`, `Atom`, the suffix `Tree`, `MatchMatrix`, and `Difference` |
@@ -193,8 +197,14 @@ those below it:
 3. `renaming.java` and `renaming.scheme` use `renaming`, their symbol
    table, `parser`, and `suffix`; `renaming` uses `parser`, `suffix`,
    and `de.allerton.util`.
-4. The parser packages and their symbol tables use `parser` and
-   `suffix`.
+4. The Java and Scheme parsers have three layers each: the grammar
+   (`parser.java`, `parser.scheme`) uses the symbol table
+   (`parser.java.symtab`, `parser.scheme.symtab`), and both use the
+   lexer (`parser.java.lexer`, `parser.scheme.lexer`) for its token
+   types.  The Java symbol table runs its own tree grammar,
+   `ExpressionTreeParser`, which is why that grammar lives in
+   `parser.java.symtab`.  The other parser packages and all of these use
+   `parser` and `suffix`.
 5. `parser` uses `suffix`: tokens implement `suffix.Atom`, and `Token`,
    `Block`, and `ParserResult` hold a `ChunkList`.
 6. `suffix`, the token difference, uses only `de.allerton.util`.
@@ -203,9 +213,7 @@ those below it:
 conflicts by the trees and symbol tables of the parser and by
 `Language.compatibility`.
 
-One cycle remains, between `parser.java` and `parser.java.symtab`: the
-actions of the generated parser call the symbol table, which runs the
-generated `ExpressionTreeParser` and uses the token types of `JavaLexer`.
+There are no cycles among them.
 
 The application, `de.allerton.ltdiff`, uses `difference`, `parser`, and
 `suffix`; its comparison display, `ltdiff.compare`, uses `language`,

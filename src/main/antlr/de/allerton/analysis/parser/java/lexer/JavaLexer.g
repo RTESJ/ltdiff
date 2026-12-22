@@ -158,7 +158,7 @@ tokens
 
 @header
 {
-  package de.allerton.analysis.parser.java;
+  package de.allerton.analysis.parser.java.lexer;
 
   import de.allerton.analysis.parser.PushbackTokenSource;
   import de.allerton.analysis.parser.TokenAST;

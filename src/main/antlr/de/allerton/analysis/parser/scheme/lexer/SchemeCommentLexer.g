@@ -8,32 +8,23 @@
  * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
  *                                                                      *
  ************************************************************************/
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/comment.g.rca $
- * $Revision: 1.15 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:24 2009 $
- * $State: Released $
- */
 
 //----------------------------------------------------------------------------
-// The Comment scanner: the JavaLexer matches a comment and gives what
-// follows its begin token to this lexer.  Its tokens are part of the
-// comment.
+// The Comment scanner: the SchemeLexer matches a comment and gives what
+// follows its ';' to this lexer.  Its tokens are part of the comment.
 //----------------------------------------------------------------------------
 
-lexer grammar JavaCommentLexer;
+lexer grammar SchemeCommentLexer;
 
 options
 {
-  tokenVocab = JavaLexer;
+  tokenVocab = SchemeLexer;
   superClass = TokenLexer;
 }
 
 @header
 {
-  package de.allerton.analysis.parser.java;
+  package de.allerton.analysis.parser.scheme.lexer;
 
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenLexer;
@@ -60,18 +51,18 @@ options
 // empty: an empty one matched any character no rule took, without
 // consuming it, so the lexer looped until memory ran out.
 WORD
-  : ( '0'..'9' | 'A'..'Z' | 'a'..'z' | '_' | U_LETTER | U_MARK )+
+  : ( '0'..'9' | 'A'..'Z' | 'a'..'z' | U_LETTER | U_MARK )+
   ;
 
 PUNCTUATION
-  : ( '!' | '"' | '\'' | '(' | ')' | ',' | '-' | '.' | ':' | ';' | '?' | '['
-        | ']' | '`' | '{' | '}' | U_PUNCT)
+  : ( '!' | '"' | '\'' | '(' | ')' | ',' | '-' | '.' | ':' | '?'  | '[' | ']'
+        | '`' | '{' | '}' | U_PUNCT)
   ;
 
 // Symbols, other non-ASCII characters and control characters
 SPECIALS
-  : ('#' | '$' | '%' | '&' | '+' | '<' | '=' | '/' | '>' | '@' | '\\' | '^'
-        | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
+  : ('#' | '$' | '%' | '&' | '*' | '+' | '<' | '=' | '/' | '>' | '@' | '\\'
+        | '^' | '_' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
         | '\u000E'..'\u001F' | '\u007F' )
   ;
 
@@ -86,15 +77,7 @@ NEWLINE
   : '\n'
   ;
 
-P_STAR : '*';
-
-// multiple-line comments
-ML_COMMENT_BEGIN : '/*' ;
-
-// documentation comments
-DOC_COMMENT_BEGIN : '/**' ;
-
-ML_COMMENT_END : '*/' { terminate(); } ;
+SEMI : ';';
 
 // BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.
@@ -433,3 +416,4 @@ U_OTHER
   ;
 
 // END generated Unicode classes
+

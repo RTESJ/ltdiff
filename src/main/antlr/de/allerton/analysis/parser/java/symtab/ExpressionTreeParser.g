@@ -25,11 +25,10 @@ options
 
 @header
 {
-  package de.allerton.analysis.parser.java;
+  package de.allerton.analysis.parser.java.symtab;
 
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenAdaptor;
-  import de.allerton.analysis.parser.java.symtab.*;
 
   import java.util.Iterator;
   import java.util.ArrayList;

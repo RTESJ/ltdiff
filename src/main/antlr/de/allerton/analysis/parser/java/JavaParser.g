@@ -103,6 +103,7 @@ options
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenAdaptor;
   import de.allerton.analysis.parser.TokenParser;
+  import de.allerton.analysis.parser.java.lexer.JavaLexer;
   import de.allerton.analysis.parser.java.symtab.*;
   import de.allerton.analysis.suffix.Atom;
 

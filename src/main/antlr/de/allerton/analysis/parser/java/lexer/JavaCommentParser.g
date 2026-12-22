@@ -26,7 +26,7 @@ options
 
 @header
 {
-  package de.allerton.analysis.parser.java;
+  package de.allerton.analysis.parser.java.lexer;
 
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenParser;
