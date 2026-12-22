@@ -477,6 +477,13 @@ conflict:
 | `REFERENCE_COMPATIBLE` | statements and fields (`INODE_STATEMENT`) | names both sides refer to are only pure references |
 | `INCOMPATIBLE` | everything else | never |
 
+The nodes of a conflict are the largest trees its tokens cover.
+`Merge.NodeList` finds them by climbing the tree from the first and the
+last token in step; where the tree is not as deep after the first token
+as before the last, as when the tokens start with the end of one group
+and end with the end of another, it takes the largest trees token by
+token instead.
+
 A conflict is as compatible as its least compatible node.  The signature
 and name checks compare only the definitions that the conflicting nodes
 add, not the parameters and locals inside them.  So two methods added at

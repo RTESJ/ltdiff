@@ -993,22 +993,25 @@ public class Merge extends Chain implements Serializable
       return (_right_current == _right_next);
     }
 
+    /**
+     * Whether both sides insert the same tokens before their next up
+     * blocks, or before their ends when both have no more.
+     */
     private boolean isEquivalentInsert()
     {
-      if ((_left_next.getStartIndex()  - _left_current.getStartIndex()) !=
-          (_right_next.getStartIndex() - _right_current.getStartIndex()))
-        return false;
-      else
-        {
-          for (ChunkList.Chunk end = _left_next.getStart(),
-                 left = _left_current.getStart(),
-                 right = _right_current.getStart();
-               left != end;
-               left = (ChunkList.Chunk)left.getNext(),
-                 right = (ChunkList.Chunk)right.getNext())
-            if (!left.equals(right)) return false;
-          return true;
-        }
+      ChunkList.Chunk[] left = _left_difference.getVariantChunks();
+      ChunkList.Chunk[] right = _right_difference.getVariantChunks();
+      int left_start = _left_current.getStartIndex();
+      int right_start = _right_current.getStartIndex();
+      int left_end =
+        (_left_next == null) ? left.length : _left_next.getStartIndex();
+      int right_end =
+        (_right_next == null) ? right.length : _right_next.getStartIndex();
+      if ((left_end - left_start) != (right_end - right_start)) return false;
+      for (int i = 0; i < left_end - left_start; i++)
+        if (!left[left_start + i].equals(right[right_start + i]))
+          return false;
+      return true;
     }
 
     private void fillGap()
@@ -1182,26 +1185,90 @@ public class Merge extends Chain implements Serializable
       _is_first = true;
       _is_last = true;
       // System.err.println("Add Nodes " + _start + " " + _end);
-      addNodes();
+      if (!addNodes())
+        {
+          clear();
+          addCover(start, end);
+        }
     }
 
-    private void addNodes()
+    /**
+     * Climbs from both ends in step.  This needs the tree to be as deep
+     * after the start as before the end: it fails when the start runs
+     * out of siblings, as when the tokens start with the end of one group
+     * and end with the end of another.
+     *
+     * @return whether the climb reached its end.
+     */
+    private boolean addNodes()
     {
       boolean process = true;
       if (_start.getIndex() < _end.getIndex())
         {
-          while (_start.getDepth() > _end.getDepth())
+          while ((_start != null) && (_start.getDepth() > _end.getDepth()))
             startStepUp();
-          while (_start.getDepth() < _end.getDepth())
+          while ((_start != null) && (_end != null) &&
+                 (_start.getDepth() < _end.getDepth()))
             process = endStepUp();
+          if ((_start == null) || (_end == null)) return false;
           while (process)
             {
               startStepUp();
+              if (_start == null) return false;
               process = endStepUp();
             }
+          if (_start == null) return false;
         }
       else if (_start.getIndex() == _end.getIndex())
         add(_start);
+      return true;
+    }
+
+    /**
+     * Adds the largest trees that the tokens from start to end cover,
+     * in order.
+     */
+    private void addCover(Atom start, Atom end)
+    {
+      int limit = end.getIndex();
+      ChunkList.Chunk chunk = start.getOwner();
+      while ((chunk != null) && (chunk.getIndex() <= limit))
+        {
+          Atom node = chunk.getValue();
+          for (Atom parent = node.getParent();
+               (parent != null) && (firstLeaf(parent) == chunk.getValue());
+               parent = parent.getParent())
+            {
+              Atom last = lastLeaf(parent);
+              if ((last.getOwner() == null) || (last.getIndex() > limit))
+                break;
+              node = parent;
+            }
+          add(node);
+          Atom last = lastLeaf(node);
+          if (last.getOwner() == null) break;
+          chunk = (ChunkList.Chunk)last.getOwner().getNext();
+        }
+    }
+
+    private Atom firstLeaf(Atom node)
+    {
+      TokenAST tree = (TokenAST)node;
+      while (tree.getFirstChildOrComment() != null)
+        tree = (TokenAST)tree.getFirstChildOrComment();
+      return tree;
+    }
+
+    private Atom lastLeaf(Atom node)
+    {
+      TokenAST tree = (TokenAST)node;
+      while (tree.getFirstChildOrComment() != null)
+        {
+          tree = (TokenAST)tree.getFirstChildOrComment();
+          while (tree.getNextSiblingOrComment() != null)
+            tree = (TokenAST)tree.getNextSiblingOrComment();
+        }
+      return tree;
     }
 
     /**
@@ -1219,6 +1286,8 @@ public class Merge extends Chain implements Serializable
           Atom result = addSiblings(_start);
           if (result == _end)
             _start = result;
+          else if (_start.getParent() == null)
+            _start = null;
           else
             _start =
               (Atom)((TokenAST)_start.getParent()).getNextSiblingOrComment();
@@ -1251,6 +1320,12 @@ public class Merge extends Chain implements Serializable
         {
           _end = _end.getParent();
           return _end != null;
+        }
+      else if (_end.getParent() == null)
+        {
+          // The siblings before a top node cannot be reached.
+          _start = null;
+          return false;
         }
       else 
         {
