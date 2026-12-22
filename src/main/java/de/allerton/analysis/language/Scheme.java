@@ -36,8 +36,10 @@ import de.allerton.analysis.suffix.Difference;
 
 public class Scheme extends Language
 {
-  public boolean isSummaryNeeded()    { return true; }
-  public boolean isXReferenceNeeded() { return true; }
+  // The Scheme symbol table resolves names within a file only: it records
+  // no external definitions, and nothing reads its summaries.
+  public boolean isSummaryNeeded()    { return false; }
+  public boolean isXReferenceNeeded() { return false; }
 
   protected ParserResult parseFile(File inputFile, VersionSet versionSet)
     throws IOException
@@ -62,7 +64,7 @@ public class Scheme extends Language
   public void saveXReferences(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse, File file)
   {
-    // fill in
+    // never called: there are no external references (isXReferenceNeeded)
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,

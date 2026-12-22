@@ -455,8 +455,11 @@ definitions (a serialized part of its symbol table), so that a file can
 resolve the classes of the others.  It then computes, for each pair,
 which external definitions the references of one file map to in the
 other (`ExternalReferences`), and uses these as further evidence for
-`compareReferences`.  The application compares one pair of files at a
-time, so it does not use these passes.
+`compareReferences`.  A language asks for these passes with
+`isSummaryNeeded` and `isXReferenceNeeded`; only Java does.  The
+references go to temporary files, deleted when ltdiff ends, and a file
+that cannot be read is skipped.  The application compares one pair of
+files at a time, so it does not use these passes.
 
 ## The Java symbol table
 

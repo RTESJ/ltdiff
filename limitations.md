@@ -80,8 +80,10 @@ in design.md.
   standards or libraries define as macros, such as `let-values`,
   `define-record-type`, or `case-lambda`, define nothing: the names they
   bind are references.
-* **No cross-file references:** `Scheme.saveXReferences` is empty, so
-  several files are related only by their summaries.
+* **No cross-file references:** the symbol table resolves names within a
+  file only.  It records no external definitions, and nothing reads the
+  summaries it saves, so several files compared at once are not related
+  at all, and `DifferencerEngine` skips both of its passes for them.
 
 ## C
 

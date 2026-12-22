@@ -89,7 +89,16 @@ public abstract class Language
   // Here come the abstract methods: //////////////////////////////////////
   /////////////////////////////////////////////////////////////////////////
 
+  /**
+   * Whether renaming across files needs a summary of every file's symbol
+   * table first (pass 1 of DifferencerEngine).
+   */
   public abstract boolean isSummaryNeeded();
+
+  /**
+   * Whether renaming uses the references between files that
+   * saveXReferences writes (pass 2 of DifferencerEngine).
+   */
   public abstract boolean isXReferenceNeeded();
 
   public String getName()

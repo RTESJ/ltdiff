@@ -69,16 +69,19 @@ public class DifferencerEngine
     _variant_set = variant_set;
     // System.err.println("initialize");    
 
-    if (_do_renaming && _language.isSummaryNeeded() && (_base_set.size() > 1))
+    if (_do_renaming && (_base_set.size() > 1))
       {
-        // Pass 1
-        System.err.println("pass1");    
-        pass1(_base_set);
-        pass1(_variant_set);
-
-        // Pass 2
-        System.err.println("pass2");    
-        pass2();
+        if (_language.isSummaryNeeded())
+          {
+            System.err.println("pass1");
+            pass1(_base_set);
+            pass1(_variant_set);
+          }
+        if (_language.isXReferenceNeeded())
+          {
+            System.err.println("pass2");
+            pass2();
+          }
       }
 
     _is_initialized = true;
@@ -136,6 +139,7 @@ public class DifferencerEngine
         File externalRef = File.createTempFile(baseFile.getName() + "." +
                                                variantFile.getName(),
                                                ".ext");
+        externalRef.deleteOnExit();
         _language.saveXReferences(difference, baseParse, variantParse,
                                   externalRef);
         _externalRefs.add(externalRef);

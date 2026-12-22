@@ -100,41 +100,31 @@ public class ExternalReferences implements Serializable
       }
   }
 
+  /**
+   * Adds the references of files to the definitions in table.  A file
+   * that cannot be read is reported and skipped; the others still count.
+   */
   public void load(ArrayList<File> files, SymbolTable table)
   {
-    int i = 0;
-    try
+    for (File file : files)
       {
-        ExternalReference ref = null;
-        for (i = 0; i < files.size(); i++)
+        // System.err.println("EXTERNALS in "+file);
+        try (ObjectInputStream p = new ObjectInputStream(
+               new GZIPInputStream(new FileInputStream(file))))
           {
-            File file = files.get(i);
-            // System.err.println("EXTERNALS in "+file);
-            FileInputStream fstream = new FileInputStream(file);
-            ObjectInputStream p =
-              new ObjectInputStream(new GZIPInputStream(fstream));
-            try
+            while (true)
               {
-                while (true)
-                  {
-                    ref = (ExternalReference)p.readObject();
-                    if (table.findSignature(ref.getBaseDefinition()) != null)
-                      {
-                        addExternalReference(ref);
-                        //                          System.err.print(ref);
-                      }
-                  }
+                ExternalReference ref = (ExternalReference)p.readObject();
+                if (table.findSignature(ref.getBaseDefinition()) != null)
+                  addExternalReference(ref);
               }
-            catch(IOException e) {}
-            p.close();
-            fstream.close();
           }
-      }
-    catch (Exception e)
-      {
-        System.err.println("Error reading file: " +
-                           files.get(i).toString());
-        e.printStackTrace(System.err);
+        catch (java.io.EOFException e) {}   // read them all
+        catch (Exception e)
+          {
+            System.err.println("Error reading file: " + file);
+            e.printStackTrace(System.err);
+          }
       }
   }
 
