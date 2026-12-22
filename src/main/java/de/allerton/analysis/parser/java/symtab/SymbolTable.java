@@ -140,7 +140,10 @@ public class SymbolTable
 
   /** The scope that is the root of the scope hierarchy */
   private ScopeDef baseScope;
-    
+
+  /** The last class the String operators in baseScope were declared for. */
+  private HasImports stringType;
+
   /** References to the primitive types are stored in public fields to enable
    ** easy and quick access. */
   PrimitiveDef pBoolean,pDouble,pFloat,pLong,pInt,
@@ -187,6 +190,22 @@ public class SymbolTable
 
   public void addToLoadedClasses(HasImports cl) {
     loadedClasses.put(cl.getQualifiedName(),cl);
+    addStringOperators(cl);
+  }
+
+  /**
+   * Declares the String operators for cl, if it is a java.lang.String
+   * they do not know yet.  Parsing or summarizing the JDK's String.java
+   * replaces the String loaded by reflection, and string literals then
+   * have the new class as their type.
+   */
+  private void addStringOperators(HasImports cl) {
+    if (anyType == null || cl == stringType ||
+        !"java.lang.String".equals(cl.getQualifiedName())) return;
+    stringType = cl;
+    addBinop("+", cl, cl, cl);
+    addBinop("+", cl, anyType, cl);
+    addBinop("+", anyType, cl, cl);
   }
 
   public void setVersionSet(VersionSet v) {
@@ -746,7 +765,7 @@ public class SymbolTable
       //System.err.println(" - "+def);
       HasImports save = currentUnit;
       currentUnit = (HasImports)def;
-      loadedClasses.put(def.getQualifiedName(), (HasImports)def);
+      addToLoadedClasses((HasImports)def);
       resolveTypes(def);
       currentUnit = save;
     }
@@ -2391,17 +2410,14 @@ public class SymbolTable
     pChar.setSuperClass(pInt);
 
         //pVoid.setSuperClass(jlObject);
-    HasImports stringType = loadClass("java.lang.String");
-
     // define BinOps as "normal" Methods in the baseScope.
     addBinop("+", pInt, pInt, pInt);
     addBinop("+", pLong, pLong, pLong);
     addBinop("+", pFloat, pFloat, pFloat);
     addBinop("+", pDouble, pDouble, pDouble);
-    addBinop("+", stringType, stringType, stringType);
-    addBinop("+", stringType, anyType, stringType);
-    addBinop("+", anyType, stringType, stringType);
-        
+    HasImports string = loadClass("java.lang.String");
+    if (string != null) addStringOperators(string);
+
     addBinop("-", pInt, pInt, pInt);
     addBinop("-", pLong, pLong, pLong);
     addBinop("-", pFloat, pFloat, pFloat);
