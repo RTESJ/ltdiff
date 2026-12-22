@@ -8,390 +8,82 @@
  * Hallesche Allee 11, D-76139 Karlsruhe, Germany                       *
  *                                                                      *
  ************************************************************************/
+/*
+ * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/c/comment.g.rca $
+ * $Revision: 1.10 $
+ * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
+ * $Author: jjh $
+ * $Date: Sun Oct  4 00:04:24 2009 $
+ * $State: Released $
+ */
 
 //----------------------------------------------------------------------------
-// The C scanner.  It was part of c.g, which is now CParser.g.
+// The Comment scanner: the CLexer matches a comment and gives what follows
+// its begin token to this lexer.  Its tokens are part of the comment.
 //----------------------------------------------------------------------------
 
-lexer grammar CLexer;
+lexer grammar CCommentLexer;
 
 options
 {
+  tokenVocab = CLexer;
   superClass = TokenLexer;
-}
-
-tokens
-{
-  // the nodes of the trees
-  INODE_FILE;
-  INODE_STATEMENT;
-  INODE_VARIABLE;
-  INODE_QUALIFIERS;
-  INODE_TYPE;
-  INODE_NAME;
-  INODE_DEFINE_ARGUMENTS;
-  INODE_COMMENT;
-
-  // the tokens of comments, see CCommentLexer
-  ML_COMMENT_BEGIN;
-  SL_COMMENT_BEGIN;
-  WORD;
-  PUNCTUATION;
-  SPECIALS;
-  NEWLINE;
-  P_STAR;
-  ML_COMMENT_END;
-  SPACE;
-
-  // keywords, which are identifiers, see KEYWORDS
-  LITERAL_void;
-  LITERAL_long;
-  LITERAL_double;
-  LITERAL_signed;
-  LITERAL_unsigned;
-  LITERAL_char;
-  LITERAL_short;
-  LITERAL_int;
-  LITERAL_float;
-  LITERAL_static;
-  LITERAL_inline;
-  LITERAL_const;
-  LITERAL_volatile;
-  LITERAL_final;
-  LITERAL_if;
-  LITERAL_else;
-  LITERAL_for;
-  LITERAL_while;
-  LITERAL_do;
-  LITERAL_break;
-  LITERAL_continue;
-  LITERAL_return;
-  LITERAL_switch;
-  LITERAL_case;
-  LITERAL_default;
-  LITERAL_throw;
-  LITERAL_synchronized;
-  LITERAL_try;
-  LITERAL_finally;
-  LITERAL_catch;
-  LITERAL_instanceof;
-  LITERAL_this;
-  LITERAL_class;
-  LITERAL_null;
-  LITERAL_new;
-
-  // the other keywords of C, up to C23
-  LITERAL_auto;
-  LITERAL_enum;
-  LITERAL_extern;
-  LITERAL_goto;
-  LITERAL_register;
-  LITERAL_restrict;
-  LITERAL_sizeof;
-  LITERAL_struct;
-  LITERAL_typedef;
-  LITERAL_union;
-  LITERAL_alignas;
-  LITERAL_alignof;
-  LITERAL_bool;
-  LITERAL_constexpr;
-  LITERAL_false;
-  LITERAL_nullptr;
-  LITERAL_static_assert;
-  LITERAL_thread_local;
-  LITERAL_true;
-  LITERAL_typeof;
-  LITERAL_typeof_unqual;
-  LITERAL__Alignas;
-  LITERAL__Alignof;
-  LITERAL__Atomic;
-  LITERAL__BitInt;
-  LITERAL__Bool;
-  LITERAL__Complex;
-  LITERAL__Decimal128;
-  LITERAL__Decimal32;
-  LITERAL__Decimal64;
-  LITERAL__Generic;
-  LITERAL__Imaginary;
-  LITERAL__Noreturn;
-  LITERAL__Static_assert;
-  LITERAL__Thread_local;
-
-  // made by NUM_INT
-  DOT;
-  NUM_FLOAT;
-  ELLIPSIS;
-
-  // made by IDENT: the name of a directive of the preprocessor
-  PP_DIRECTIVE;
 }
 
 @header
 {
-  package de.allerton.analysis.parser.c;
+  package de.allerton.analysis.parser.c.lexer;
 
-  import de.allerton.analysis.parser.PushbackTokenSource;
   import de.allerton.analysis.parser.TokenAST;
-  import de.allerton.analysis.parser.TokenAdaptor;
   import de.allerton.analysis.parser.TokenLexer;
-  import java.util.HashMap;
-  import java.util.Map;
 }
 
 @members
 {
-  /** The types of the keywords, by their text. */
-  private static final Map<String, Integer> KEYWORDS = new HashMap<>();
-
-  // The keywords of C, up to C23.  The other LITERAL_ tokens come from the
-  // Java grammar that CParser.g started from: in C, they are identifiers.
-  static
+  /** Text that no rule matches is a symbol of the comment. */
+  protected TokenAST unmatched(TokenAST token)
   {
-    KEYWORDS.put("auto", LITERAL_auto);
-    KEYWORDS.put("break", LITERAL_break);
-    KEYWORDS.put("case", LITERAL_case);
-    KEYWORDS.put("char", LITERAL_char);
-    KEYWORDS.put("const", LITERAL_const);
-    KEYWORDS.put("continue", LITERAL_continue);
-    KEYWORDS.put("default", LITERAL_default);
-    KEYWORDS.put("do", LITERAL_do);
-    KEYWORDS.put("double", LITERAL_double);
-    KEYWORDS.put("else", LITERAL_else);
-    KEYWORDS.put("enum", LITERAL_enum);
-    KEYWORDS.put("extern", LITERAL_extern);
-    KEYWORDS.put("float", LITERAL_float);
-    KEYWORDS.put("for", LITERAL_for);
-    KEYWORDS.put("goto", LITERAL_goto);
-    KEYWORDS.put("if", LITERAL_if);
-    KEYWORDS.put("inline", LITERAL_inline);
-    KEYWORDS.put("int", LITERAL_int);
-    KEYWORDS.put("long", LITERAL_long);
-    KEYWORDS.put("register", LITERAL_register);
-    KEYWORDS.put("restrict", LITERAL_restrict);
-    KEYWORDS.put("return", LITERAL_return);
-    KEYWORDS.put("short", LITERAL_short);
-    KEYWORDS.put("signed", LITERAL_signed);
-    KEYWORDS.put("sizeof", LITERAL_sizeof);
-    KEYWORDS.put("static", LITERAL_static);
-    KEYWORDS.put("struct", LITERAL_struct);
-    KEYWORDS.put("switch", LITERAL_switch);
-    KEYWORDS.put("typedef", LITERAL_typedef);
-    KEYWORDS.put("union", LITERAL_union);
-    KEYWORDS.put("unsigned", LITERAL_unsigned);
-    KEYWORDS.put("void", LITERAL_void);
-    KEYWORDS.put("volatile", LITERAL_volatile);
-    KEYWORDS.put("while", LITERAL_while);
-    KEYWORDS.put("alignas", LITERAL_alignas);
-    KEYWORDS.put("alignof", LITERAL_alignof);
-    KEYWORDS.put("bool", LITERAL_bool);
-    KEYWORDS.put("constexpr", LITERAL_constexpr);
-    KEYWORDS.put("false", LITERAL_false);
-    KEYWORDS.put("nullptr", LITERAL_nullptr);
-    KEYWORDS.put("static_assert", LITERAL_static_assert);
-    KEYWORDS.put("thread_local", LITERAL_thread_local);
-    KEYWORDS.put("true", LITERAL_true);
-    KEYWORDS.put("typeof", LITERAL_typeof);
-    KEYWORDS.put("typeof_unqual", LITERAL_typeof_unqual);
-    KEYWORDS.put("_Alignas", LITERAL__Alignas);
-    KEYWORDS.put("_Alignof", LITERAL__Alignof);
-    KEYWORDS.put("_Atomic", LITERAL__Atomic);
-    KEYWORDS.put("_BitInt", LITERAL__BitInt);
-    KEYWORDS.put("_Bool", LITERAL__Bool);
-    KEYWORDS.put("_Complex", LITERAL__Complex);
-    KEYWORDS.put("_Decimal128", LITERAL__Decimal128);
-    KEYWORDS.put("_Decimal32", LITERAL__Decimal32);
-    KEYWORDS.put("_Decimal64", LITERAL__Decimal64);
-    KEYWORDS.put("_Generic", LITERAL__Generic);
-    KEYWORDS.put("_Imaginary", LITERAL__Imaginary);
-    KEYWORDS.put("_Noreturn", LITERAL__Noreturn);
-    KEYWORDS.put("_Static_assert", LITERAL__Static_assert);
-    KEYWORDS.put("_Thread_local", LITERAL__Thread_local);
-  }
-
-  /** Whether the last '#' was the first token of its line. */
-  private boolean _hashStartsLine = false;
-
-  /**
-   * Whether the '#' that the rule matched is the first token of its line,
-   * so that it starts a directive.
-   */
-  private boolean startsLine()
-  {
-    TokenAST last = getLastToken();
-    return last == null || last.getLine() != state.tokenStartLine - 1;
-  }
-
-  /**
-   * The type of the identifier text: PP_DIRECTIVE after a '#' that starts
-   * a line, else that of a keyword, or IDENT.
-   */
-  private int word(String text)
-  {
-    TokenAST last = getLastToken();
-    if (last != null && last.getType() == HASH && _hashStartsLine)
-      return PP_DIRECTIVE;
-    else
-      return identifier(text);
-  }
-
-  /** Whether a '+' or '-' next is the sign of the exponent of a number. */
-  private boolean isExponentSign()
-  {
-    int c = input.LA(-1);
-    return (c == 'e' || c == 'E' || c == 'p' || c == 'P') &&
-      (input.LA(1) == '+' || input.LA(1) == '-');
-  }
-
-  /** The type of the identifier text: that of a keyword, or IDENT. */
-  private static int identifier(String text)
-  {
-    Integer type = KEYWORDS.get(text);
-    return (type == null) ? IDENT : type;
-  }
-
-  /**
-   * Parse the comment the rule matched, for the parser to insert.  Its
-   * first length characters are its begin token, of the given type.
-   * Unlike in the other languages, C comments are not marked as such.
-   */
-  private void comment(int type, int length)
-  {
-    TokenAST begin = token(type, length);
-    CCommentLexer lexer = new CCommentLexer(rest(length));
-    CCommentParser parser =
-      new CCommentParser(new CommonTokenStream(new PushbackTokenSource(begin, lexer)));
-    parser.setTreeAdaptor(new TokenAdaptor());
-    try
-      {
-        ParserRuleReturnScope tree = (type == SL_COMMENT_BEGIN)
-          ? parser.lineComment() : parser.mlComment();
-        comment((TokenAST)tree.getTree());
-      }
-    catch (RecognitionException e)
-      {
-        reportError(e);
-      }
+    token.setType(SPECIALS);
+    return token;
   }
 }
 
-// OPERATORS
-QUESTION        :       '?'     ;
-LPAREN          :       '('     { balance(RPAREN, true); } ;
-RPAREN          :       ')'     { terminate(LPAREN); } ;
-LBRACK          :       '['     { balance(RBRACK, true); } ;
-RBRACK          :       ']'     { terminate(LBRACK); } ;
-LCURLY          :       '{'     { balance(RCURLY, true); } ;
-RCURLY          :       '}'     { terminate(LCURLY); } ;
-COLON           :       ':'     ;
-COMMA           :       ','     ;
-ASSIGN          :       '='     ;
-EQUAL           :       '=='    ;
-LNOT            :       '!'     ;
-BNOT            :       '~'     ;
-NOT_EQUAL       :       '!='    ;
-DIV             :       '/'     ;
-DIV_ASSIGN      :       '/='    ;
-PLUS            :       '+'     ;
-PLUS_ASSIGN     :       '+='    ;
-INC             :       '++'    ;
-MINUS           :       '-'     ;
-ARROW           :       '->'    ;
-MINUS_ASSIGN    :       '-='    ;
-DEC             :       '--'    ;
-STAR            :       '*'     ;
-STAR_ASSIGN     :       '*='    ;
-MOD             :       '%'     ;
-MOD_ASSIGN      :       '%='    ;
-SR              :       '>>'    ;
-SR_ASSIGN       :       '>>='   ;
-BSR             :       '>>>'   ;
-BSR_ASSIGN      :       '>>>='  ;
-GE              :       '>='    ;
-GT              :       '>'     ;
-SL              :       '<<'    ;
-SL_ASSIGN       :       '<<='   ;
-LE              :       '<='    ;
-LT              :       '<'     ;
-BXOR            :       '^'     ;
-BXOR_ASSIGN     :       '^='    ;
-BOR             :       '|'     ;
-BOR_ASSIGN      :       '|='    ;
-LOR             :       '||'    ;
-BAND            :       '&'     ;
-BAND_ASSIGN     :       '&='    ;
-LAND            :       '&&'    ;
-SEMI            :       ';'     { terminate(); } ;
-HASH            :       '#'     { _hashStartsLine = startsLine(); } ;
-HASHHASH        :       '##'    ;
-BACKSLASH       :       '\\'    ;
-AT              :       '@'     ;
-BACKQUOTE       :       '`'     ;
+// Every character belongs to one of the rules below.  A WORD is never
+// empty: an empty one matched any character no rule took, without
+// consuming it, so the lexer looped until memory ran out.
+WORD
+  : ( '0'..'9' | 'A'..'Z' | 'a'..'z' | U_LETTER | U_MARK )+
+  ;
 
+PUNCTUATION
+  : ( '!' | '"' | '\'' | '(' | ')' | ',' | '-' | '.' | ':' | ';' | '?' | '['
+        | ']' | '`' | '{' | '}' | U_PUNCT)
+  ;
 
-// Whitespace -- ignored; the SourceStream ends every line in '\n'.  A
-// backslash that ends a line continues it, as in a macro definition.
-WS
-  : ( ' ' | '\t' | '\f' | '\n' | ('\\' '\n')=> '\\' '\n' | U_SPACE )+
+// Symbols, other non-ASCII characters and control characters
+SPECIALS
+  : ('#' | '$' | '%' | '&' | '+' | '<' | '=' | '/' | '>' | '@' | '\\' | '^'
+        | '_' | '|' | '~' | U_OTHER | '\u0003'..'\u0008' | '\u000B'
+        | '\u000E'..'\u001F' | '\u007F' )
+  ;
+
+// Whitespace -- ignored
+SPACE
+  : ( ' ' | '\t' | '\f' | U_SPACE )
         { skip(); }
   ;
 
-// A comment is ignored by the parser, which gets the tree CCommentParser
-// makes of it.  A single-line comment includes the end of its line.
-SL_COMMENT
-  : '//' ~'\n'* '\n'?
-        { comment(SL_COMMENT_BEGIN, 2); skip(); }
+// The SourceStream ends every line in '\n'.
+NEWLINE
+  : '\n'
   ;
+
+P_STAR : '*';
 
 // multiple-line comments
-ML_COMMENT
-  : '/*' ( options { greedy = false; } : . )* '*/'
-        { comment(ML_COMMENT_BEGIN, 2); skip(); }
-  ;
+ML_COMMENT_BEGIN : '/*' ;
 
-// character literals, which may hold several characters.  An unclosed one,
-// as an apostrophe in #error text, ends with its line.
-CHAR_LITERAL :  '\'' ( ESC | ~('\''|'\\'|'\n') )* ( '\'' )? ;
-
-// string literals; an unclosed one ends with its line.  A prefix such as
-// L or u8 is an identifier of its own.
-STRING_LITERAL : '"' ( ESC | ~('"'|'\\'|'\n') )* ( '"' )? ;
-
-
-// an escape sequence: a backslash and the character after it, which may be
-// the newline of a continued line.  Any octal, hexadecimal or universal
-// digits that follow are characters of the literal of their own.
-fragment
-ESC : '\\' . ;
-
-
-// an identifier, or a keyword.  Besides ASCII, any Unicode letter may
-// start or continue it, and combining marks and digits may continue it.
-IDENT
-  : ('a'..'z'|'A'..'Z'|'_'|'$'|U_LETTER)
-        ('a'..'z'|'A'..'Z'|'_'|'0'..'9'|'$'|U_LETTER|U_MARK)*
-        { $type = word(getText()); }
-  ;
-
-// a numeric literal, a DOT or an ELLIPSIS.  A number is a preprocessing
-// number of C: a digit, or a '.' and a digit, and then digits, letters,
-// '_', '.', a digit separator '\'', or a sign after an exponent e, E, p or
-// P.  So it takes in every literal of C23, with any suffix, as one token.
-// Only a number that begins with a '.' is a NUM_FLOAT.
-NUM_INT
-  :  '.' { $type = DOT; }
-        (  '..' { $type = ELLIPSIS; }
-        |  '0'..'9' PP_NUMBER_REST { $type = NUM_FLOAT; }
-        )?
-  |  '0'..'9' PP_NUMBER_REST
-  ;
-
-fragment
-PP_NUMBER_REST
-  : (  '0'..'9' | 'a'..'z' | 'A'..'Z' | '_' | '.'
-     | { isExponentSign() }?=> ( '+' | '-' )
-     | ( '\'' ('0'..'9'|'a'..'z'|'A'..'Z'|'_') )=> '\''
-     )*
-  ;
+ML_COMMENT_END : '*/' { terminate(); } ;
 
 // BEGIN generated Unicode classes: Unicode tables of Java 21, from
 // src/build/java/UnicodeClasses.java, which explains them; do not edit.

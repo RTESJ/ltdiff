@@ -18,9 +18,10 @@
  * $State: Released $
  */
 
-package de.allerton.analysis.parser.c;
+package de.allerton.analysis.parser.c.symtab;
 
 import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.c.lexer.CLexer;
 
 public class Scope
 {

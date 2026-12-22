@@ -13,7 +13,10 @@
 
 // It walks the expression trees the JavaParser makes, to mark the
 // references whose value is used.  Errors are not reported: they end the
-// walk with a RecognitionException.
+// walk with a RecognitionException.  What it needs of the symbol table,
+// it asks through finalParameters and setPureReference, which
+// parser.java.symtab.ExpressionWalker overrides, so that this generated
+// package does not depend on the symbol table.
 
 tree grammar ExpressionTreeParser;
 
@@ -25,7 +28,7 @@ options
 
 @header
 {
-  package de.allerton.analysis.parser.java.symtab;
+  package de.allerton.analysis.parser.java.expression;
 
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenAdaptor;
@@ -36,13 +39,10 @@ options
 
 @members
 {
-  private SymbolTable table;
-
-  /** A walker for the expressions of the table. */
-  public ExpressionTreeParser(SymbolTable table)
+  /** A walker that is given its trees by walk. */
+  public ExpressionTreeParser()
   {
     this((TreeNodeStream)null);
-    this.table = table;
   }
 
   /** Walk the expression tree. */
@@ -61,53 +61,24 @@ options
     throw e;
   }
 
-  // additional methods:
+  // what the walk asks of the symbol table:
 
-  private MethodDef lookupMethod(TokenAST token) {
-    Reference ref = (Reference)table.lookupRef(token);
-    Definition def = null;
-    if (ref != null &&
-        (def=(Definition)ref.getDefinition()) instanceof MethodDef)
-      return (MethodDef)def;
-    else
-      return null;
-  }
+  /**
+   * For each parameter of the method that token calls, whether the call
+   * only reads its argument (a final or primitive parameter); null if
+   * the method is unknown.
+   */
+  protected boolean[] finalParameters(TokenAST token) { return null; }
 
-  private boolean[] finalParameters(TokenAST token) {
-    MethodDef method = lookupMethod(token);
-    if (method == null) return null;
-    Object[] params = method.getParameters(table);
-    if (params == null) return null;
-    else
-      {
-        boolean[] declFinal = new boolean[params.length];
-        for (int i=params.length-1; i>=0; i--) {
-          if (params[i] instanceof VariableDef) {
-            Modifiers mods;
-            if ((mods=((VariableDef)params[i]).getModifiers()) != null) {
-              declFinal[i] = mods.isFinal();
-            }
-            // special rule for primitive parameters:
-            if (((VariableDef)params[i]).getType()
-                instanceof PrimitiveDef) {
-              declFinal[i] = true;
-            }
-          } else
-            declFinal[i] = false;
-        }
-        return declFinal;
-      }
-  }
+  /**
+   * Marks the reference at token as pure: it reads the name, and does
+   * not change what the name stands for.
+   */
+  protected void setPureReference(TokenAST token) {}
 
   private boolean getFinal(boolean[] declFinal, int index) {
     return ((declFinal == null || declFinal.length <= index) ?
             false : declFinal[index]);
-  }
-
-  private void setPureReference(TokenAST token) {
-    Reference ref = (Reference)table.lookupRef(token);
-    if (ref == null) return;
-    ref.setPureReference(true);
   }
 }
 

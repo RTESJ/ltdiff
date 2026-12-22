@@ -62,6 +62,9 @@ options
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenAdaptor;
   import de.allerton.analysis.parser.TokenParser;
+  import de.allerton.analysis.parser.c.lexer.CLexer;
+  import de.allerton.analysis.parser.c.symtab.Scope;
+  import de.allerton.analysis.parser.c.symtab.SymbolTable;
   import java.io.InputStream;
   import java.io.IOException;
 }

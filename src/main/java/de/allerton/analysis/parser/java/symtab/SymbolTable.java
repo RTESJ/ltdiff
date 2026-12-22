@@ -160,7 +160,7 @@ public class SymbolTable
   private HashMap<HasImports, ArrayDef> arrays = new HashMap<>();
 
   /** The treewalker */
-  private ExpressionTreeParser walker;
+  private ExpressionWalker walker;
   
   public SymbolTable(File file, VersionSet versionSet) {
     setVersionSet(versionSet);
@@ -185,7 +185,7 @@ public class SymbolTable
 
     init();
 
-    walker = new ExpressionTreeParser(this);
+    walker = new ExpressionWalker(this);
   }
 
   public void addToLoadedClasses(HasImports cl) {

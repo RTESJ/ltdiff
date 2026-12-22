@@ -99,10 +99,10 @@
                   <arg value="de/allerton/analysis/parser/java/lexer/JavaCommentLexer.g"/>
                   <arg value="de/allerton/analysis/parser/java/lexer/JavaCommentParser.g"/>
                   <arg value="de/allerton/analysis/parser/java/JavaParser.g"/>
-                  <arg value="de/allerton/analysis/parser/java/symtab/ExpressionTreeParser.g"/>
-                  <arg value="de/allerton/analysis/parser/c/CLexer.g"/>
-                  <arg value="de/allerton/analysis/parser/c/CCommentLexer.g"/>
-                  <arg value="de/allerton/analysis/parser/c/CCommentParser.g"/>
+                  <arg value="de/allerton/analysis/parser/java/expression/ExpressionTreeParser.g"/>
+                  <arg value="de/allerton/analysis/parser/c/lexer/CLexer.g"/>
+                  <arg value="de/allerton/analysis/parser/c/lexer/CCommentLexer.g"/>
+                  <arg value="de/allerton/analysis/parser/c/lexer/CCommentParser.g"/>
                   <arg value="de/allerton/analysis/parser/c/CParser.g"/>
                   <arg value="de/allerton/analysis/parser/c/CTokenParser.g"/>
                   <arg value="de/allerton/analysis/parser/meson/MesonLexer.g"/>

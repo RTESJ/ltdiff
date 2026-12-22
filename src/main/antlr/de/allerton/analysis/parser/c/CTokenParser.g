@@ -23,6 +23,7 @@ options
   import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenAdaptor;
   import de.allerton.analysis.parser.TokenParser;
+  import de.allerton.analysis.parser.c.lexer.CLexer;
   import java.io.IOException;
   import java.io.InputStream;
 }

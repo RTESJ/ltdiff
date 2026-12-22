@@ -18,7 +18,7 @@
  * $State: Released $
  */
 
-package de.allerton.analysis.parser.c;
+package de.allerton.analysis.parser.c.symtab;
 
 import java.util.ArrayList;
 import java.util.HashMap;

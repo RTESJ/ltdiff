@@ -8,7 +8,7 @@ import java.util.ArrayList;
 
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.VersionSet;
-import de.allerton.analysis.parser.c.CLexer;
+import de.allerton.analysis.parser.c.lexer.CLexer;
 import de.allerton.analysis.parser.c.CTokenParser;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.renaming.RenamingStatistics;
