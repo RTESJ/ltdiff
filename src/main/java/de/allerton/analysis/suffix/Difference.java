@@ -457,6 +457,16 @@ public class Difference extends Chain implements Serializable
 
     public boolean isInsertBlock() { return true; }
 
+    /** Replaces this block by an up block that matches it to base. */
+    MatchBlock toUp(int base)
+    {
+      MatchBlock result = new MatchBlock(_length, base, _start);
+      result.mark();
+      insertBefore(result);
+      delete();
+      return result;
+    }
+
     protected Block split(int start)
     {
       int difference = start - _start;

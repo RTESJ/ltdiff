@@ -253,6 +253,59 @@ Base tokens that no block covers were deleted.  `TokenMapper` maps each
 base token to the variant tokens that match it; the renaming uses it to
 find a base token's counterpart.
 
+### The bracket rule
+
+A difference must not pair brackets differently in base and variant:
+when a bracket is matched, its partner must be matched to the partner of
+its counterpart, or else neither partner is matched.  An opening bracket
+at depths A and B in base and variant thus has its closing bracket
+matched at depths A and B as well.  Within one block the rule holds by
+itself, as both sides are the same tokens; it can break only between
+blocks.
+
+The partners come from `MatchMatrix.Brackets`.  It pairs the brackets of
+each sequence by their nesting in the token sequence, a closing bracket
+closing the innermost open bracket of its type; the trees tell only
+which type closes which, through `findBalanceChunk`.  The trees cannot
+pair them themselves: the C tree is flat, and a Scheme `()` lies as two
+siblings among the brackets of its list.
+
+`MatchMatrix.getDifference` keeps the rule in three steps:
+
+* **Both ends.**  `anchorEnds` matches the common start and the common
+  end of base and variant directly and diffs only the middle, in a plane
+  of its own; this recurses into the middle, and into every gap the
+  plane later rematches.  An end stops at a bracket that would break the
+  rule: a closing bracket in the start that does not close the last open
+  one, a bracket whose partner lies outside the plane, and an opening
+  bracket left open by the start whose partner is neither at the same
+  place of the end in both sequences nor in the middle in both (the
+  closing brackets of the end likewise).
+* **The final check.**  `enforceBrackets` checks every matched bracket of
+  the finished difference.  When a bracket of an up block has its
+  partner inserted, the partner is matched to the partner of the
+  counterpart instead, if that keeps the up blocks in order and that
+  base bracket is free or held by a bracket that breaks the rule itself.
+  This moves the closing bracket that an inserted method or block shifted
+  onto the wrong group back to its own.  Any other bracket that breaks
+  the rule becomes an insertion of its own.
+* **Canonical gaps.**  `slideGaps` moves each insertion and each deletion
+  between two up blocks to a canonical place among those that the
+  repeating tokens next to it allow: first one whose brackets pair among
+  themselves, then one that ends with a terminator, then one after a
+  terminator.  The plane places such a gap wherever its splitting into
+  matches happened to end, so without this two differences against one
+  base could place the same change differently, and a merge took it for
+  two changes.  The rule is checked again after sliding.
+
+The rule is checked on the finished difference rather than in the
+search of the plane, since `Tile.mark` and `TreeTrimmer` still move the
+ends of the blocks after the search.  The result keeps the rule
+completely, but is not the best difference that does: finding that is a
+form of the arc-preserving longest common subsequence, which is hard for
+nested arcs.  A bracket left unmatched by the rule shows as deleted and
+inserted.
+
 ## Renaming detection
 
 ### The framework

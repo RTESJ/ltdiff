@@ -68,7 +68,15 @@ public class MatchMatrix implements Walker
 
   private JPanel _panel;
 
+  /** The bracket partners of both sequences, shared by the recursion. */
+  private Brackets _brackets;
+
   public MatchMatrix(Tree tree, int start, int end)
+  {
+    this(tree, start, end, null);
+  }
+
+  private MatchMatrix(Tree tree, int start, int end, Brackets brackets)
   {
     _tree = tree;
     _base_start = start;
@@ -76,9 +84,77 @@ public class MatchMatrix implements Walker
     _chunks = null;
     _north_east = _south_west = null;
     _coverage = new short[_base_end - _base_start];
+    _brackets = brackets;
   }
 
   public MatchMatrix(Tree tree) { this(tree, 0, tree.getSequenceLength()); }
+
+  /**
+   * The partner of every bracket of the base and the variant: the
+   * index of the closing bracket for an opening one and the other way
+   * around, or -1 for any other token and for a bracket left without a
+   * partner by a syntax error.  The brackets are paired by nesting in
+   * the token sequence, since the trees of some languages are too flat
+   * to pair them; the trees only tell which type closes which.
+   */
+  private static final class Brackets
+  {
+    final int[] _base;
+    final int[] _variant;
+
+    Brackets(ChunkList.Chunk[] base, ChunkList.Chunk[] variant)
+    {
+      java.util.Map<Integer, Integer> closers = new java.util.HashMap<>();
+      learnClosers(base, closers);
+      learnClosers(variant, closers);
+      _base = partners(base, closers);
+      _variant = partners(variant, closers);
+    }
+
+    /** Records the type that closes each type of opening bracket. */
+    private static void learnClosers(ChunkList.Chunk[] chunks,
+                                     java.util.Map<Integer, Integer> closers)
+    {
+      for (ChunkList.Chunk chunk : chunks)
+        if (chunk.isGroupStart() && !closers.containsKey(chunk.getType()))
+          {
+            ChunkList.Chunk balance = chunk.findBalanceChunk();
+            if (balance != null)
+              closers.put(chunk.getType(), balance.getType());
+          }
+    }
+
+    private static int[] partners(ChunkList.Chunk[] chunks,
+                                  java.util.Map<Integer, Integer> closers)
+    {
+      int[] result = new int[chunks.length];
+      int[] open = new int[chunks.length];
+      int depth = 0;
+      java.util.Arrays.fill(result, -1);
+      for (int i = 0; i < chunks.length; i++)
+        {
+          int type = chunks[i].getType();
+          if (chunks[i].isGroupStart() && closers.containsKey(type))
+            open[depth++] = i;
+          else if (closers.containsValue(type))
+            {
+              // A closing bracket closes the innermost open bracket of
+              // its type; the ones inside it stay without a partner.
+              int k = depth - 1;
+              while ((k >= 0) &&
+                     (closers.get(chunks[open[k]].getType()) != type))
+                k--;
+              if (k >= 0)
+                {
+                  result[open[k]] = i;
+                  result[i] = open[k];
+                  depth = k;
+                }
+            }
+        }
+      return result;
+    }
+  }
 
   /**
    * This method walks through chucks and adds all matches to this
@@ -157,14 +233,22 @@ public class MatchMatrix implements Walker
 
   public Difference getDifference(ChunkList.Chunk[] chunks)
   {
+    _brackets = new Brackets(_tree.getSequence(), chunks);
     Difference result = getDifference(chunks, 0, chunks.length);
+    enforceBrackets(result);
+    // Sliding can move a match of a bracket, so the rule is checked again.
+    if (slideGaps(result)) enforceBrackets(result);
     // debugFrame(chunks, 0, chunks.length);
     return result;
   }
 
   public Difference getDifference(ChunkList.Chunk[] chunks, int start, int end)
   {
-    if (getMatches(chunks, start, end))
+    if (_brackets == null)
+      _brackets = new Brackets(_tree.getSequence(), chunks);
+    Difference anchored = anchorEnds(chunks, start, end);
+    if (anchored != null) return anchored;
+    else if (getMatches(chunks, start, end))
       {
         Tile best_start = findBestPath();
         Difference result = makeUpSequence(best_start, chunks, start, end);    
@@ -176,6 +260,507 @@ public class MatchMatrix implements Walker
         return result;
       }
     else return new Difference(_tree.getSequence(), chunks, start, end);
+  }
+
+  /**
+   * Matches the common start and the common end of the base and the
+   * variant directly and diffs only what lies between them, in a plane
+   * of its own.  Both ends stop at the first bracket that would break
+   * the bracket rule: a matched bracket must have its partner matched
+   * to the partner of its counterpart.  An opening bracket at the start
+   * is kept only when the end holds its partner at the same place in
+   * both sequences.
+   *
+   * @return the difference, or null when neither end matches.
+   */
+  private Difference anchorEnds(ChunkList.Chunk[] chunks, int start, int end)
+  {
+    int max = Math.min(_base_end - _base_start, end - start);
+    int head = commonHead(chunks, start, max);
+    int tail = commonTail(chunks, end, max - head);
+    int[] ends = balanceEnds(start, end, head, tail);
+    int tail_first = commonTail(chunks, end, max);
+    if (tail_first > tail)
+      {
+        int[] other = balanceEnds(start, end,
+                                  commonHead(chunks, start, max - tail_first),
+                                  tail_first);
+        if ((other[0] + other[1]) > (ends[0] + ends[1])) ends = other;
+      }
+    head = ends[0];
+    tail = ends[1];
+    if ((head + tail) == 0) return null;
+
+    Difference result =
+      new Difference(_tree.getSequence(), chunks, start, end);
+    int base_start = _base_start + head, base_end = _base_end - tail;
+    int middle_start = start + head, middle_end = end - tail;
+    if (head > 0) appendUp(result, head, _base_start, start);
+    if ((middle_end > middle_start) && (base_end > base_start))
+      {
+        MatchMatrix plane =
+          new MatchMatrix(_tree, base_start, base_end, _brackets);
+        Difference middle =
+          plane.getDifference(chunks, middle_start, middle_end);
+        for (Difference.Block block = (Difference.Block)middle.getFirst();
+             block != null;
+             block = (Difference.Block)block.getNext())
+          {
+            result.fillEnd(start, block.getStartIndex());
+            if (block.isUpBlock())
+              {
+                Difference.MatchBlock match = (Difference.MatchBlock)block;
+                appendUp(result, match.getLength(),
+                         match.getMatchStartIndex(), match.getStartIndex());
+              }
+            else if (block.isCopyBlock())
+              {
+                Difference.MatchBlock match = (Difference.MatchBlock)block;
+                result.appendMatch(match.getLength(),
+                                   match.getMatchStartIndex(),
+                                   match.getStartIndex());
+              }
+          }
+      }
+    result.fillEnd(start, middle_end);
+    if (tail > 0) appendUp(result, tail, base_end, middle_end);
+    return result;
+  }
+
+  /** Appends an up block, merging it into a preceding one it continues. */
+  private void appendUp(Difference result, int length, int base, int variant)
+  {
+    Difference.Block last = (Difference.Block)result.getLast();
+    if ((last != null) && last.isUpBlock() &&
+        (last.getEndIndex() == variant) &&
+        (((Difference.MatchBlock)last).getMatchEndIndex() == base))
+      last.setLength(last.getLength() + length);
+    else
+      result.appendMatch(length, base, variant).mark();
+  }
+
+  private int commonHead(ChunkList.Chunk[] chunks, int start, int max)
+  {
+    int length = 0;
+    while ((length < max) &&
+           _tree.isEqual(_base_start + length, chunks[start + length]))
+      length++;
+    return length;
+  }
+
+  private int commonTail(ChunkList.Chunk[] chunks, int end, int max)
+  {
+    int length = 0;
+    while ((length < max) &&
+           _tree.isEqual(_base_end - 1 - length, chunks[end - 1 - length]))
+      length++;
+    return length;
+  }
+
+  /**
+   * Shortens a common head and tail until every bracket in them obeys
+   * the bracket rule.  The head is scanned forwards and stops at a
+   * closing bracket that does not close the last open one, the tail is
+   * scanned backwards likewise, and a bracket whose partner lies outside
+   * this plane stops either one.  An opening bracket left open by the
+   * head must then either have its partner in the tail, at the same
+   * place in both sequences, or have its partner in the middle in both
+   * sequences, which the middle must then match; otherwise the head
+   * stops before it.  The closing brackets left open by the tail are
+   * treated likewise.
+   *
+   * @return the new lengths of head and tail.
+   */
+  private int[] balanceEnds(int start, int end, int head, int tail)
+  {
+    int[] base = _brackets._base, variant = _brackets._variant;
+    int[] opens = new int[head], closes = new int[tail];
+    int open_count = 0, close_count = 0, k;
+
+    for (k = 0; k < head; k++)
+      {
+        int i = _base_start + k, j = start + k;
+        int pi = base[i], pj = variant[j];
+        if ((pi < 0) && (pj < 0)) continue;
+        else if ((pi < 0) || (pj < 0) || ((pi > i) != (pj > j))) break;
+        else if (pj > j)
+          {
+            if ((pi >= _base_end) || (pj >= end)) break;
+            opens[open_count++] = k;
+          }
+        else if ((open_count == 0) ||
+                 (pi != _base_start + opens[open_count - 1]) ||
+                 (pj != start + opens[open_count - 1]))
+          break;
+        else open_count--;
+      }
+    head = k;
+
+    for (k = 0; k < tail; k++)
+      {
+        int i = _base_end - 1 - k, j = end - 1 - k;
+        int pi = base[i], pj = variant[j];
+        if ((pi < 0) && (pj < 0)) continue;
+        else if ((pi < 0) || (pj < 0) || ((pi < i) != (pj < j))) break;
+        else if (pj < j)
+          {
+            if ((pi < _base_start) || (pj < start)) break;
+            closes[close_count++] = k;
+          }
+        else if ((close_count == 0) ||
+                 (pi != _base_end - 1 - closes[close_count - 1]) ||
+                 (pj != end - 1 - closes[close_count - 1]))
+          break;
+        else close_count--;
+      }
+    tail = k;
+
+    // Shortening one end only moves brackets into the middle, which
+    // can only settle other brackets, so this repeats until it holds.
+    boolean changed = true;
+    while (changed)
+      {
+        changed = false;
+        int base_from = _base_start + head, base_to = _base_end - tail;
+        int from = start + head, to = end - tail;
+        for (int n = 0; (n < open_count) && !changed; n++)
+          {
+            int i = base[_base_start + opens[n]];
+            int j = variant[start + opens[n]];
+            boolean paired = (i >= base_to) && (j >= to) &&
+              ((_base_end - i) == (end - j));
+            boolean inside = (i < base_to) && (j < to);
+            if (!paired && !inside)
+              {
+                head = opens[n];
+                open_count = n;
+                changed = true;
+              }
+          }
+        for (int n = 0; (n < close_count) && !changed; n++)
+          {
+            int i = base[_base_end - 1 - closes[n]];
+            int j = variant[end - 1 - closes[n]];
+            boolean paired = (i < base_from) && (j < from) &&
+              ((i - _base_start) == (j - start));
+            boolean inside = (i >= base_from) && (j >= from);
+            if (!paired && !inside)
+              {
+                tail = closes[n];
+                close_count = n;
+                changed = true;
+              }
+          }
+      }
+    return new int[] { head, tail };
+  }
+
+  /** How far slideGaps moves an insertion or a deletion at most. */
+  private static final int SLIDE_LIMIT = 64;
+
+  /**
+   * Moves every insertion and every deletion between two up blocks to
+   * a canonical place.  Where the tokens next to such a gap repeat its
+   * own, the gap can slide along them without changing the difference.
+   * The plane leaves it wherever its splitting into matches happened to
+   * end, so two differences against the same base can place the same
+   * change differently, which a merge then takes for two changes.  Of
+   * the places a gap can take, the first best one is chosen: its tokens
+   * pair their brackets among themselves, it ends with a terminator,
+   * and the token before it is one.
+   *
+   * @return whether any gap moved.
+   */
+  private boolean slideGaps(Difference result)
+  {
+    boolean moved = false;
+    ChunkList.Chunk[] base = result.getBaseChunks();
+    ChunkList.Chunk[] variant = result.getVariantChunks();
+    Difference.Block block = (Difference.Block)result.getFirst();
+    while (block != null)
+      {
+        Difference.Block next = (Difference.Block)block.getNext();
+        if ((next != null) && block.isUpBlock() && next.isInsertBlock() &&
+            (next.getNext() != null) &&
+            ((Difference.Block)next.getNext()).isUpBlock())
+          {
+            Difference.MatchBlock after =
+              (Difference.MatchBlock)next.getNext();
+            Difference.MatchBlock before = (Difference.MatchBlock)block;
+            if (before.getMatchEndIndex() == after.getMatchStartIndex())
+              moved |= slide(before, after, next, variant, _brackets._variant);
+          }
+        else if ((next != null) && block.isUpBlock() && next.isUpBlock())
+          {
+            Difference.MatchBlock before = (Difference.MatchBlock)block;
+            Difference.MatchBlock after = (Difference.MatchBlock)next;
+            if (before.getMatchEndIndex() < after.getMatchStartIndex())
+              moved |= slide(before, after, null, base, _brackets._base);
+          }
+        block = next;
+      }
+    return moved;
+  }
+
+  /**
+   * Slides the gap between two up blocks: the insertion gap when it is
+   * not null, which lies in the variant, or else the deletion between
+   * them, which lies in the base.
+   *
+   * @return whether the gap moved.
+   */
+  private boolean slide(Difference.MatchBlock before,
+                     Difference.MatchBlock after, Difference.Block gap,
+                     ChunkList.Chunk[] chunks, int[] partners)
+  {
+    int start, end;
+    if (gap != null)
+      {
+        start = gap.getStartIndex();
+        end = gap.getEndIndex();
+      }
+    else
+      {
+        start = before.getMatchEndIndex();
+        end = after.getMatchStartIndex();
+      }
+    int left = 0, right = 0;
+    while ((left < SLIDE_LIMIT) && (left < before.getLength() - 1) &&
+           chunks[start - left - 1].equals(chunks[end - left - 1]))
+      left++;
+    while ((right < SLIDE_LIMIT) && (right < after.getLength() - 1) &&
+           chunks[start + right].equals(chunks[end + right]))
+      right++;
+    if ((left == 0) && (right == 0)) return false;
+
+    int best = 0, best_score = -1;
+    for (int shift = -left; shift <= right; shift++)
+      {
+        int from = start + shift, to = end + shift;
+        int score = 0;
+        if (pairsWithin(partners, from, to)) score += 4;
+        if (chunks[to - 1].isTerminator()) score += 2;
+        if ((from == 0) || chunks[from - 1].isTerminator()) score += 1;
+        if (score > best_score)
+          {
+            best = shift;
+            best_score = score;
+          }
+      }
+    if (best == 0) return false;
+
+    before.setLength(before.getLength() + best);
+    after.setStartIndex(after.getStartIndex() + best);
+    after.setMatchStartIndex(after.getMatchStartIndex() + best);
+    after.setLength(after.getLength() - best);
+    if (gap != null) gap.setStartIndex(gap.getStartIndex() + best);
+    return true;
+  }
+
+  /** Whether every bracket from start up to end has its partner there. */
+  private static boolean pairsWithin(int[] partners, int start, int end)
+  {
+    for (int i = start; i < end; i++)
+      if ((partners[i] >= 0) &&
+          ((partners[i] < start) || (partners[i] >= end)))
+        return false;
+    return true;
+  }
+
+  /**
+   * Enforces the bracket rule on a finished difference: a matched
+   * bracket whose partner is not matched to the partner of its
+   * counterpart breaks the rule.  When the bracket lies in an up block
+   * and its partner is inserted, the partner is matched to the partner
+   * of the counterpart, if the match keeps the up blocks in order and
+   * that bracket is free or held by a bracket that breaks the rule
+   * itself, which then loses it.  This moves the match of a closing
+   * bracket that an insertion of whole groups shifted onto the wrong
+   * group.  Any other bracket that breaks the rule loses its match and
+   * becomes an insertion of its own.  Either can break the rule for
+   * another bracket, so this repeats until no bracket breaks it.
+   *
+   * @return the number of brackets that lost their match.
+   */
+  private int enforceBrackets(Difference result)
+  {
+    int[] base = _brackets._base, variant = _brackets._variant;
+    int[] map = new int[variant.length];
+    int[] up = new int[variant.length];
+    int[] owner = new int[base.length];
+    boolean[] tried = new boolean[variant.length];
+    boolean[] broken = new boolean[variant.length];
+    int cut = 0;
+    for (;;)
+      {
+        java.util.Arrays.fill(map, -1);
+        java.util.Arrays.fill(up, -1);
+        java.util.Arrays.fill(owner, -1);
+        for (Difference.Block block = (Difference.Block)result.getFirst();
+             block != null;
+             block = (Difference.Block)block.getNext())
+          if (block.isMatched())
+            for (int j = block.getStartIndex(); j < block.getEndIndex(); j++)
+              {
+                int i = ((Difference.MatchBlock)block).mapIndex(j);
+                map[j] = i;
+                if (block.isUpBlock())
+                  {
+                    up[j] = i;
+                    owner[i] = j;
+                  }
+              }
+
+        java.util.ArrayList<Integer> breaking = new java.util.ArrayList<>();
+        for (int j = 0; j < variant.length; j++)
+          {
+            int i = map[j];
+            broken[j] = (i >= 0) && (variant[j] >= 0) && (base[i] >= 0) &&
+              (map[variant[j]] != base[i]);
+            if (broken[j]) breaking.add(j);
+          }
+
+        boolean repaired = false;
+        for (int j : breaking)
+          if (broken[j] && repair(result, j, map, up, owner, tried, broken))
+            repaired = true;
+        if (repaired) continue;
+
+        int before = cut;
+        Difference.Block block = (Difference.Block)result.getFirst();
+        for (int j : breaking)
+          {
+            Difference.Block holder = findMatch(block, j);
+            if (holder == null)
+              holder = findMatch((Difference.Block)result.getFirst(), j);
+            if (holder == null) continue;
+            block = unmatch((Difference.MatchBlock)holder, j);
+            cut++;
+          }
+        if (cut == before) break;
+      }
+    joinInserts(result);
+    return cut;
+  }
+
+  /**
+   * Matches the inserted partner of the bracket at index, which an up
+   * block matches, to the partner of its counterpart, taking that from
+   * a bracket that breaks the rule.
+   *
+   * @return whether the partner is matched now.
+   */
+  private boolean repair(Difference result, int index, int[] map, int[] up,
+                         int[] owner, boolean[] tried, boolean[] broken)
+  {
+    int[] base = _brackets._base, variant = _brackets._variant;
+    int partner = variant[index];
+    int other = (up[index] < 0) ? -1 : base[up[index]];
+    if ((other < 0) || (map[partner] >= 0) || tried[partner] ||
+        !_tree.isEqual(other, result.getVariantChunks()[partner]))
+      return false;
+    int holder = owner[other];
+    if ((holder >= 0) && (!broken[holder] || (holder == index)))
+      return false;
+    if (holder >= 0) up[holder] = -1;
+    boolean fits = fitsUp(up, partner, other);
+    if (holder >= 0) up[holder] = other;
+    Difference.Block block =
+      findBlock((Difference.Block)result.getFirst(), partner);
+    if (!fits || (block == null) || !block.isInsertBlock()) return false;
+    if (holder >= 0)
+      {
+        unmatch((Difference.MatchBlock)
+                findMatch((Difference.Block)result.getFirst(), holder),
+                holder);
+        map[holder] = up[holder] = -1;
+        broken[holder] = false;
+      }
+    matchAt((Difference.InsertBlock)block, partner, other);
+    tried[partner] = true;
+    map[partner] = up[partner] = other;
+    owner[other] = partner;
+    return true;
+  }
+
+  /** Finds the match block holding index, starting at block. */
+  private Difference.Block findMatch(Difference.Block block, int index)
+  {
+    for (; block != null; block = (Difference.Block)block.getNext())
+      if (block.isMatched() && block.contains(index)) return block;
+    return null;
+  }
+
+  /** Finds the block holding index, starting at block. */
+  private Difference.Block findBlock(Difference.Block block, int index)
+  {
+    for (; block != null; block = (Difference.Block)block.getNext())
+      if (block.contains(index)) return block;
+    return null;
+  }
+
+  /**
+   * Tells whether matching variant index to base index keeps the up
+   * blocks in order: every up match before index is before base in the
+   * base, and every one after it is after base.
+   */
+  private boolean fitsUp(int[] up, int index, int base)
+  {
+    for (int j = index - 1; j >= 0; j--)
+      if (up[j] >= 0)
+        {
+          if (up[j] >= base) return false;
+          else break;
+        }
+    for (int j = index + 1; j < up.length; j++)
+      if (up[j] >= 0)
+        {
+          if (up[j] <= base) return false;
+          else break;
+        }
+    return true;
+  }
+
+  /** Matches the token at index of an insert block to base. */
+  private void matchAt(Difference.InsertBlock block, int index, int base)
+  {
+    if (index > block.getStartIndex()) block.split(index);
+    Difference.Block piece = block;
+    if (block.getEndIndex() > index + 1) piece = block.split(index + 1);
+    ((Difference.InsertBlock)piece).toUp(base);
+  }
+
+  /**
+   * Turns the token at index of a match block into an insertion.
+   *
+   * @return the block that now holds index.
+   */
+  private Difference.Block unmatch(Difference.MatchBlock block, int index)
+  {
+    if (index > block.getStartIndex()) block.split(index);
+    if (block.getEndIndex() > index + 1)
+      block = (Difference.MatchBlock)block.split(index + 1);
+    return block.demote();
+  }
+
+  /** Joins insertions, and up blocks, that continue each other. */
+  private void joinInserts(Difference result)
+  {
+    Difference.Block block = (Difference.Block)result.getFirst();
+    while (block != null)
+      {
+        Difference.Block next = (Difference.Block)block.getNext();
+        if (next == null) break;
+        else if ((block.isInsertBlock() && next.isInsertBlock() &&
+                  (block.getEndIndex() == next.getStartIndex())) ||
+                 (block.isUpBlock() && next.isUpBlock() &&
+                  ((Difference.MatchBlock)block).isExtendedBy(next)))
+          {
+            block.setLength(block.getLength() + next.getLength());
+            next.delete();
+          }
+        else block = next;
+      }
   }
 
   /**
@@ -633,7 +1218,8 @@ public class MatchMatrix implements Walker
 
     if (base_length > 0)
       {
-        MatchMatrix plane = new MatchMatrix(_tree, base_start, base_end);
+        MatchMatrix plane =
+          new MatchMatrix(_tree, base_start, base_end, _brackets);
         Difference result = plane.getDifference(chunks,
                                                 variant_start,
                                                 variant_end);
