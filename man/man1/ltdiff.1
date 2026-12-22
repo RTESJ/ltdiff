@@ -16,7 +16,7 @@ version of a file side by side, the base at the left.
 It compares the files token by token rather than line by line, so a
 change of layout alone is no change, and a change within a line shows
 just the tokens that changed.
-It finds text that moved, and for Java, Scheme, C and Meson it finds
+It finds text that moved, and for Java, Scheme, C, and Meson it finds
 names
 that were renamed throughout.
 .PP
@@ -57,21 +57,21 @@ The language of the files:
 .BR c ,
 .BR scheme ,
 .BR meson ,
-.B word
+.BR word ,
 or
 .BR byte ,
 in any case.
 By default it follows from the extensions of both files:
 .I .java
-is Java,
+is Java;
 .I .c
 and
 .I .h
-are C, and
+are C;
 .I .scm
-is Scheme, and
+is Scheme; and
 .IR meson.build ,
-.I meson.options
+.IR meson.options ,
 and
 .I meson_options.txt
 are Meson, as is a name that ends in one of them; any other file is
@@ -87,7 +87,7 @@ path of each file.
 .B Java
 Java up to version 25.
 Renamings are found with a symbol table: a variable, field, method,
-class or type parameter that is called differently, while its uses are
+class, or type parameter that is called differently, while its uses are
 the same.
 .TP
 .B Scheme
@@ -117,7 +117,7 @@ in between.
 Renamings are found as for C.
 .TP
 .B Word
-A token is a run of letters, digits, underscores and combining marks;
+A token is a run of letters, digits, underscores, and combining marks;
 every other character but white space is a token of its own.
 .TP
 .B Byte
@@ -176,7 +176,7 @@ session at once.
 At the left, how many places changed, and how many were deleted from
 the base or added to the variant.
 A deleted place is text only in the base, an added one text only in the
-variant, and a changed one text that was replaced, moved or renamed.
+variant, and a changed one text that was replaced, moved, or renamed.
 .PP
 When the file has syntax errors, a warning tells how many; its tip lists
 them, and a click on it selects the next one in the text.
@@ -237,7 +237,7 @@ as
 \fB#x\fP\fIrrggbb\fP,
 or the name of a color:
 black, blue, cyan, dark\-gray, gray, green, light\-gray, magenta,
-orange, pink, red, white or yellow.
+orange, pink, red, white, or yellow.
 A kind that is not given keeps its standard color.
 A semicolon starts a comment.
 What cannot be read is reported on standard error, and leaves the colors
@@ -312,7 +312,7 @@ is
 .BR Java ,
 .BR Scheme ,
 .BR C ,
-.B Meson
+.BR Meson ,
 or
 .BR Word .
 The merged file is written to standard output.

@@ -34,16 +34,16 @@ in design.md.
   unclosed comment takes in the rest of the file.
 * **Incomplete trees** of expressions are resolved as far as they go.
   For a reference that it cannot resolve, the symbol table prints
-  "Cannot resolve", "Cannot walk" or "Error in Tree-Walker" on standard
+  "Cannot resolve", "Cannot walk", or "Error in Tree-Walker" on standard
   error, and goes on.
 * **Unicode escapes** (`\u0062`) are understood only in character and
   string literals.  Anywhere else they are a lexer error: `a\u0062c` is
-  lexed as `a`, `\` and `u0062c`.
-* **Identifier characters:** besides letters, digits and combining marks,
-  Java allows currency symbols (`€`), connector punctuation (`‿`) and
+  lexed as `a`, `\`, and `u0062c`.
+* **Identifier characters:** besides letters, digits, and combining marks,
+  Java allows currency symbols (`€`), connector punctuation (`‿`), and
   ignorable format characters in identifiers.  The lexer reports these
   as errors and splits the identifier there.
-* **Module directives** are read as words, names and commas, and their
+* **Module directives** are read as words, names, and commas, and their
   names are not resolved.
 * **The symbol table** resolves less than a compiler:
   * Classes that it does not parse, it loads by reflection from ltdiff's
@@ -69,16 +69,16 @@ in design.md.
 
 * **Syntax** is that of R5RS.  These are not covered: square brackets,
   block comments `#| … |#`, datum comments `#;`, symbols in bars
-  `|a b|`, bytevectors `#u8(…)`, string escapes other than `\"`, `\\`
+  `|a b|`, bytevectors `#u8(…)`, string escapes other than `\"`, `\\`,
   and `\n`, and character names other than `#\space` and `#\newline`
   (`#\tab` is read as `#\t` and `ab`).
 * **Errors often reach the whole file:** one unbalanced parenthesis, a
-  square bracket or a bytevector anywhere leaves the whole file a flat
+  square bracket, or a bytevector anywhere leaves the whole file a flat
   list of tokens.
 * **Identifiers** follow R5RS: `->string` is read as `-` and `>string`.
 * **Macro uses** are parsed as procedure calls.  So forms that newer
   standards or libraries define as macros, such as `let-values`,
-  `define-record-type` or `case-lambda`, define nothing: the names they
+  `define-record-type`, or `case-lambda`, define nothing: the names they
   bind are references.
 * **No cross-file references:** `Scheme.saveXReferences` is empty, so
   several files are related only by their summaries.

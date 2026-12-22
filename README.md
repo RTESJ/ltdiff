@@ -1,6 +1,6 @@
 # ltdiff
 
-A difference viewer that compares Java, Scheme and Meson sources by their
+A difference viewer that compares Java, Scheme, and Meson sources by their
 syntax, C by its tokens, and other files by words.
 
 ## Building
@@ -17,9 +17,9 @@ builds `target/ltdiff-0.0.1-SNAPSHOT.jar`, which `bin/ltdiff` starts.
   opens for each file that differs; a file on one side only is compared
   with an empty file.  Without files, ltdiff opens an empty window, and
   its folder button chooses files or directories to compare in new tabs.
-* `--language`: `java`, `c`, `scheme`, `meson`, `word` or `byte`; by
-  default from the `.java`, `.c`/`.h` or `.scm` extension or the
-  `meson.build`, `meson.options` or `meson_options.txt` name, else word.  Java and
+* `--language`: `java`, `c`, `scheme`, `meson`, `word`, or `byte`; by
+  default from the `.java`, `.c`/`.h`, or `.scm` extension or the
+  `meson.build`, `meson.options`, or `meson_options.txt` name, else word.  Java and
   Scheme find renamings with a symbol table.  C is compared token by
   token, without expanding the preprocessor, and a renaming is a name that
   consistently changed into another one, where the old name is gone or the
@@ -42,8 +42,8 @@ The highlight colors are set with the colors button and kept in
         (add (color #x99ccff))
         (delete (color orange))))
 
-The manual page describes the window, the colors, the keys and the
-three-way merge:
+The manual page describes the window, the colors, the keys,
+and the three-way merge:
 
     man -l man/man1/ltdiff.1
 

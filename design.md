@@ -1,23 +1,23 @@
 # The design of ltdiff
 
-ltdiff, the *linearized tree differencer*, compares two versions of a
+The *linearized tree differencer* (ltdiff), compares two versions of a
 file by its tokens rather than by its lines.  It simulates the comparison
 of parse trees with the comparison of token strings: each file is parsed,
 its tree is linearized into the string of its tokens, the brackets that
 give the tree its shape included, and the strings are compared with a
 suffix tree in near linear time; the trees then decide where a change
 begins and ends.  It finds which blocks of tokens were kept, moved, copied,
-inserted or deleted, and in Java, Scheme, C and Meson, which names were
+inserted, or deleted and, where possible, which names were
 renamed, so that a renamed variable is shown as a renaming rather than as
-a change at every place it is used.  This document states what it must
-do and describes how it does that.  README.md describes how to build and
-run it, and limitations.md what it does not yet handle.
+a change at every place it is used.  The current design supports Java,
+Scheme, C, and Meson, as well as simple text formars. There is a README.md,
+which describes how to build and run it, as well as a limitations.md
+describing what is not yet handled.
 
 ## Requirements
 
-The requirements come from the thesis that ltdiff was written for, J. J.
-Hunt, *Extensible, Language-Aware Differencing and Merging*, Karlsruhe
-2002 (chapters 2, 6 to 8), and from its use since.  The thesis states
+The requirements come from the thesis that ltdiff was written
+for[^thesis] and from its use since.  The thesis states
 the goal as a better trade-off between accuracy on the one hand and
 applicability and performance on the other: ltdiff should know as much
 of the structure of a program as helps, without becoming a program for
@@ -26,13 +26,13 @@ one language.
 ### What a comparison shows
 
 1. **Changes, not layout.**  A difference is a change of the tokens of a
-   file.  White space, indentation and line ends are not compared, so a
+   file.  White space, indentation, and line ends are not compared, so a
    file that was only reformatted or pretty-printed shows no change, and
    a change within a line shows just the tokens that changed.  Only Byte
    compares every byte.
 2. **Accuracy:** no difference is missed and none is invented.  Every
    token of both files is shown as kept in place, moved, copied,
-   inserted, deleted or renamed.
+   inserted, deleted, or renamed.
 3. **Comments are compared like code,** token by token, since they tell
    what the code does not, and a change to them matters to a reader.
 4. **Moves and copies** are found as such, not as a deletion at one
@@ -41,7 +41,7 @@ one language.
    blocks that keywords such as `if` … `endif` delimit, are compared as a
    whole: the brackets of base and variant are paired the same way, so a
    method inserted after another shows as one insertion, not as the end
-   of one method and most of the next (the thesis's figure 2.1).
+   of one method and most of the next.[^boundary]
 6. **Renamings** are found: a name changed consistently, at its
    definition and its uses, shows as one renaming, not as a change at
    every place it occurs.  A pair of definitions is a renaming by how well
@@ -58,7 +58,7 @@ one language.
 8. **Language-aware, not language-dependent.**  The difference itself
    uses no knowledge of a language: a language supplies a parser,
    generated from a grammar, and, for renamings and merging, a symbol
-   table, renaming rules and the compatibility of its constructs.  Adding
+   table, renaming rules, and the compatibility of its constructs.  Adding
    a language touches only these.
 9. **Languages:** Java up to 25, R5RS Scheme, C without expanding the
    preprocessor, Meson build files, any text by words, and any file by
@@ -117,7 +117,7 @@ one language.
     shows its syntax errors.  A tab can be reloaded.
 21. **Configurable colors** for each kind of change, kept in `~/.ltdiff`
     as a Lisp S-expression, which a user may also edit by hand.
-22. **Messages** in English, German, Portuguese and Italian.
+22. **Messages** in English, German, Portuguese, and Italian.
 23. **Build and run:** `mvn package` builds one executable jar; it runs on
     Java 17 or later.
 
@@ -158,7 +158,7 @@ variants of one base and merges them (see "Three-way merge").
 |---|---|
 | `de.allerton.analysis` | `Language`, `DifferencerEngine`, `MergeEngine`, `VersionSet`, `TokenMapper` |
 | `….analysis.language` | one `Language` per language: `Java`, `C`, `Scheme`, `Meson`, `Word`, `Byte`; `Template` is a fill-in for new ones and is not compiled |
-| `….analysis.parser` | tokens and trees shared by all languages (`TokenAST`, `TokenAdaptor`, `SourceStream`), their `SyntaxError`s, and the generic `SymbolTable`, `Definition`, `Reference` |
+| `….analysis.parser` | tokens and trees shared by all languages (`TokenAST`, `TokenAdaptor`, `SourceStream`), their `SyntaxError`s, and the generic `SymbolTable`, `Definition`, and `Reference` |
 | `….analysis.parser.java.symtab` | the Java symbol table |
 | `….analysis.parser.scheme.symtab` | the Scheme symbol table |
 | `….analysis.parser.c` | an old C symbol table, which the C language does not use |
@@ -166,7 +166,7 @@ variants of one base and merges them (see "Three-way merge").
 | `de.allerton.util` | `Chain`, a linked list, and the `Walker` interface for tree walks |
 | `….analysis.renaming` | the renaming framework: `Renaming`, `Comparison`, `DefinitionFact`, `Mapping`, `TokenRenaming`; the Java and Scheme rules are in `src/main/resources/…/renaming` |
 | `de.allerton.ltdiff` | the application: `Differencer` (main class), `DiffWindow`, `Configuration`, `ColorsDialog`, `ButtonBar`, `Help` |
-| `….ltdiff.compare` | the comparison display: `Differencer` bean, `DifferenceMapper`, the range and connection bars |
+| `….ltdiff.compare` | the comparison display: `Differencer` bean, `DifferenceMapper`, and the range and connection bars |
 | `….ltdiff.util` | file listing, sorting, `ForkUpdate` for background work |
 | `de.allerton.s_expression` | `SExpression`, which reads and writes Lisp S-expressions, for `~/.ltdiff` |
 | `src/main/antlr` | the ANTLR 3 grammars |
@@ -180,7 +180,7 @@ are the tokens of the file; the inner nodes, whose types are the
 language: a class, a method, a statement, an expression.
 
 * **Every token is kept.**  The grammars do not drop the brackets,
-  parentheses, semicolons or keywords that a compiler's tree would leave
+  parentheses, semicolons, or keywords that a compiler's tree would leave
   out, since the difference is computed on the tokens and has to show
   every one of them.
 * **A syntax error costs structure, not text.**  The lexer makes a
@@ -203,8 +203,8 @@ language: a class, a method, a statement, an expression.
   each language split a comment into tokens, and `TokenAdaptor` puts them
   into the tree in the order of the file, so that `getNextSiblingOrComment`
   and `getFirstChildOrComment` walk the tokens and comments in order.
-* **Text is UTF-8,** read by `SourceStream`.  Identifiers, symbols and
-  words may contain any Unicode letter.  The lexers share character
+* **Text is UTF-8,** read by `SourceStream`.  Identifiers, symbols,
+  and words may contain any Unicode letter.  The lexers share character
   classes (`U_LETTER`, `U_MARK`, `U_PUNCT`, `U_SPACE`, `U_OTHER`) that
   `src/build/java/UnicodeClasses.java` writes into the grammars between
   the `BEGIN`/`END generated Unicode classes` lines, from the Unicode
@@ -270,7 +270,7 @@ by `TokenRenaming`, as for C.  A file is Meson by its name: `meson.build`,
 them, as git difftool's temporary copies do.
 
 Word and Byte know no names, so they find no renamings.  A word is a run
-of letters, digits, `_` and combining marks, and every other character
+of letters, digits, `_`, and combining marks, and every other character
 but white space is a token of its own, so `3.14` and `e-mail` are three
 tokens each.  In Byte each byte is a token, so the bytes of a multi-byte
 UTF-8 character are separate tokens, and a line ends only at `\n`.
@@ -360,7 +360,7 @@ variant definitions.  For Java and Scheme, a subclass of
 `.drl` files are ports of `rename.clp`):
 
 1. For each base definition the language cares about (`createDefinitionFact`;
-   for Java variables, methods, classes, type parameters and labels), a
+   for Java variables, methods, classes, type parameters, and labels), a
    `DefinitionFact` is inserted into a Drools session.
 2. The `facts-for-…` rules call back into `Renaming` to collect evidence,
    which comes as `Comparison` facts between a base definition and a
@@ -418,12 +418,12 @@ create definitions in a stack of scopes:
 | Definition | For |
 |---|---|
 | `PackageDef` | a package |
-| `ClassDef`, `InterfaceDef` | a class, enum, record; an interface or annotation type |
+| `ClassDef`, `InterfaceDef` | a class, enum, or record; an interface or annotation type |
 | `MethodDef` | a method or constructor; also a catch clause and initializers |
 | `BlockDef` | a block that opens a scope |
-| `VariableDef` | a field, record component, parameter, local or pattern variable |
+| `VariableDef` | a field, record component, parameter, local, or pattern variable |
 | `LabelDef` | a statement label |
-| `TypeParameterDef` | a type parameter of a class, interface, record, method or constructor |
+| `TypeParameterDef` | a type parameter of a class, interface, record, method, or constructor |
 | `AccessorDef` | the implicit accessor method of a record component |
 | `MultiDef` | several definitions of the same name in one scope, such as overloads |
 
@@ -441,7 +441,7 @@ method when it is defined (`adoptTypeParameters`).
 **Resolution** (`resolve`) walks the scopes twice:
 
 1. `resolveTypes` resolves the declared types: super classes and
-   interfaces, field, parameter and return types, bounds.  Type parameters
+   interfaces; field, parameter, and return types; and bounds.  Type parameters
    are resolved first in each scope, since the method signatures use
    their erasures.  Each definition gets its signature (`getSignature`),
    such as `Box.add(java.lang.Object)` for `add(T)`.
@@ -455,14 +455,14 @@ method when it is defined (`adoptTypeParameters`).
 
 `resolveType` finds the type a name means: a primitive type; a type
 declared around its use (`findLocalType`): a type parameter of the
-innermost generic declaration, or a local class, interface or record
+innermost generic declaration, or a local class, interface, or record
 declared earlier in a method or block; a member class, also inherited;
 a class of the package or an import; and otherwise a class that the
 symbol table loads.
 
 **Classes that are not parsed** come from summaries of other files or by
 reflection from the class path of ltdiff itself: `DummyClass`,
-`DummyMethod` and `DummyVariable` read a class's members lazily.  The
+`DummyMethod`, and `DummyVariable` read a class's members lazily.  The
 JDK's classes are found this way.
 
 ### Generic types
@@ -570,7 +570,7 @@ command line; the application only compares.
 `mvn package` runs ANTLR 3.5.2 on every grammar listed in `pom.xml` (a new
 grammar must be added there), compiles the generated parsers with the
 sources, and builds an executable jar with all dependencies (Drools,
-ANTLR runtime, slf4j-simple) whose main class is
+the ANTLR runtime, and slf4j-simple) whose main class is
 `de.allerton.ltdiff.Differencer`.  `bin/ltdiff` starts it.
 `checkstyle.xml` holds the code style, which Eclipse checks through
 `.checkstyle`: two-space indentation, no tabs, lines of at most 100
@@ -581,3 +581,10 @@ classes of the lexers with
 
     java src/build/java/UnicodeClasses.java \
       $(grep -rl "BEGIN generated Unicode classes" src/main/antlr)
+
+[^thesis]: J. J. Hunt, *Extensible, Language-Aware Differencing and
+    Merging*, doctoral thesis, University of Karlsruhe, aicas GmbH,
+    Karlsruhe 2002, chapters 2 and 6 to 8.
+
+[^boundary]: The thesis shows this match boundary problem in its figure
+    2.1: `getHeight()` inserted between `getWidth()` and `getLength()`.
