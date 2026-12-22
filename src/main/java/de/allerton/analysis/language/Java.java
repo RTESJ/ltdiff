@@ -34,6 +34,7 @@ import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.java.JavaParser;
 import de.allerton.analysis.parser.java.symtab.SymbolTable;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.renaming.java.Renaming;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.Difference;
@@ -67,15 +68,18 @@ public class Java extends Language
   public void saveXReferences(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse, File file)
   {
-    Renaming java = new Renaming(diff, base_parse, variant_parse);
+    Renaming java = new Renaming(diff, base_parse, variant_parse,
+                                 new RenamingStatistics());
     java.calculateExternalReferences().save(file);
   }
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse,
-                              ArrayList<File> xRefs)
+                              ArrayList<File> xRefs,
+                              RenamingStatistics statistics)
   {
-    Renaming java = new Renaming(diff, base_parse, variant_parse);
+    Renaming java = new Renaming(diff, base_parse, variant_parse,
+                                 statistics);
     Mapping mapping = java.find(xRefs);
     return mapping;
   }

@@ -28,6 +28,7 @@ import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.bytes.ByteToken;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
 
@@ -66,7 +67,8 @@ public class Byte extends Language
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse,
-                              ArrayList<File> xRefs)
+                              ArrayList<File> xRefs,
+                              RenamingStatistics statistics)
   {
     return null;
   }

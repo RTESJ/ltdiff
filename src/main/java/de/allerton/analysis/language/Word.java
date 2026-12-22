@@ -28,6 +28,7 @@ import de.allerton.analysis.parser.TokenAST;
 import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.word.WordParser;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.Difference;
 
 public class Word extends Language
@@ -61,7 +62,8 @@ public class Word extends Language
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse,
-                              ArrayList<File> xRefs)
+                              ArrayList<File> xRefs,
+                              RenamingStatistics statistics)
   {
     return null;
   }

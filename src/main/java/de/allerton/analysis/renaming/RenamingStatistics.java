@@ -1,29 +1,26 @@
 package de.allerton.analysis.renaming;
 
-import java.util.concurrent.atomic.LongAdder;
-
 /**
- * Counts the work of the renaming: the definitions that take part and the
- * comparisons collected as evidence.  The counts cover every renaming
- * since the program started, also of tabs computed at the same time;
- * DifferencerEngine.main prints them.
+ * Counts the work of renamings: the definitions that take part and the
+ * comparisons collected as evidence.  Whoever wants the counts makes one
+ * and passes it to Language.findRenaming, which hands it to the
+ * Renaming; DifferencerEngine keeps one for all its files.  It is not
+ * synchronized: one is meant for the renamings of one thread.
  */
 public final class RenamingStatistics
 {
-  private static final LongAdder DEFINITIONS = new LongAdder();
-  private static final LongAdder COMPARISONS = new LongAdder();
-
-  private RenamingStatistics() { }
+  private long _definitions;
+  private long _comparisons;
 
   /** Count a definition that takes part in a renaming. */
-  public static void countDefinition() { DEFINITIONS.increment(); }
+  public void countDefinition() { _definitions++; }
 
   /** Count a comparison collected as evidence. */
-  public static void countComparison() { COMPARISONS.increment(); }
+  public void countComparison() { _comparisons++; }
 
   /** How many definitions took part in renamings. */
-  public static long getDefinitions() { return DEFINITIONS.sum(); }
+  public long getDefinitions() { return _definitions; }
 
   /** How many comparisons were collected. */
-  public static long getComparisons() { return COMPARISONS.sum(); }
+  public long getComparisons() { return _comparisons; }
 }

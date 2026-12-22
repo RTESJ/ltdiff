@@ -22,8 +22,9 @@ public class Renaming extends de.allerton.analysis.renaming.Renaming {
     public int numberOfBlockTypes() { return 2; }
 
     public Renaming(Difference diff, ParserResult base_parse,
-                    ParserResult variant_parse) {
-        super(diff, base_parse, variant_parse);
+                    ParserResult variant_parse,
+                    RenamingStatistics statistics) {
+        super(diff, base_parse, variant_parse, statistics);
         mapping.setLanguage("java");
     }
 
@@ -36,7 +37,7 @@ public class Renaming extends de.allerton.analysis.renaming.Renaming {
         createDefinitionFact(de.allerton.analysis.parser.Definition def) {
         String type = getType(def);
         if (type == null) return null;
-        RenamingStatistics.countDefinition();
+        getStatistics().countDefinition();
         return new DefinitionFact(def, type, false);
     }
 

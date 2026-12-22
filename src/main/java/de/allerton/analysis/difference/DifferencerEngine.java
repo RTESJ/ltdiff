@@ -47,6 +47,7 @@ public class DifferencerEngine
   private boolean _is_initialized = false;
   private ArrayList<File> _externalRefs = new ArrayList<>();
   private boolean _do_renaming;
+  private final RenamingStatistics _statistics = new RenamingStatistics();
 
   /**
    *  Constructor
@@ -149,6 +150,9 @@ public class DifferencerEngine
       }
   }
 
+  /** The counts of the work of this engine's renamings. */
+  public RenamingStatistics getStatistics() { return _statistics; }
+
   /** The syntax errors of the base of the last difference(File). */
   public List<SyntaxError> getBaseErrors() { return _base_errors; }
 
@@ -195,7 +199,7 @@ public class DifferencerEngine
       {
         Mapping map = _language.findRenaming(difference,
                                              base_parse, variant_parse,
-                                             _externalRefs);
+                                             _externalRefs, _statistics);
         if (map != null) map.insertRenamed(difference);
       }
     long t5 = System.currentTimeMillis();
@@ -266,7 +270,8 @@ public class DifferencerEngine
     System.err.println("pass3");
     for (VersionEntry file : base_set)
       engine.difference(file.getName());
-    System.err.println("Definitions: " + RenamingStatistics.getDefinitions());
-    System.err.println("Facts: " + RenamingStatistics.getComparisons());
+    RenamingStatistics statistics = engine.getStatistics();
+    System.err.println("Definitions: " + statistics.getDefinitions());
+    System.err.println("Facts: " + statistics.getComparisons());
   }
 }

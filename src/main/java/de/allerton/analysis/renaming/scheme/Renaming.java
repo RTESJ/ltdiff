@@ -22,6 +22,7 @@ import de.allerton.analysis.parser.Definition;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.scheme.symtab.Variable;
 import de.allerton.analysis.renaming.DefinitionFact;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.Difference;
 
 /** Scheme renaming detection; the rules are in rename-scheme.drl. */
@@ -31,9 +32,9 @@ public class Renaming extends de.allerton.analysis.renaming.Renaming
   public int numberOfBlockTypes() { return 1; }
 
   public Renaming(Difference diff, ParserResult base_parse,
-                  ParserResult variant_parse)
+                  ParserResult variant_parse, RenamingStatistics statistics)
   {
-    super(diff, base_parse, variant_parse);
+    super(diff, base_parse, variant_parse, statistics);
     mapping.setLanguage("scheme");
   }
 

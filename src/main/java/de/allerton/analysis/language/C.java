@@ -11,6 +11,7 @@ import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.c.CLexer;
 import de.allerton.analysis.parser.c.CTokenParser;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.renaming.TokenRenaming;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.Difference;
@@ -50,7 +51,8 @@ public class C extends Language
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse,
-                              ArrayList<File> xRefs)
+                              ArrayList<File> xRefs,
+                              RenamingStatistics statistics)
   {
     return TokenRenaming.find(diff, base_parse, variant_parse,
                               (Atom atom) -> atom.getType() == CLexer.IDENT,

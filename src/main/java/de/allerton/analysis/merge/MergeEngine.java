@@ -30,6 +30,7 @@ import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.VersionEntry;
 import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
@@ -80,17 +81,18 @@ public class MergeEngine
     Difference difference_2 = tree.difference(variant_2_chunks);
     long t6 = System.currentTimeMillis();
 
+    RenamingStatistics statistics = new RenamingStatistics();
     ArrayList<File> references_1 = new ArrayList<>();
     Mapping map_1 = language.findRenaming(difference_1,
                                           base_parse, variant_1_parse,
-                                          references_1);
+                                          references_1, statistics);
     if (map_1 != null) map_1.insertRenamed(difference_1);
     long t7 = System.currentTimeMillis();
 
     ArrayList<File> references_2 = new ArrayList<>();
     Mapping map_2 = language.findRenaming(difference_2,
                                           base_parse, variant_2_parse,
-                                          references_2);
+                                          references_2, statistics);
     if (map_2 != null) map_2.insertRenamed(difference_2);
     long t8 = System.currentTimeMillis();
 

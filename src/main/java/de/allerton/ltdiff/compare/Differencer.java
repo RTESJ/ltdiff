@@ -67,6 +67,7 @@ import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.suffix.Tree;
@@ -897,7 +898,8 @@ public class Differencer extends DifferencePanel implements Externalizable
           DifferenceMapper mapper = new DifferenceMapper();
 
           Mapping map =
-            _language.findRenaming(diff, base_parse, variant_parse, null);
+            _language.findRenaming(diff, base_parse, variant_parse, null,
+                                   new RenamingStatistics());
           if (map != null) map.insertRenamed(diff);
           mapper.initialize(diff);
 

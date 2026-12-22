@@ -30,6 +30,7 @@ import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.scheme.SchemeParser;
 import de.allerton.analysis.parser.scheme.symtab.SymbolTable;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.renaming.scheme.Renaming;
 import de.allerton.analysis.suffix.Difference;
 
@@ -66,9 +67,11 @@ public class Scheme extends Language
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse,
-                              ArrayList<File> xRefs)
+                              ArrayList<File> xRefs,
+                              RenamingStatistics statistics)
   {
-    Renaming scheme = new Renaming(diff, base_parse, variant_parse);
+    Renaming scheme = new Renaming(diff, base_parse, variant_parse,
+                                   statistics);
     return scheme.find(xRefs);
   }
 }

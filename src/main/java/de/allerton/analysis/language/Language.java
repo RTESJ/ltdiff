@@ -31,6 +31,7 @@ import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.parser.TokenAST;
 import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
@@ -133,10 +134,15 @@ public abstract class Language
                                        ParserResult variant_parse,
                                        File file);
 
+  /**
+   * The renamings from base_parse to variant_parse that diff shows, or
+   * null if the language finds none; the work is counted in statistics.
+   */
   public abstract Mapping findRenaming(Difference diff,
                                        ParserResult base_parse,
                                        ParserResult variant_parse,
-                                       ArrayList<File> xRefs);
+                                       ArrayList<File> xRefs,
+                                       RenamingStatistics statistics);
 
   public int compatibility(ArrayList<Atom> left_node_list,
                            ArrayList<Atom> right_node_list)

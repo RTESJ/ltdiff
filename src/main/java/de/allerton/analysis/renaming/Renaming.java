@@ -56,6 +56,8 @@ public abstract class Renaming
   private Blocks[] variantBlocks;
   /** Comparisons already inserted: Jess silently dropped duplicate facts. */
   private Set<Comparison> comparisons;
+  /** The counts of the work, which the caller passes in. */
+  private final RenamingStatistics statistics;
 
   /** Compiled rules, keyed by rule file URL; compiling DRL is expensive. */
   private static final Map<String, KieBase> KIE_BASES = new HashMap<>();
@@ -72,12 +74,13 @@ public abstract class Renaming
 
   protected abstract int numberOfBlockTypes();
 
-  private Renaming() { /* illegal */ }
+  private Renaming() { statistics = null; /* illegal */ }
 
   public Renaming(Difference diff, ParserResult base_parse,
-                  ParserResult variant_parse)
+                  ParserResult variant_parse, RenamingStatistics statistics)
   {
     // System.err.println("renaming...");
+    this.statistics = statistics;
 
     mapper = new TokenMapper(diff);
     baseTable = base_parse.getTable();
@@ -88,6 +91,9 @@ public abstract class Renaming
     baseAtomList = base_parse.getChunks().getAtoms();
     variantAtomList = variant_parse.getChunks().getAtoms();
   }
+
+  /** The counts of this renaming's work. */
+  public RenamingStatistics getStatistics() { return statistics; }
 
   /** The Drools rule file (DRL) for this language. */
   public abstract java.net.URL getRuleFile();
@@ -312,7 +318,7 @@ public abstract class Renaming
       new Comparison(type, name, similarTo, similarity, relevance);
     if (comparisons.add(c))
       session.insert(c);
-    RenamingStatistics.countComparison();
+    statistics.countComparison();
   }
 
   public void compareDefinition(Definition def)

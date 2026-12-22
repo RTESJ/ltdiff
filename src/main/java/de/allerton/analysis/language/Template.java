@@ -32,6 +32,7 @@ import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 
 public class >>LanguageName<< extends Language
 {
@@ -58,7 +59,8 @@ public class >>LanguageName<< extends Language
 
   public Mapping findRenaming(Difference diff, ParserResult base_parse,
                               ParserResult variant_parse,
-                              ArrayList<File> xRefs)
+                              ArrayList<File> xRefs,
+                              RenamingStatistics statistics)
   {
     // fill in
   }
