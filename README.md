@@ -15,7 +15,8 @@ builds `target/ltdiff-0.0.1-SNAPSHOT.jar`, which `bin/ltdiff` starts.
 
 * `base variant`: two files, or two directories.  For directories, a tab
   opens for each file that differs; a file on one side only is compared
-  with an empty file.  Without files, ltdiff asks for them.
+  with an empty file.  Without files, ltdiff opens an empty window, and
+  its folder button chooses files or directories to compare in new tabs.
 * `--language`: `java`, `c`, `scheme`, `word` or `byte`; by default
   from the `.java`, `.c`/`.h` or `.scm` extension, else word.  Java and
   Scheme find renamings with a symbol table.  C is compared token by

@@ -495,9 +495,10 @@ command line; the application only compares.
 
 * `de.allerton.ltdiff.Differencer` is the main class.  It reads the
   arguments, opens a tab for a pair of files or for each differing file
-  of two directories, or asks for files, and puts the tabs in a
-  `DiffWindow`.  A window's tabs can be reordered, dragged to another
-  window or out into a new one.
+  of two directories, and puts the tabs in a `DiffWindow`, which may
+  start empty.  The window's folder button adds tabs the same way.  A
+  window's tabs can be reordered, dragged to another window or out into
+  a new one.
 * Each tab computes its difference in the background (`ForkUpdate`); a
   semaphore limits how many are computed at once.  The result is a
   `DifferenceMapper`, which turns the blocks into ranges of characters on

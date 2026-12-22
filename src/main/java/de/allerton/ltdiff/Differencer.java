@@ -71,6 +71,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -639,14 +640,55 @@ public class Differencer extends DifferencePanel
                          4 * _metrics.getHeight() + 10);
   }
 
-  /*
-   * Implement preferred size method.
+  /** How many columns of text each side shows at the preferred size. */
+  private static final int COLUMNS = 80;
+
+  /**
+   * Room for both texts side by side, each as wide as paneWidth(), with
+   * the bar between them, and the borders and gaps around them; the
+   * headers do not count.  The height is more than any screen, so that
+   * the window is as high as the screen allows.
    */
   public Dimension getPreferredSize()
   {
-    /* replace this code with source code specific to your bean */
-    return new Dimension(80 * _metrics.getMaxAdvance() + 10,
-                         30 * _metrics.getHeight() + 10);
+    GridBagLayout layout = (GridBagLayout)getLayout();
+    Insets insets = getInsets();
+    return new Dimension(insets.left + insets.right +
+                         _bar.getPreferredSize().width +
+                         horizontalGap(layout, _bar) +
+                         2 * paneWidth() +
+                         horizontalGap(layout, _base.getScroller()) +
+                         horizontalGap(layout, _variant.getScroller()),
+                         Short.MAX_VALUE);
+  }
+
+  /**
+   * The preferred width of the scroll pane of either text, the same for
+   * both: room for COLUMNS columns, whatever the lines are, and for the
+   * vertical scroll bar.  Longer lines scroll.
+   */
+  private int paneWidth()
+  {
+    int width = 0;
+    for (MarkedTextArea text : new MarkedTextArea[] { _base, _variant })
+      {
+        JScrollPane scroller = text.getScroller();
+        Insets around = scroller.getInsets(), inside = text.getInsets();
+        // A digit, as CSS's ch: in the logical Monospaced font that
+        // stands in for a missing Courier, an m can be wider than the rest.
+        width = Math.max(width,
+                         COLUMNS * text.getFontMetrics(text.getFont()).charWidth('0') +
+                         inside.left + inside.right + around.left + around.right +
+                         scroller.getVerticalScrollBar().getPreferredSize().width);
+      }
+    return width;
+  }
+
+  /** The gaps that layout leaves at the left and right of component. */
+  private static int horizontalGap(GridBagLayout layout, Component component)
+  {
+    Insets gap = layout.getConstraints(component).insets;
+    return gap.left + gap.right;
   }
 
   class Painter implements Highlighter.HighlightPainter
@@ -735,7 +777,14 @@ public class Differencer extends DifferencePanel
       getCaret().setBlinkRate(0);
       getCaret().setVisible(true);
 
-      JScrollPane scroller = new JScrollPane();
+      // Both texts want the same width, so that they split the room evenly.
+      JScrollPane scroller = new JScrollPane()
+        {
+          public Dimension getPreferredSize()
+          {
+            return new Dimension(paneWidth(), super.getPreferredSize().height);
+          }
+        };
       JViewport port = scroller.getViewport();
       JPanel header = new JPanel(new BorderLayout());
       JPanel names = new JPanel();
@@ -769,6 +818,13 @@ public class Differencer extends DifferencePanel
     }
 
     protected MapCaretListener getListener() { return _listener; }
+
+    /** The scroll pane around this text. */
+    JScrollPane getScroller()
+    {
+      return (JScrollPane)SwingUtilities.getAncestorOfClass(JScrollPane.class,
+                                                            this);
+    }
 
     /**
      * The top row of the header: how many changes there are at the left,
@@ -1587,7 +1643,7 @@ public class Differencer extends DifferencePanel
     System.err.println("  from the .java/.c/.h/.scm extension, else word.");
     System.err.println("  --title: the name for the tab, e.g. git's $MERGED;");
     System.err.println("  by default the file names.");
-    System.err.println("  Without files, ltdiff asks for them.");
+    System.err.println("  Without files, ltdiff opens an empty window.");
     System.exit(1);
   }
 
@@ -1682,21 +1738,16 @@ public class Differencer extends DifferencePanel
   }
 
   /**
-   * Asks for the base and then the variant file; the second dialog starts
-   * in the folder of the first.  Returns null if either dialog is cancelled.
-   */
-  private static File[] chooseFiles()
-  {
-    return chooseFiles(null, null);
-  }
-
-  /**
-   * Like chooseFiles(), but the dialogs belong to parent and the first one
-   * starts at previous, the current base file, if there is one.
+   * Asks for the base and then the variant, two files or two directories:
+   * the second dialog asks for the same kind as the first, and starts in
+   * the folder of the first.  The dialogs belong to parent, and the first
+   * one starts at previous, if there is one.  Returns null if either
+   * dialog is cancelled.
    */
   private static File[] chooseFiles(Component parent, File previous)
   {
     JFileChooser chooser = new JFileChooser();
+    chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
     // Absolute, or a relative command-line name would resolve against $HOME.
     if (previous != null) chooser.setSelectedFile(previous.getAbsoluteFile());
     chooser.setDialogTitle(label("label.base", "Base Version"));
@@ -1705,14 +1756,73 @@ public class Differencer extends DifferencePanel
     File base = chooser.getSelectedFile();
 
     // A fresh chooser, so the file name field does not still show the base.
-    chooser = new JFileChooser(base.getParentFile());
+    chooser = new JFileChooser(base.getAbsoluteFile().getParentFile());
+    chooser.setFileSelectionMode(base.isDirectory()
+                                 ? JFileChooser.DIRECTORIES_ONLY
+                                 : JFileChooser.FILES_ONLY);
     chooser.setDialogTitle(label("label.variant", "Variant Version"));
     if (chooser.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION)
       return null;
     return new File[] { base, chooser.getSelectedFile() };
   }
 
-  /** A text from the resource bundle, or fallback if it is missing. */
+  /**
+   * Adds tabs to window comparing base with variant: one for two files,
+   * one for each file that differs between two directories.  A device such
+   * as /dev/null, which git difftool passes for an added or deleted file,
+   * is an empty file.  Returns the number of tabs, or -1 if only one of
+   * base and variant is a directory.
+   */
+  private static int openComparison(DiffWindow window, String language,
+                                    File base, File variant, String title)
+    throws IOException
+  {
+    if (base.isDirectory() && variant.isDirectory())
+      return compareDirectories(window, language, base, variant);
+    if (base.isDirectory() || variant.isDirectory()) return -1;
+    if (isDevice(base)) base = emptyFile(variant);
+    if (isDevice(variant)) variant = emptyFile(base);
+    openTab(window, language, base, variant, title);
+    return 1;
+  }
+
+  /** The language given with --language, or null. */
+  private static String _language_option;
+
+  /**
+   * Asks for a base and a variant, two files or two directories, and adds
+   * a tab to window for them, or one for each file that differs between
+   * the directories, and selects the first of them.  The first dialog
+   * starts at the base of the selected tab.  The language is that of --language, else it follows from the
+   * file names.  Nothing changes if either dialog is cancelled.
+   */
+  static void chooseAndOpen(DiffWindow window)
+  {
+    Differencer selected = window.selected();
+    File[] files = chooseFiles(window, selected == null ? null : selected._left);
+    if (files == null) return;
+    int first = window.getTabCount();
+    String problem = null;
+    try
+      {
+        int count = openComparison(window, _language_option,
+                                   files[0], files[1], null);
+        if (count > 0) window.selectTab(first);
+        if (count < 0)
+          problem = label("label.file_and_directory",
+                          "Compare two files or two directories.");
+        else if (count == 0)
+          problem = label("label.no_files_differ", "No files differ.");
+      }
+    catch (IOException e)
+      {
+        problem = e.getMessage();
+      }
+    if (problem != null)
+      JOptionPane.showMessageDialog(window, problem, "ltdiff",
+                                    JOptionPane.INFORMATION_MESSAGE);
+  }
+
   /** How many syntax errors the tip of a text lists at most. */
   private static final int MAX_ERRORS_SHOWN = 20;
 
@@ -1723,6 +1833,7 @@ public class Differencer extends DifferencePanel
       .replace(">", "&gt;");
   }
 
+  /** A text from the resource bundle, or fallback if it is missing. */
   static String label(String key, String fallback)
   {
     try { return _bundle.getString(key); }
@@ -1750,64 +1861,37 @@ public class Differencer extends DifferencePanel
           usage();
       }
 
+    _language_option = language;
+
+    // Without files, the window opens empty, for the choose button.
     DiffWindow window = new DiffWindow();
-    if (next == args.length)
+    if (next + 2 == args.length)
       {
-        File[] files = chooseFiles();
-        if (files == null) System.exit(0);      // cancelled
-        openTab(window, language, files[0], files[1], title);
-      }
-    else if (next + 2 == args.length)
-      {
-        File base = new File(args[next]);
-        File variant = new File(args[next + 1]);
-        if (base.isDirectory() && variant.isDirectory())
+        int count = 0;
+        try
           {
-            if (compareDirectories(window, language, base, variant) == 0)
-              {
-                System.err.println("ltdiff: no files differ");
-                System.exit(0);
-              }
+            count = openComparison(window, language, new File(args[next]),
+                                   new File(args[next + 1]), title);
           }
-        else if (base.isDirectory() || variant.isDirectory())
+        catch (IOException e)
+          {
+            System.err.println("ltdiff: " + e);
+            System.exit(1);
+          }
+        if (count < 0)
           {
             System.err.println("ltdiff: compare two files or two directories");
             usage();
           }
-        else
+        if (count == 0)
           {
-            // git difftool passes /dev/null for an added or deleted file.
-            try
-              {
-                if (isDevice(base)) base = emptyFile(variant);
-                if (isDevice(variant)) variant = emptyFile(base);
-              }
-            catch (IOException e)
-              {
-                System.err.println("ltdiff: " + e);
-                System.exit(1);
-              }
-            openTab(window, language, base, variant, title);
+            System.err.println("ltdiff: no files differ");
+            System.exit(0);
           }
       }
-    else
+    else if (next != args.length)
       usage();
     window.open();
-  }
-
-  /**
-   * Asks for a new base and variant file and compares them.  The language
-   * is taken from the file extensions, as on the command line without a
-   * language flag.  Nothing changes if either dialog is cancelled.
-   */
-  public void chooseAndShowDifference()
-  {
-    File[] files = chooseFiles(this, _left);
-    if (files == null) return;
-    String language = languageOf(files[0], files[1]);
-    _title = null;                      // name the new files instead
-    setLanguage(language);
-    showDifference(language, files[0], files[1], true);
   }
 
   /** The languages that --language names. */

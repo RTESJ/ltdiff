@@ -38,7 +38,8 @@ Without
 and
 .IR variant ,
 .B ltdiff
-asks for them with two file dialogs, the base first.
+opens an empty window, and the files to compare are chosen with its
+folder button.
 A device such as
 .I /dev/null
 as either file is taken for an empty file, as
@@ -107,6 +108,11 @@ found there.
 The number of syntax errors of each file is shown above its text.
 .SH THE WINDOW
 Each comparison is a tab.
+A window opens with room for two texts of 80 columns side by side, with
+the bar between them, as far as the screen allows; it is as high as the
+screen, and opens centered at the top of it.
+Once open, a window keeps its size; tabs opened later fit in, and
+longer lines scroll.
 As in a web browser, a tab can be dragged to another place in its row,
 onto another
 .B ltdiff
@@ -117,8 +123,12 @@ window, or out of its window into a new one.
 Compares the files of the selected tab again, as they are now.
 .TP
 .B Choose files to compare
-Asks for a new base and variant for the selected tab.
-The language then follows from their extensions.
+Asks for a base and then a variant, two files or two directories, with
+two file dialogs, and opens a new tab for them, or one for each file
+that differs between the directories, as on the command line.
+The language is that of
+.BR \-\-language ,
+else it follows from the extensions.
 .TP
 .B Close all windows and exit
 The button at the right end ends
@@ -263,8 +273,8 @@ In the other languages every conflict remains a conflict.
 .SH EXIT STATUS
 .TP
 .B 0
-The last window was closed, the file dialog was cancelled, or two
-directories hold no files that differ.
+The last window was closed, or the two directories on the command line
+hold no files that differ.
 .TP
 .B 1
 The command line is wrong, or the jar is missing.

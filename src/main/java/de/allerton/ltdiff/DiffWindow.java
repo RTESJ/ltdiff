@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Frame;
+import java.awt.GraphicsConfiguration;
 import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -33,6 +34,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JToolBar;
 import javax.swing.JWindow;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -40,7 +42,8 @@ import javax.swing.UIManager;
  * A window with a tab for each comparison.  As in a web browser, a tab
  * can be dragged to another place in its row, onto another ltdiff window
  * to move it there, or out of all of them into a new window.  The tool
- * bar acts on the selected tab.  ltdiff ends when its last window is
+ * bar acts on the selected tab, or opens new ones.  A window without
+ * tabs shows how to open some.  ltdiff ends when its last window is
  * closed.
  */
 public class DiffWindow extends JFrame
@@ -54,12 +57,19 @@ public class DiffWindow extends JFrame
   private final JTabbedPane _tabs =
     new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
 
+  /** Shown instead of the tabs until there is one. */
+  private final JLabel _hint =
+    new JLabel(Differencer.label("label.no_files",
+                                 "Choose files or directories to compare " +
+                                 "with the folder button."),
+               SwingConstants.CENTER);
+
   public DiffWindow()
   {
     super("ltdiff");
     setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     getContentPane().add(new ToolBar(), BorderLayout.NORTH);
-    getContentPane().add(_tabs, BorderLayout.CENTER);
+    getContentPane().add(_hint, BorderLayout.CENTER);
 
     _tabs.addChangeListener(event -> updateTitle());
     TabDragger dragger = new TabDragger();
@@ -97,19 +107,44 @@ public class DiffWindow extends JFrame
   }
 
   /**
-   * Sizes the window for its tabs, but not beyond the screen, and shows
-   * it where the window system likes, with its first tab selected.
+   * Sizes the window for its tabs, which want two texts of 80 columns side
+   * by side and as much height as there is, and shows it with its first
+   * tab selected.  A window without tabs gets the same size.  It is
+   * centered at the top of the screen, within the room that panels and
+   * task bars leave.  Once shown, the window keeps its size: tabs opened
+   * later fit in.
    */
   public void open()
   {
-    if (_tabs.getTabCount() > 0) _tabs.setSelectedIndex(0);
+    if (_tabs.getTabCount() > 0)
+      _tabs.setSelectedIndex(0);
+    else                        // as big as a tab would make it
+      {
+        JTabbedPane probe =
+          new JTabbedPane(JTabbedPane.TOP, JTabbedPane.SCROLL_TAB_LAYOUT);
+        probe.addTab("ltdiff", new Differencer());
+        _hint.setPreferredSize(probe.getPreferredSize());
+      }
     pack();
-    Rectangle screen = getGraphicsConfiguration().getBounds();
+    Rectangle screen = usableScreen();
     Dimension size = getSize();
     setSize(Math.min(screen.width, size.width),
             Math.min(screen.height, size.height));
-    setLocationByPlatform(true);
+    setLocation(screen.x + (screen.width - getWidth()) / 2, screen.y);
     setVisible(true);
+  }
+
+  /** The part of this window's screen that panels and task bars leave. */
+  private Rectangle usableScreen()
+  {
+    GraphicsConfiguration config = getGraphicsConfiguration();
+    Rectangle screen = config.getBounds();
+    Insets taken = getToolkit().getScreenInsets(config);
+    screen.x += taken.left;
+    screen.y += taken.top;
+    screen.width -= taken.left + taken.right;
+    screen.height -= taken.top + taken.bottom;
+    return screen;
   }
 
   /** Adds panel as the last tab, and selects it. */
@@ -120,6 +155,13 @@ public class DiffWindow extends JFrame
 
   private void insertTab(Differencer panel, int index)
   {
+    if (_hint.getParent() != null)      // the first tab replaces the hint
+      {
+        getContentPane().remove(_hint);
+        getContentPane().add(_tabs, BorderLayout.CENTER);
+        getContentPane().revalidate();
+        getContentPane().repaint();
+      }
     _tabs.insertTab(panel.getTabTitle(), null, panel, panel.getTabTip(),
                     index);
     _tabs.setTabComponentAt(index, new TabLabel(panel));
@@ -132,6 +174,12 @@ public class DiffWindow extends JFrame
     _tabs.remove(panel);
     if (_tabs.getTabCount() == 0) dispose();
   }
+
+  /** How many tabs this window has. */
+  public int getTabCount() { return _tabs.getTabCount(); }
+
+  /** Selects the tab at index. */
+  public void selectTab(int index) { _tabs.setSelectedIndex(index); }
 
   /** The comparison in the selected tab, or null. */
   public Differencer selected()
@@ -296,7 +344,10 @@ public class DiffWindow extends JFrame
     void update() { _title.setText(_panel.getTabTitle()); }
   }
 
-  /** Buttons that act on the selected tab, and one that ends ltdiff. */
+  /**
+   * Buttons that act on the selected tab, one that opens new tabs, and one
+   * that ends ltdiff.
+   */
   private class ToolBar extends JToolBar
   {
     ToolBar()
@@ -308,7 +359,7 @@ public class DiffWindow extends JFrame
       addIcon(Differencer.label("action.choose_files",
                                 "Choose files to compare"),
               UIManager.getIcon("Tree.openIcon"),
-              event -> withSelected(panel -> panel.chooseAndShowDifference()));
+              event -> Differencer.chooseAndOpen(DiffWindow.this));
       add(Box.createHorizontalGlue());  // the exit button at the very right
       // Ends ltdiff, and so git difftool, however many windows are open.
       addIcon(Differencer.label("action.exit_all",
