@@ -51,9 +51,10 @@ variants of one base and merges them (see "Three-way merge").
 | `….analysis.suffix` | the token difference: `ChunkList`, `Atom`, the suffix `Tree`, `MatchMatrix`, `Difference`, `Merge` |
 | `de.allerton.util` | `Chain`, a linked list, and the `Walker` interface for tree walks |
 | `….analysis.renaming` | the renaming framework: `Renaming`, `Comparison`, `DefinitionFact`, `Mapping`, `TokenRenaming`; the Java and Scheme rules are in `src/main/resources/…/renaming` |
-| `de.allerton.ltdiff` | the application: `Differencer` (main class), `DiffWindow`, `ButtonBar`, `Help` |
+| `de.allerton.ltdiff` | the application: `Differencer` (main class), `DiffWindow`, `Configuration`, `ColorsDialog`, `ButtonBar`, `Help` |
 | `….ltdiff.compare` | the comparison display: `Differencer` bean, `DifferenceMapper`, the range and connection bars |
 | `….ltdiff.util` | file listing, sorting, `ForkUpdate` for background work |
+| `de.allerton.s_expression` | `SExpression`, which reads and writes Lisp S-expressions, for `~/.ltdiff` |
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
 
@@ -511,9 +512,15 @@ command line; the application only compares.
   the same on its own; the application does not use it.)
 * The header of each text counts its changes of each kind and moves
   between them, searches the text incrementally, and shows how many
-  syntax errors its file has.  The tool bar reloads or chooses the files
-  again.  A comparison that fails with an exception says so instead of
-  counting.
+  syntax errors its file has.  The tool bar reloads a tab, opens new
+  ones, or sets the colors.  A comparison that fails with an exception
+  says so instead of counting.
+* `Configuration` holds the highlight colors and keeps them in
+  `~/.ltdiff`, a Lisp S-expression that `de.allerton.s_expression`
+  reads and writes; saving keeps the parts of the file it does not know.
+  `ColorsDialog` changes them, and `DiffWindow.recolorAll` repaints every
+  tab: the painters read their color when they paint, but the bar keeps
+  its colors in its ranges and is displayed again.
 
 ## Build
 

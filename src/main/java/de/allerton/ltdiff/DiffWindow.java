@@ -2,9 +2,11 @@ package de.allerton.ltdiff;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Frame;
+import java.awt.Graphics;
 import java.awt.GraphicsConfiguration;
 import java.awt.Insets;
 import java.awt.Point;
@@ -37,6 +39,8 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+
+import de.allerton.ltdiff.Configuration.Highlight;
 
 /**
  * A window with a tab for each comparison.  As in a web browser, a tab
@@ -204,6 +208,45 @@ public class DiffWindow extends JFrame
     setTitle(panel == null ? "ltdiff" : "ltdiff: " + panel.getTabTitle());
   }
 
+  /** Shows every open tab, and the tool bars, in the configured colors. */
+  static void recolorAll()
+  {
+    for (DiffWindow window : WINDOWS)
+      {
+        for (int i = 0; i < window._tabs.getTabCount(); i++)
+          ((Differencer)window._tabs.getComponentAt(i)).applyColors();
+        window.repaint();
+      }
+  }
+
+  /**
+   * The icon of the colors button: four stripes in the configured colors
+   * for added, deleted, moved and renamed text.
+   */
+  private static class ColorsIcon implements Icon
+  {
+    private static final int SIZE = 16;
+    private static final Highlight[] SHOWN =
+      { Highlight.ADD, Highlight.DELETE, Highlight.MOVE, Highlight.RENAME };
+
+    public int getIconWidth() { return SIZE; }
+
+    public int getIconHeight() { return SIZE; }
+
+    public void paintIcon(Component component, Graphics graphics, int x, int y)
+    {
+      Configuration configuration = Configuration.get();
+      int stripe = (SIZE - 2) / SHOWN.length;
+      for (int i = 0; i < SHOWN.length; i++)
+        {
+          graphics.setColor(configuration.getColor(SHOWN[i]));
+          graphics.fillRect(x + 1 + i * stripe, y + 1, stripe, SIZE - 2);
+        }
+      graphics.setColor(Color.darkGray);
+      graphics.drawRect(x, y, SHOWN.length * stripe + 1, SIZE - 1);
+    }
+  }
+
   /**
    * The ltdiff window at point on the screen, the most recently active
    * one if several overlap there; null if there is none.
@@ -360,6 +403,9 @@ public class DiffWindow extends JFrame
                                 "Choose files to compare"),
               UIManager.getIcon("Tree.openIcon"),
               event -> Differencer.chooseAndOpen(DiffWindow.this));
+      addIcon(Differencer.label("action.colors", "Highlight colors"),
+              new ColorsIcon(),
+              event -> new ColorsDialog(DiffWindow.this).setVisible(true));
       add(Box.createHorizontalGlue());  // the exit button at the very right
       // Ends ltdiff, and so git difftool, however many windows are open.
       addIcon(Differencer.label("action.exit_all",

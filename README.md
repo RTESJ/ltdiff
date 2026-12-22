@@ -31,7 +31,16 @@ or its close button closes it.  ltdiff returns when its last window is
 closed.  It runs with the `java` on the `PATH` (Java 17 or later), or with
 `$LTDIFF_JAVA`.
 
-The manual page describes the window, the keys and the three-way merge:
+The highlight colors are set with the colors button and kept in
+`~/.ltdiff`, a Lisp S-expression:
+
+    (ltdiff-configuration
+      (highlight
+        (add (color #x99ccff))
+        (delete (color orange))))
+
+The manual page describes the window, the colors, the keys and the
+three-way merge:
 
     man -l man/man1/ltdiff.1
 

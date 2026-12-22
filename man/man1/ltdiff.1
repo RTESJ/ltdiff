@@ -130,6 +130,18 @@ The language is that of
 .BR \-\-language ,
 else it follows from the extensions.
 .TP
+.B Highlight colors
+The button with colored stripes opens a dialog with a button for each
+kind of text below, in its color, which opens a color chooser.
+The open tabs show a new color at once.
+.B Save
+keeps the colors in
+.IR ~/.ltdiff ,
+.B Default
+goes back to the standard colors, and
+.B Cancel
+to the colors from before.
+.TP
 .B Close all windows and exit
 The button at the right end ends
 .B ltdiff
@@ -152,30 +164,68 @@ the one that opens the search bar.
 The search bar finds text as it is typed; it turns red when the text is
 not found, and tells when the search wrapped around.
 .SS Colors
+Each kind of text has its color, which can be configured under the name
+given here; the standard color follows in parentheses.
 .TP
-.B white
+.BR unchanged " (white)"
 Text that is the same in both files, at the same place.
 .TP
-.B red
+.BR delete " (red)"
 Text deleted from the base.
 .TP
-.B cyan
+.BR add " (cyan)"
 Text added to the variant.
 .TP
-.B green
+.BR move " (green)"
 Text that moved.
 .TP
-.B yellow
+.BR copy " (yellow)"
 Text of the base that the variant has more than once.
 .TP
-.B magenta
+.BR rename " (magenta)"
 A renamed name.
-.TP
-.B blue
-A renamed name in added text.
+.PP
+A renamed name in added text is always blue.
 .PP
 The bar between the two texts shows both files in miniature and
 connects the places that match.
+.SH CONFIGURATION
+.B ltdiff
+reads its colors from
+.I ~/.ltdiff
+when it starts, a Lisp S\-expression such as
+.PP
+.RS
+.nf
+(ltdiff\-configuration
+  (highlight
+    (add (color #x99ccff))
+    (delete (color orange))))
+.fi
+.RE
+.PP
+Each entry of
+.B highlight
+names a kind of text, as listed under
+.BR Colors ,
+and gives its color: an integer 0xRRGGBB, usually written in hexadecimal
+as
+\fB#x\fP\fIrrggbb\fP,
+or the name of a color:
+black, blue, cyan, dark\-gray, gray, green, light\-gray, magenta,
+orange, pink, red, white or yellow.
+A kind that is not given keeps its standard color.
+A semicolon starts a comment.
+What cannot be read is reported on standard error, and leaves the colors
+concerned at their standard.
+.PP
+.B Save
+in the colors dialog writes every color as
+\fB#x\fP\fIrrggbb\fP,
+and keeps the other parts of the file, but not its comments.
+If the file could not be read, it is kept as
+.I ~/.ltdiff~
+first.
 .SH KEYS
 .TP
 .B Alt+Up\fR, \fPAlt+Down
@@ -294,6 +344,10 @@ with, version 17 or later; by default the
 on the
 .BR PATH .
 .SH FILES
+.TP
+.I ~/.ltdiff
+The colors; see
+.BR CONFIGURATION .
 .TP
 .I target/ltdiff\-*.jar
 The jar that

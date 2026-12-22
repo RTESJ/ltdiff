@@ -95,6 +95,7 @@ import de.allerton.analysis.DifferencerEngine;
 import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.suffix.Difference;
+import de.allerton.ltdiff.Configuration.Highlight;
 import de.allerton.ltdiff.compare.DifferenceMapper;
 import de.allerton.ltdiff.compare.DifferencePanel;
 import de.allerton.ltdiff.compare.LineDifferenceBar;
@@ -220,13 +221,24 @@ public class Differencer extends DifferencePanel
 
     setForeground(Color.black);
     setBackground(Color.gray);
-    setInsertColor(Color.cyan);
-    setDeleteColor(Color.red);
-    setCopyColor(Color.green);
-    setMultipleCopyColor(Color.yellow);
-    setRenameColor(Color.magenta);
     setRenameInsertColor(Color.blue);
-    setUpSequenceColor(Color.white);
+    applyColors();
+  }
+
+  /**
+   * Takes the highlight colors from the configuration, and shows the
+   * difference with them, if there is one.
+   */
+  void applyColors()
+  {
+    Configuration configuration = Configuration.get();
+    setInsertColor(configuration.getColor(Highlight.ADD));
+    setDeleteColor(configuration.getColor(Highlight.DELETE));
+    setCopyColor(configuration.getColor(Highlight.MOVE));
+    setMultipleCopyColor(configuration.getColor(Highlight.COPY));
+    setRenameColor(configuration.getColor(Highlight.RENAME));
+    setUpSequenceColor(configuration.getColor(Highlight.UNCHANGED));
+    if (_mapper != null) _bar.display(_mapper);  // the bar keeps its colors
   }
 
   /**
@@ -1862,6 +1874,7 @@ public class Differencer extends DifferencePanel
       }
 
     _language_option = language;
+    Configuration.get();        // reports problems in ~/.ltdiff at once
 
     // Without files, the window opens empty, for the choose button.
     DiffWindow window = new DiffWindow();
