@@ -362,15 +362,17 @@ ML_COMMENT
         }
   ;
 
-// character literals
+// character literals, which cannot hold the end of a line
 CHAR_LITERAL
-  :     '\'' ( ESC | ~('\''|'\\') ) '\''
+  :     '\'' ( ESC | ~('\''|'\\'|'\n') ) '\''
   ;
 
-// string literals, and the text blocks of Java 15, which are strings too
+// string literals, and the text blocks of Java 15, which are strings too.
+// Only a text block may hold the end of a line, so an unclosed string is
+// an error that ends with its line.
 STRING_LITERAL
   :     ('"""')=> '"""' ( options { greedy = false; } : ESC | ~'\\' )* '"""'
-  |     '"' ( ESC | ~('"'|'\\') )* '"'
+  |     '"' ( ESC | ~('"'|'\\'|'\n') )* '"'
   ;
 
 

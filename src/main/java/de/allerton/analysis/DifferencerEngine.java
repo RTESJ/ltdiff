@@ -23,8 +23,10 @@ package de.allerton.analysis;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
 
 import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.Atom;
@@ -95,7 +97,8 @@ public class DifferencerEngine
           
         _language.tokenize(result);
         Atom[] atoms = result.getChunks().getAtoms();
-        System.err.println(atoms[atoms.length - 1].getLine() + 1 + " " + time);
+        int lines = (atoms.length == 0) ? 0 : atoms[atoms.length - 1].getLine() + 1;
+        System.err.println(lines + " " + time);
       }
     System.err.println();
   }
@@ -142,8 +145,18 @@ public class DifferencerEngine
       }
   }
 
+  /** The syntax errors of the base of the last difference(File). */
+  public List<SyntaxError> getBaseErrors() { return _base_errors; }
+
+  /** The syntax errors of the variant of the last difference(File). */
+  public List<SyntaxError> getVariantErrors() { return _variant_errors; }
+
+  private List<SyntaxError> _base_errors = new ArrayList<>();
+  private List<SyntaxError> _variant_errors = new ArrayList<>();
+
   /**
-   *
+   * The difference between the base and the variant of file, after which
+   * getBaseErrors() and getVariantErrors() give their syntax errors.
    */
   public Difference difference(File file) throws IOException
   {
@@ -165,6 +178,8 @@ public class DifferencerEngine
     if (table != null) table.resolve();
     ChunkList variant_chunks = variant_parse.getChunks();
     long t2 = System.currentTimeMillis();
+    _base_errors = base_parse.getErrors();
+    _variant_errors = variant_parse.getErrors();
 
     Tree tree = new Tree(base_chunks);
     long t3 = System.currentTimeMillis();

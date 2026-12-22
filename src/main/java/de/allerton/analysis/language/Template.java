@@ -39,7 +39,7 @@ public class >>LanguageName<< extends Language
   public boolean isSummaryNeeded()    { return true/false; }
   public boolean isXReferenceNeeded() { return true/false; }
 
-  public ParserResult parse(File inputFile, VersionSet versionSet)
+  protected ParserResult parseFile(File inputFile, VersionSet versionSet)
     throws IOException
   {
     // fill in

@@ -39,7 +39,7 @@ public class Scheme extends Language
   public boolean isSummaryNeeded()    { return true; }
   public boolean isXReferenceNeeded() { return true; }
 
-  public ParserResult parse(File inputFile, VersionSet versionSet)
+  protected ParserResult parseFile(File inputFile, VersionSet versionSet)
     throws IOException
   {
     ParserResult result = new ParserResult();

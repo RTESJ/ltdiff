@@ -21,6 +21,8 @@
 package de.allerton.analysis.parser;
 
 import de.allerton.analysis.suffix.ChunkList;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ParserResult implements java.io.Serializable {
     private ChunkList chunks;
@@ -42,4 +44,10 @@ public class ParserResult implements java.io.Serializable {
 
     public TokenAST getTree() {return tree;}
     public void setTree(TokenAST tree) {this.tree = tree; }
+
+    private List<SyntaxError> errors = new ArrayList<>();
+
+    /** The syntax errors of the file, in the order they were found. */
+    public List<SyntaxError> getErrors() { return errors; }
+    public void setErrors(List<SyntaxError> errors) { this.errors = errors; }
 }

@@ -700,12 +700,22 @@ public class SymbolTable
 
   public Definition lookup(TokenAST ref) {
     //System.err.println("------------------------------------------------------------------------------");
-    Definition d = expressionType(ref);
+    Definition d = null;
+    // A tree that a syntax error left incomplete may have a shape that
+    // expressionType or the walker does not expect: then this reference
+    // stays unresolved, and the others are resolved.
+    try {
+      d = expressionType(ref);
+    } catch (RuntimeException e) {
+      System.err.println("Cannot resolve " + traverse(ref, true) + ": " + e);
+    }
     //System.err.println("TREE: "+traverse(ref, false)+"\nTYPE: "+d);
 
     try {
       //System.err.println("  Walking:");
       walker.walk(ref, true);
+    } catch (RuntimeException e) {
+      System.err.println("Cannot walk " + traverse(ref, true) + ": " + e);
     } catch (org.antlr.runtime.RecognitionException e) {
       System.err.println("-- Error in Tree-Walker -------------------");
       System.err.println("TREE: "+traverse(ref, true)+"\nTYPE: "+d);

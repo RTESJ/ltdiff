@@ -44,7 +44,7 @@ variants of one base and merges them (see "Three-way merge").
 |---|---|
 | `de.allerton.analysis` | `Language`, `DifferencerEngine`, `MergeEngine`, `VersionSet`, `TokenMapper` |
 | `….analysis.language` | one `Language` per language: `Java`, `C`, `Scheme`, `Word`, `Byte`; `Template` is a fill-in for new ones and is not compiled |
-| `….analysis.parser` | tokens and trees shared by all languages (`TokenAST`, `TokenAdaptor`, `SourceStream`), and the generic `SymbolTable`, `Definition`, `Reference` |
+| `….analysis.parser` | tokens and trees shared by all languages (`TokenAST`, `TokenAdaptor`, `SourceStream`), their `SyntaxError`s, and the generic `SymbolTable`, `Definition`, `Reference` |
 | `….analysis.parser.java.symtab` | the Java symbol table |
 | `….analysis.parser.scheme.symtab` | the Scheme symbol table |
 | `….analysis.parser.c` | an old C symbol table, which the C language does not use |
@@ -67,7 +67,8 @@ language: a class, a method, a statement, an expression.
 * **Every token is kept.**  The grammars do not drop the brackets,
   parentheses, semicolons or keywords that a compiler's tree would leave
   out, since the difference is computed on the tokens and has to show
-  every one of them.
+  every one of them; a syntax error does not drop any either (see
+  "Limitations of the parsers").
 * **Comments are tokens too.**  A separate comment lexer and parser for
   each language split a comment into tokens, and `TokenAdaptor` puts them
   into the tree in the order of the file, so that `getNextSiblingOrComment`
@@ -109,23 +110,26 @@ What each language does not handle, as found by trying it.
 
 ### In every language
 
-* **A syntax error loses tokens.**  The lexer reports a character it
-  cannot match and drops it.  The parser reports an error, skips tokens
-  until it can go on, and builds no tree for what it skipped
-  (`TokenParser`).  Tokens that are not in the tree are not in the chunk
-  list either, so the display shows them, but marks no change in them,
-  as if they were unchanged.  How much is lost depends on the language
-  and on where the error is (see below).
-* **The errors are only printed** on standard error; the application
-  does not show them, so a comparison that lost part of a file looks like
-  any other.
+* **A syntax error costs structure, not text.**  The lexer makes a
+  token of text that no rule matches, and puts it in the tree like a
+  comment, where the parser does not see it (`TokenLexer.nextToken`).  A
+  parser rule that fails keeps what it took, the tokens it skipped to
+  recover included: the trees that the rules within it completed, and
+  its other tokens and comments as a flat list (`TokenAdaptor.errorNode`).
+  So every token is compared.  Around an error, though, the tree is
+  flatter, and the symbol table may lack the definitions and references
+  of the code there, so fewer renamings are found.  How far an error
+  reaches depends on the language and on where it is (see below).
+* **The errors are shown** in the header of each text: how many syntax
+  errors its file has; the tip lists them, and a click selects the next
+  one.  They are also printed on standard error.
 * **Line ends and white space are not compared.**  `SourceStream` turns
   `\r\n` and `\r` into `\n`, and white space only separates tokens.  Two
   files that differ only in line ends or indentation compare as equal.
   Only Byte sees such changes.
 * **Text must be UTF-8.**  A byte that is not valid UTF-8 becomes
-  U+FFFD, which the Java lexer rejects and drops.  A byte order mark is
-  dropped with an error message in Java.
+  U+FFFD, which the Java lexer rejects: it is an error, and a token of
+  its own.  So is a byte order mark at the start of a Java file.
 * **Characters above U+FFFF** reach the lexers as two surrogates, which
   are in `U_OTHER`: they are never part of an identifier or a word, and
   in Word each surrogate is a token of its own.  The other Unicode
@@ -139,23 +143,21 @@ What each language does not handle, as found by trying it.
 * **Syntax** is that of Java 25; all 4411 source files of the JDK parse
   without error.  Preview features that were withdrawn, such as the
   string templates of Java 21 and 22 (`STR."\{x}"`), are not covered.
-* **Errors** lose a lot.  A missing `}` at the end of a class loses its
-  whole body, and an extra `}` after the last class loses the whole file.
-  An error in a statement or field loses most of it; an
-  expression node that nothing is left in becomes a leaf with the text
-  `Expression`.
-* **Lost definitions confuse the renaming.**  The definitions in a lost
-  region are still in the symbol table, but their tokens are not in the
-  chunk list.  The renaming then prints exceptions
-  (`ArrayIndexOutOfBoundsException` in `TokenMapper.mapToVariants`) and
-  goes on.
-* **Unicode escapes** (`b`) are understood only in character and
-  string literals.  Anywhere else they are a lexer error: `abc` is
-  lexed as `a` and `u0062c`, and the tokens around them may be lost.
+* **Errors** can reach far.  A missing `}` at the end of a class leaves
+  its body flat, and an extra `}` after the last class the whole file.
+  An unclosed string or character literal ends with its line; an
+  unclosed comment takes in the rest of the file.
+* **Incomplete trees** of expressions are resolved as far as they go.
+  For a reference that it cannot resolve, the symbol table prints
+  "Cannot resolve", "Cannot walk" or "Error in Tree-Walker" on standard
+  error, and goes on.
+* **Unicode escapes** (`\u0062`) are understood only in character and
+  string literals.  Anywhere else they are a lexer error: `a\u0062c` is
+  lexed as `a`, `\` and `u0062c`.
 * **Identifier characters:** besides letters, digits and combining marks,
   Java allows currency symbols (`€`), connector punctuation (`‿`) and
-  ignorable format characters in identifiers.  The lexer drops these with
-  an error and splits the identifier there.
+  ignorable format characters in identifiers.  The lexer reports these
+  as errors and splits the identifier there.
 * **The grammar is lenient.**  It accepts some code that javac rejects,
   such as `x(3)(4)` or `new int[4][][3] {…}`; that does no harm when
   comparing.
@@ -189,8 +191,9 @@ What each language does not handle, as found by trying it.
   and `\n`, and character names other than `#\space` and `#\newline`
   (`#\tab` is read as `#\t` and `ab`).
   Keywords are recognized in any case, as in R5RS.
-* **Errors often lose the whole file:** one unbalanced parenthesis, a
-  square bracket or a bytevector anywhere leaves no tokens at all.
+* **Errors often reach the whole file:** one unbalanced parenthesis, a
+  square bracket or a bytevector anywhere leaves the whole file a flat
+  list of tokens.
 * **Identifiers** follow R5RS: `->string` is read as `-` and `>string`.
 * **Macro uses** are parsed as procedure calls.  So forms that newer
   standards or libraries define as macros, such as `let-values`,
@@ -206,7 +209,7 @@ What each language does not handle, as found by trying it.
   can fail, and it accepts nearly anything: `$` in identifiers, `@`, the
   numbers of C23 with digit separators and any suffix, and unclosed
   character and string literals, which end with their line.  An unclosed
-  comment takes in the rest of the file and is lost.
+  comment takes in the rest of the file.
 * **The preprocessor is not expanded:** directives and macro bodies are
   tokens like any others, and the names in them are matched as such.
 * **There are no scopes,** so renamings are guessed from the difference
@@ -440,11 +443,16 @@ command line; the application only compares.
   `DifferenceMapper`, which turns the blocks into ranges of characters on
   each side with a kind: deleted, inserted, in order, moved, copied more
   than once, renamed.
-* `compare.Differencer` shows the two texts with a painter per kind, the
-  `RangeBar`s beside them, and the `ConnectBar` between them that links
-  the matching ranges.  The tool bar counts the changes of each kind and
-  moves between them, searches each text incrementally, and reloads or
-  chooses the files again.
+* Each tab, a `Differencer` itself, shows the two texts with a painter
+  per kind, and between them a `LineDifferenceBar`: a `LineRangeBar` for
+  each text and a `LineConnectBar` that links the matching ranges.  (The
+  `compare.Differencer` bean, with `RangeBar`s and a `ConnectBar`, does
+  the same on its own; the application does not use it.)
+* The header of each text counts its changes of each kind and moves
+  between them, searches the text incrementally, and shows how many
+  syntax errors its file has.  The tool bar reloads or chooses the files
+  again.  A comparison that fails with an exception says so instead of
+  counting.
 
 ## Build
 

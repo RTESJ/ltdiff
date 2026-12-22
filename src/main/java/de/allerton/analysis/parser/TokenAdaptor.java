@@ -1,7 +1,11 @@
 package de.allerton.analysis.parser;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Queue;
+import java.util.Set;
 import org.antlr.runtime.RecognitionException;
 import org.antlr.runtime.TokenStream;
 import org.antlr.runtime.tree.TreeAdaptor;
@@ -21,6 +25,8 @@ import org.antlr.runtime.tree.TreeAdaptor;
 public class TokenAdaptor implements TreeAdaptor
 {
   private final Queue<TokenAST> _comments;
+  /** The comments taken from _comments so far, in order. */
+  private final ArrayList<TokenAST> _given = new ArrayList<>();
   private int _lastPosition = -1;
 
   /** An adaptor for a parser of a language without comments. */
@@ -116,11 +122,15 @@ public class TokenAdaptor implements TreeAdaptor
         int commentPosition = _comments.peek().getPosition();
         if (eof || ((_lastPosition < commentPosition) &&
                     (position > commentPosition)))
-          parent.append(_comments.remove());
+          {
+            TokenAST comment = _comments.remove();
+            _given.add(comment);
+            parent.append(comment);
+          }
         else break;
       }
     if (!eof) parent.append(node);
-    if (position >= 0) _lastPosition = position;
+    if (position >= 0) _lastPosition = Math.max(_lastPosition, position);
   }
 
   public Object becomeRoot(Object newRoot, Object oldRoot)
@@ -159,11 +169,91 @@ public class TokenAdaptor implements TreeAdaptor
     return root;
   }
 
-  /** A rule failed: it adds no tree, as in ANTLR 2. */
+  /**
+   * A rule failed: instead of the tree it was building, it adds what it
+   * took from start to stop, the tokens it skipped to recover included, as
+   * a list in the order of the source: the trees that rules within it
+   * completed, and the other tokens and comments as leaves.  The tokens
+   * are those of the lexer, so the definitions and references of the
+   * symbol table stay in the tree, and the trees of the references stay
+   * whole.  Without tokens, it adds nothing.
+   */
   public Object errorNode(TokenStream input, org.antlr.runtime.Token start,
                           org.antlr.runtime.Token stop, RecognitionException e)
   {
-    return null;
+    if (start == null || stop == null) return null;
+    int from = start.getTokenIndex();
+    int to = stop.getTokenIndex();
+    if (from < 0 || to < from) return null;
+    ArrayList<TokenAST> tokens = new ArrayList<>();
+    for (int i = from; i <= to; i++)
+      {
+        org.antlr.runtime.Token token = input.get(i);
+        if (token.getType() != org.antlr.runtime.Token.EOF &&
+            token instanceof TokenAST)
+          tokens.add((TokenAST)token);
+      }
+    if (tokens.isEmpty()) return null;
+    int first = (from > 0) ? ((Token)input.get(from - 1)).getPosition() : -1;
+    int last = tokens.get(tokens.size() - 1).getPosition();
+    boolean atEnd = input.LA(1) == org.antlr.runtime.Token.EOF;
+
+    // The comments the rule inserted into the tree it was building, and
+    // those still to be inserted among its tokens, or after them at the
+    // end of the file.
+    ArrayList<TokenAST> comments = new ArrayList<>();
+    int given = _given.size();
+    while (given > 0 && _given.get(given - 1).getPosition() > first) given--;
+    comments.addAll(_given.subList(given, _given.size()));
+    while (!_comments.isEmpty() &&
+           (atEnd || _comments.peek().getPosition() < last))
+      {
+        TokenAST comment = _comments.remove();
+        _given.add(comment);
+        comments.add(comment);
+      }
+
+    // Each token or comment, in order, belongs to the largest tree that
+    // holds it, which is the token or comment itself if it is in none:
+    // the tree the rule was building is a list, or has no parent.
+    ArrayList<TokenAST> trees = new ArrayList<>();
+    Set<TokenAST> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    int c = 0;
+    for (int t = 0; t <= tokens.size(); t++)
+      {
+        TokenAST token = (t < tokens.size()) ? tokens.get(t) : null;
+        while (c < comments.size() &&
+               (token == null ||
+                comments.get(c).getPosition() < token.getPosition()))
+          {
+            TokenAST tree = largestTree(comments.get(c++));
+            if (seen.add(tree)) trees.add(tree);
+          }
+        if (token == null) break;
+        TokenAST tree = largestTree(token);
+        if (seen.add(tree)) trees.add(tree);
+      }
+
+    TokenAST list = TokenAST.nil();
+    for (TokenAST tree : trees)
+      {
+        tree.setNextSibling(null);
+        tree.setParent(null);
+        list.append(tree);
+      }
+    _lastPosition = Math.max(_lastPosition, last);
+    return list;
+  }
+
+  /** The largest tree that holds node, below any list. */
+  private static TokenAST largestTree(TokenAST node)
+  {
+    TokenAST tree = node;
+    for (TokenAST parent = (TokenAST)tree.getParent();
+         parent != null && !parent.isNil();
+         parent = (TokenAST)tree.getParent())
+      tree = parent;
+    return tree;
   }
 
   public int getUniqueID(Object node) { return System.identityHashCode(node); }

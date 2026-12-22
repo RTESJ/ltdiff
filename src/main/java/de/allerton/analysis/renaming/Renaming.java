@@ -230,6 +230,8 @@ public abstract class Renaming
     // A name has no chunk when a syntax error left it out of the tree.
     if (baseAtom == null || baseAtom.getOwner() == null) return null;
     int baseIndex = baseAtom.getOwner().getIndex();
+    // The first and the last atom lack a neighbour to match on.
+    if (baseIndex < 1 || baseIndex + 1 >= mapper.size()) return null;
     ChunkList.Chunk[] chunksA = mapper.mapToVariants(baseIndex-1);
     ChunkList.Chunk[] chunksB = mapper.mapToVariants(baseIndex+1);
     Atom result = null;

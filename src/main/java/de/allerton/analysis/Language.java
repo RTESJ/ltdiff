@@ -24,8 +24,10 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.List;
 
 import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.parser.TokenAST;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.Atom;
@@ -100,7 +102,29 @@ public abstract class Language
     return parse(inputFile, null);
   }
 
-  public abstract ParserResult parse(File inputFile, VersionSet versionSet)
+  /**
+   * The tree and symbol table of inputFile, with the syntax errors found
+   * in it; a result without tree if the parser gave up.
+   */
+  public final ParserResult parse(File inputFile, VersionSet versionSet)
+    throws IOException
+  {
+    ParserResult result;
+    List<SyntaxError> errors;
+    SyntaxError.collect();
+    try { result = parseFile(inputFile, versionSet); }
+    finally { errors = SyntaxError.collected(); }
+    if (result == null) result = new ParserResult();
+    result.setErrors(errors);
+    return result;
+  }
+
+  /**
+   * The tree and symbol table of inputFile, or null if the parser gave
+   * up; the lexers and parsers report their errors to SyntaxError.
+   */
+  protected abstract ParserResult parseFile(File inputFile,
+                                            VersionSet versionSet)
     throws IOException;
 
   public abstract void saveXReferences(Difference diff,
@@ -161,8 +185,12 @@ public abstract class Language
       {
         ast.setDepth(depth);
         ast.setParent(parent);
+        // A node the parser made, which a syntax error left without
+        // children, is not a token of the source.
         if (ast.getFirstChildOrComment() == null)
-          chunks.appendAtom(ast);
+          {
+            if (ast.getPosition() >= 0) chunks.appendAtom(ast);
+          }
         else
           tokenize(chunks, (TokenAST)ast.getFirstChildOrComment(), ast);
       }

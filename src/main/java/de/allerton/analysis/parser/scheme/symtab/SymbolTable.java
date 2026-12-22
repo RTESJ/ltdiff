@@ -58,7 +58,9 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   // Parser Interface //////////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////
 
+  /** After a syntax error, a rule may go on without the name it lacks. */
   public void defineVariable(Atom atom) {
+    if (atom == null) return;
     Variable var = new Variable(atom, currentScope(), getFile());
     //var.addReference(getRef(atom));
     currentScope().add(var);
@@ -76,6 +78,7 @@ public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   }
 
   public void reference(Atom atom) {
+    if (atom == null) return;
     Reference ref = (Reference)getRef(atom);
     currentScope().addUnresolved(ref);
   }

@@ -399,9 +399,11 @@ public class MatchMatrix implements Walker
       for (;start < limit; start++)
         {
           ChunkList.Chunk chunk = _chunks[start];
-          if (chunk.isGroupStart())
+          // A group that a syntax error left without its end is not one.
+          ChunkList.Chunk balance =
+            chunk.isGroupStart() ? chunk.findBalanceChunk() : null;
+          if (balance != null)
             {
-              ChunkList.Chunk balance = chunk.findBalanceChunk();
               /* System.err.println("Matching: " + chunk.getText() +
                                  "\t" + chunk.getIndex() +
                                  "\t" + balance.getText() +
@@ -436,7 +438,8 @@ public class MatchMatrix implements Walker
       ChunkList.Chunk balance = other.findBalanceChunk();
       // System.err.println(chunk + " => " + other + " => " + balance);
       // System.err.println(entry);
-      return block.baseContains(balance);
+      // Without its end, the group of the base cannot be split.
+      return (balance == null) || block.baseContains(balance);
     }
 
     private boolean steal(Difference.MatchBlock block,

@@ -4,6 +4,9 @@ import java.util.ArrayDeque;
 import java.util.Queue;
 import org.antlr.runtime.CharStream;
 import org.antlr.runtime.Lexer;
+import org.antlr.runtime.MismatchedRangeException;
+import org.antlr.runtime.MismatchedTokenException;
+import org.antlr.runtime.RecognitionException;
 import org.antlr.runtime.RecognizerSharedState;
 
 /**
@@ -33,6 +36,77 @@ public abstract class TokenLexer extends Lexer
   protected TokenLexer(CharStream input, RecognizerSharedState state)
   {
     super(input, state);
+  }
+
+  /**
+   * The next token, as Lexer.nextToken() finds it, except that text no
+   * rule matches is not dropped: after reporting it, the lexer makes a
+   * token of it, which unmatched(TokenAST) handles.
+   */
+  public org.antlr.runtime.Token nextToken()
+  {
+    while (true)
+      {
+        state.token = null;
+        state.channel = org.antlr.runtime.Token.DEFAULT_CHANNEL;
+        state.tokenStartCharIndex = input.index();
+        state.tokenStartCharPositionInLine = input.getCharPositionInLine();
+        state.tokenStartLine = input.getLine();
+        state.text = null;
+        if (input.LA(1) == CharStream.EOF) return getEOFToken();
+        try
+          {
+            mTokens();
+            if (state.token == null) emit();
+            else if (state.token == org.antlr.runtime.Token.SKIP_TOKEN)
+              continue;
+            return state.token;
+          }
+        catch (MismatchedRangeException | MismatchedTokenException e)
+          {
+            reportError(e);     // match() has already called recover()
+          }
+        catch (RecognitionException e)
+          {
+            reportError(e);
+            recover(e);         // drop the current character
+          }
+        int length = getCharIndex() - state.tokenStartCharIndex;
+        if (length > 0)
+          {
+            TokenAST token =
+              token(org.antlr.runtime.Token.INVALID_TOKEN_TYPE, length);
+            token.setComment(true);
+            token = unmatched(token);
+            if (token != null)
+              {
+                emit(token);
+                return token;
+              }
+          }
+      }
+  }
+
+  /**
+   * Handle token, the text from where the lexer last started a token up
+   * to where it went on after an error: put it in the tree like a
+   * comment, where the parser does not see it; null.  A lexer of
+   * comments, whose parser has no comments to insert, returns a token of
+   * its own type instead, for its parser to take.
+   */
+  protected TokenAST unmatched(TokenAST token)
+  {
+    comment(token);
+    return null;
+  }
+
+  /** Report e, also to the errors of the file, see SyntaxError. */
+  public void displayRecognitionError(String[] tokenNames,
+                                      RecognitionException e)
+  {
+    String message = getErrorHeader(e) + " " + getErrorMessage(e, tokenNames);
+    SyntaxError.report(new SyntaxError(e.index, e.line, message));
+    emitErrorMessage(message);
   }
 
   /** Make the token the rule matched. */

@@ -33,7 +33,7 @@ public class Word extends Language
   public boolean isSummaryNeeded()    { return false; }
   public boolean isXReferenceNeeded() { return false; }
 
-  public ParserResult parse(File inputFile, VersionSet versionSet)
+  protected ParserResult parseFile(File inputFile, VersionSet versionSet)
     throws IOException
   {
     ParserResult result = new ParserResult();

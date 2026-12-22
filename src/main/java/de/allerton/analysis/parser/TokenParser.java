@@ -12,9 +12,10 @@ import org.antlr.runtime.TokenStream;
  * The superclass of the ANTLR 3 parsers, which build trees of TokenAST
  * nodes with a TokenAdaptor.
  *
- * On a syntax error, a rule reports it, skips tokens and adds no tree,
- * as in ANTLR 2: it does not make up a missing token, which would have
- * no place in the source.
+ * On a syntax error, a rule reports it, skips tokens and adds the tokens
+ * it took as a list, without the tree it was building (see
+ * TokenAdaptor.errorNode): it does not make up a missing token, which
+ * would have no place in the source.
  */
 public abstract class TokenParser extends Parser
 {
@@ -59,5 +60,16 @@ public abstract class TokenParser extends Parser
     String header = "line " + (e.line + 1) + ":" + e.charPositionInLine;
     String source = getSourceName();
     return (source == null) ? header : source + " " + header;
+  }
+
+  /** Report e, also to the errors of the file, see SyntaxError. */
+  public void displayRecognitionError(String[] tokenNames,
+                                      RecognitionException e)
+  {
+    String message = getErrorHeader(e) + " " + getErrorMessage(e, tokenNames);
+    int position = (e.token instanceof Token)
+      ? ((Token)e.token).getPosition() : -1;
+    SyntaxError.report(new SyntaxError(position, e.line + 1, message));
+    emitErrorMessage(message);
   }
 }

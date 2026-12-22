@@ -38,6 +38,13 @@ options
     ((TokenAST)token).setComment(true);
     return token;
   }
+
+  /** Text that no rule matches is a symbol of the comment. */
+  protected TokenAST unmatched(TokenAST token)
+  {
+    token.setType(SPECIALS);
+    return token;
+  }
 }
 
 // Every character belongs to one of the rules below.  A WORD is never

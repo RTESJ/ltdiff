@@ -249,6 +249,9 @@ options
     token.setPosition(first.getPosition());
     token.setLine(first.getLine());
     token.setColumn(first.getColumn());
+    // The parts are not in the tree, but lead to it, so that a rule that
+    // fails keeps the token for them; see TokenAdaptor.errorNode.
+    for (Token part : parts) ((TokenAST)part).setParent(token);
     return token;
   }
 

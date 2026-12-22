@@ -34,7 +34,18 @@ options
 {
   package de.allerton.analysis.parser.c;
 
+  import de.allerton.analysis.parser.TokenAST;
   import de.allerton.analysis.parser.TokenLexer;
+}
+
+@members
+{
+  /** Text that no rule matches is a symbol of the comment. */
+  protected TokenAST unmatched(TokenAST token)
+  {
+    token.setType(SPECIALS);
+    return token;
+  }
 }
 
 // Every character belongs to one of the rules below.  A WORD is never

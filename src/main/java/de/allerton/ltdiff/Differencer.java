@@ -26,6 +26,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -91,6 +92,7 @@ import javax.swing.text.JTextComponent;
 
 import de.allerton.analysis.DifferencerEngine;
 import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.ltdiff.compare.DifferenceMapper;
 import de.allerton.ltdiff.compare.DifferencePanel;
@@ -712,6 +714,12 @@ public class Differencer extends DifferencePanel
     /** Counts the changes, and tells which one is at the caret. */
     private final JLabel _change_count = new JLabel(" ");
 
+    /** The syntax errors of this text, in order. */
+    private final List<SyntaxError> _errors = new ArrayList<>();
+
+    /** Tells how many syntax errors there are; a click selects the next. */
+    private final JLabel _error_count = new JLabel(" ");
+
     /**
      *  Constructor support method
      */
@@ -734,6 +742,14 @@ public class Differencer extends DifferencePanel
 
       names.add(_file_name);
       names.add(_revision_name);
+      names.add(_error_count);
+      _error_count.setForeground(new Color(0xB0, 0, 0));
+      _error_count.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+      _error_count.setVisible(false);
+      _error_count.addMouseListener(new MouseAdapter()
+        {
+          public void mouseClicked(MouseEvent event) { gotoError(); }
+        });
       _search = new SearchBar(this);
       header.add(headerRow(names), BorderLayout.CENTER);
       header.add(_search, BorderLayout.SOUTH);
@@ -850,6 +866,57 @@ public class Differencer extends DifferencePanel
       _change_count.setText(text);
     }
 
+    /**
+     * Shows that the parser found errors in this text, if it did: around
+     * them, the text is compared as tokens, without its structure.
+     */
+    protected void showErrors(List<SyntaxError> errors)
+    {
+      _errors.clear();
+      if (errors != null) _errors.addAll(errors);
+      int count = _errors.size();
+      _error_count.setVisible(count > 0);
+      if (count == 0) return;
+      _error_count.setText("\u26A0 " + count + " " +
+                           ((count == 1)
+                            ? label("label.syntax_error", "syntax error")
+                            : label("label.syntax_errors", "syntax errors")));
+      StringBuilder tip = new StringBuilder("<html>");
+      tip.append(html(label("label.syntax_errors_tip",
+                            "Click to select the next one.")));
+      for (int i = 0; i < Math.min(count, MAX_ERRORS_SHOWN); i++)
+        tip.append("<br>").append(html(_errors.get(i).getMessage()));
+      if (count > MAX_ERRORS_SHOWN) tip.append("<br>\u2026");
+      _error_count.setToolTipText(tip.append("</html>").toString());
+    }
+
+    /** Selects where the next syntax error after the selection is. */
+    protected void gotoError()
+    {
+      if (_errors.isEmpty()) return;
+      int at = getSelectionStart();
+      int length = getDocument().getLength();
+      int first = -1, next = -1;
+      for (SyntaxError error : _errors)
+        {
+          int position = errorPosition(error, length);
+          if (first < 0 || position < first) first = position;
+          if (position > at && (next < 0 || position < next)) next = position;
+        }
+      int start = (next < 0) ? first : next;
+      showSelection(start, Math.min(start + 1, length));
+    }
+
+    /** Where error is in this text, which has length characters. */
+    private int errorPosition(SyntaxError error, int length)
+    {
+      int position = error.getPosition();
+      if (position < 0)
+        try { position = getLineStartOffset(Math.max(0, error.getLine() - 1)); }
+        catch (BadLocationException e) { position = 0; }
+      return Math.max(0, Math.min(position, length));
+    }
+
     /** Shows message instead of the changes, which are not known. */
     protected void showChanges(String message)
     {
@@ -894,6 +961,7 @@ public class Differencer extends DifferencePanel
       Highlighter highlighter = getHighlighter();
       highlighter.removeAllHighlights();
       showChanges(label("label.computing_changes", "Comparing…"));
+      showErrors(null);
       read(reader, null);
       if (version == null) _file_name.setText(name.getName());
       else _file_name.setText(name.getName() + "[" + version + "]");
@@ -1458,17 +1526,48 @@ public class Differencer extends DifferencePanel
           Difference difference = _differencer.difference(_base_file);
           DifferenceMapper mapper = new DifferenceMapper();
           mapper.initialize(difference);
-          return mapper;
+          return new Computed(mapper, _differencer.getBaseErrors(),
+                              _differencer.getVariantErrors());
         }
       catch (IOException e)
         {
           System.err.println(e);
           return null;
         }
+      catch (RuntimeException e)
+        {
+          e.printStackTrace(System.err);
+          return FAILED;
+        }
     }
 
-    public void update(Object value) { display((DifferenceMapper)value); }
+    public void update(Object value)
+    {
+      Computed computed = (Computed)value;
+      if (computed == FAILED)
+        {
+          String failed = label("label.comparison_failed",
+                                "Comparison failed");
+          _base.showChanges(failed);
+          _variant.showChanges(failed);
+          return;
+        }
+      display((computed == null) ? null : computed.mapper());
+      if (computed != null)
+        {
+          _base.showErrors(computed.baseErrors());
+          _variant.showErrors(computed.variantErrors());
+        }
+    }
   }
+
+  /** What a comparison computed: the difference and the syntax errors. */
+  private record Computed(DifferenceMapper mapper,
+                          List<SyntaxError> baseErrors,
+                          List<SyntaxError> variantErrors) {}
+
+  /** A comparison that failed with an exception. */
+  private static final Computed FAILED = new Computed(null, null, null);
 
   /**
    * Limits how many differences are computed at the same time, for when
@@ -1613,6 +1712,16 @@ public class Differencer extends DifferencePanel
   }
 
   /** A text from the resource bundle, or fallback if it is missing. */
+  /** How many syntax errors the tip of a text lists at most. */
+  private static final int MAX_ERRORS_SHOWN = 20;
+
+  /** text, as HTML. */
+  private static String html(String text)
+  {
+    return text.replace("&", "&amp;").replace("<", "&lt;")
+      .replace(">", "&gt;");
+  }
+
   static String label(String key, String fallback)
   {
     try { return _bundle.getString(key); }

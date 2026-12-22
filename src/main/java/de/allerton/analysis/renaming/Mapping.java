@@ -144,7 +144,7 @@ public class Mapping
         Definition from = variantToBase(to);
         if (!from.getName().equals(to.getName()))
           {
-            map.put(to, to.getName());
+            put(map, to, to.getName());
             addReferences(map, to, to.getName());
           }
       }
@@ -163,7 +163,7 @@ public class Mapping
             Definition other = mapping.baseToVariant(from);
             if (other != null)
               {
-                map.put(other, to.getName());
+                put(map, other, to.getName());
                 addReferences(map, other, to.getName());
               }
           }
@@ -178,7 +178,17 @@ public class Mapping
     ArrayList<Reference> references = definition.getReferences();
     if (references != null)
       for (Reference reference : references)
-        map.put(reference, name);
+        put(map, reference, name);
+  }
+
+  /**
+   * Put symbol with name into map, unless it has no token, as a symbol a
+   * syntax error left without its name: no token, nothing to mark.
+   */
+  private static void put(TreeMap<Symbol, String> map, Symbol symbol,
+                          String name)
+  {
+    if (symbol.getAtom() != null) map.put(symbol, name);
   }
 
   public String toString()
