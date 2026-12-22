@@ -68,8 +68,23 @@ language: a class, a method, a statement, an expression.
 * **Every token is kept.**  The grammars do not drop the brackets,
   parentheses, semicolons or keywords that a compiler's tree would leave
   out, since the difference is computed on the tokens and has to show
-  every one of them; a syntax error does not drop any either (see
-  "Limitations of the parsers").
+  every one of them.
+* **A syntax error costs structure, not text.**  The lexer makes a
+  token of text that no rule matches, and puts it in the tree like a
+  comment, where the parser does not see it (`TokenLexer.nextToken`).  A
+  parser rule that fails keeps what it took, the tokens it skipped to
+  recover included: the trees that the rules within it completed, and
+  its other tokens and comments as a flat list (`TokenAdaptor.errorNode`).
+  So every token is compared, though around an error the tree is flatter
+  and the symbol table may lack the definitions and references of the
+  code there (see limitations.md for how far an error reaches in each
+  language).  The errors are shown in the header of each text: how many
+  syntax errors its file has; the tip lists them, and a click selects the
+  next one.  They are also printed on standard error.
+* **Line ends and white space are not compared.**  `SourceStream` turns
+  `\r\n` and `\r` into `\n`, and white space only separates tokens, so
+  two files that differ only in line ends or indentation compare as
+  equal.  Only Byte sees such changes.
 * **Comments are tokens too.**  A separate comment lexer and parser for
   each language split a comment into tokens, and `TokenAdaptor` puts them
   into the tree in the order of the file, so that `getNextSiblingOrComment`
@@ -102,9 +117,27 @@ column, depth, parent); `TokenAST` implements it.  Each atom is owned by a
 by name; an unknown name gives Word.  The application picks the language
 from `--language` or the file name.
 
+The grammars are lenient on purpose: they accept code that a compiler
+rejects as long as its tokens fall into the right structure, since a
+difference has no use for the compiler's checks.  Java accepts `x(3)(4)`
+or `new int[4][][3] {…}`; Meson accepts what Meson rejects only after
+parsing or as a matter of style, such as two statements on one line,
+`or` at the start of a continued line, a nested `?:`, `+=` to an index,
+a positional argument after a keyword argument, a number with a leading
+zero, or a byte order mark.
+
+Scheme has no static types, so every definition in its symbol table is
+a variable; its keywords are recognized in any case, as R5RS has it.
+
 C is not parsed: a C file is the list of its tokens and comments, so the
-preprocessor need not be expanded.  `CParser.g` is a full C grammar; it
-is still generated, but the C language does not use it.
+preprocessor need not be expanded.  Directives and macro bodies are
+tokens like any others, and the names in them are matched as such.
+Without a parser there are no syntax errors; the lexer accepts nearly
+anything, such as `$` in identifiers, `@`, the numbers of C23 with digit
+separators and any suffix, and unclosed character and string literals,
+which end with their line.  `CParser.g` is a full C grammar; it is still
+generated, but the C language does not use it.  As there are no scopes,
+renamings are found from the difference by `TokenRenaming`.
 
 Meson nests blocks with keywords instead of brackets: `if` … `endif`,
 `foreach` … `endforeach`, and `testcase` … `endtestcase` in Meson's own
@@ -117,7 +150,16 @@ bracket rule (below) matches them as a pair.  A new line ends a
 statement except within brackets; it is no token, so the lexer marks
 the last token of the line as a terminator, and the parser asks for it
 where a line end decides, as between `foo` and a `(…)` on the next
-line.
+line.  Meson has no scopes, so renamings are found from the difference
+by `TokenRenaming`, as for C.  A file is Meson by its name: `meson.build`,
+`meson.options` or `meson_options.txt`, or a name that ends in one of
+them, as git difftool's temporary copies do.
+
+Word and Byte know no names, so they find no renamings.  A word is a run
+of letters, digits, `_` and combining marks, and every other character
+but white space is a token of its own, so `3.14` and `e-mail` are three
+tokens each.  In Byte each byte is a token, so the bytes of a multi-byte
+UTF-8 character are separate tokens, and a line ends only at `\n`.
 
 ## The difference
 
