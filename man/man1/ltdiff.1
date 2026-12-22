@@ -1,0 +1,308 @@
+.TH LTDIFF 1 "December 2026" "ltdiff 0.0.1" "User Commands"
+.SH NAME
+ltdiff \- compare two versions of a program by its syntax
+.SH SYNOPSIS
+.B ltdiff
+.RB [ \-java | \-c | \-scheme | \-word | \-byte ]
+.RB [ \-\-title
+.IR name ]
+.RI [ "base variant" ]
+.SH DESCRIPTION
+.B ltdiff
+shows the differences between a
+.I base
+and a
+.I variant
+version of a file side by side, the base at the left.
+It compares the files token by token rather than line by line, so a
+change of layout alone is no change, and a change within a line shows
+just the tokens that changed.
+It finds text that moved, and for Java, Scheme and C it finds names
+that were renamed throughout.
+.PP
+Bracketed groups are compared as a whole: when an opening bracket of the
+base is matched to one of the variant, the closing brackets of the two
+are matched as well, or neither is.
+So a method inserted after another shows as one insertion, not as the
+end of one method and most of the next.
+.PP
+.I base
+and
+.I variant
+are two files or two directories.
+For two directories,
+.B ltdiff
+opens a tab for each file that differs, by its path below the
+directories; a file on one side only is compared with an empty file.
+Without
+.I base
+and
+.IR variant ,
+.B ltdiff
+asks for them with two file dialogs, the base first.
+A device such as
+.I /dev/null
+as either file is taken for an empty file, as
+.BR git\-difftool (1)
+passes it for a file that was added or deleted.
+.PP
+.B ltdiff
+returns when its last window is closed.
+.SH OPTIONS
+.TP
+.BR \-java ", " \-c ", " \-scheme ", " \-word ", " \-byte
+The language of the files.
+By default it follows from the extensions of both files:
+.I .java
+is Java,
+.I .c
+and
+.I .h
+are C, and
+.I .scm
+is Scheme; any other file is compared by words.
+An unknown language is taken for
+.BR \-word .
+.TP
+.BI \-\-title " name\fR, " \-\-title= name
+The name of the tab instead of the file names, such as the name of the
+file in the repository when the files are temporary copies.
+It applies to two files, not to two directories, whose tabs show the
+path of each file.
+.SH LANGUAGES
+.TP
+.B Java
+Java up to version 25.
+Renamings are found with a symbol table: a variable, field, method,
+class or type parameter that is called differently, while its uses are
+the same.
+.TP
+.B Scheme
+R5RS Scheme.
+Renamings are found with a symbol table, as for Java.
+.TP
+.B C
+C is not parsed, and the preprocessor is not expanded: a file is
+compared as the list of its tokens and comments.
+A renaming is a name that changed into another one consistently, where
+the old name is gone or the new one was not used before.
+.TP
+.B Word
+A token is a run of letters, digits, underscores and combining marks;
+every other character but white space is a token of its own.
+.TP
+.B Byte
+Every byte is a token.
+This is the only language that sees changes of white space and line
+ends.
+.PP
+Files are read as UTF\-8.
+A syntax error does not lose any text: every token is still compared,
+but the structure around the error is coarser, and fewer renamings are
+found there.
+The number of syntax errors of each file is shown above its text.
+.SH THE WINDOW
+Each comparison is a tab.
+As in a web browser, a tab can be dragged to another place in its row,
+onto another
+.B ltdiff
+window, or out of its window into a new one.
+.SS Tool bar
+.TP
+.B Reload
+Compares the files of the selected tab again, as they are now.
+.TP
+.B Choose files to compare
+Asks for a new base and variant for the selected tab.
+The language then follows from their extensions.
+.TP
+.B Close all windows and exit
+The button at the right end ends
+.B ltdiff
+however many windows are open, and so ends a
+.BR git\-difftool (1)
+session at once.
+.SS Header of each text
+At the left, how many places changed, and how many were deleted from
+the base or added to the variant.
+A deleted place is text only in the base, an added one text only in the
+variant, and a changed one text that was replaced, moved or renamed.
+.PP
+When the file has syntax errors, a warning tells how many; its tip lists
+them, and a click on it selects the next one in the text.
+.B Comparison failed
+means that the files could not be compared at all.
+.PP
+At the right are the buttons for the previous and the next change, and
+the one that opens the search bar.
+The search bar finds text as it is typed; it turns red when the text is
+not found, and tells when the search wrapped around.
+.SS Colors
+.TP
+.B white
+Text that is the same in both files, at the same place.
+.TP
+.B red
+Text deleted from the base.
+.TP
+.B cyan
+Text added to the variant.
+.TP
+.B green
+Text that moved.
+.TP
+.B yellow
+Text of the base that the variant has more than once.
+.TP
+.B magenta
+A renamed name.
+.TP
+.B blue
+A renamed name in added text.
+.PP
+The bar between the two texts shows both files in miniature and
+connects the places that match.
+.SH KEYS
+.TP
+.B Alt+Up\fR, \fPAlt+Down
+The previous or the next change.
+.TP
+.B Ctrl+F
+Opens the search bar, or finds the next match when it is open.
+.TP
+.B Enter\fR, \fPDown
+In the search bar: the next match.
+.TP
+.B Shift+Enter\fR, \fPUp
+In the search bar: the previous match.
+.TP
+.B Escape
+Closes the search bar.
+.TP
+.B Ctrl+W
+Closes the selected tab.
+.SH GIT
+In
+.IR ~/.gitconfig :
+.PP
+.RS
+.nf
+[difftool "ltdiff"]
+    cmd = /path/to/ltdiff/bin/ltdiff \-\-title \e"$MERGED\e" \e"$LOCAL\e" \e"$REMOTE\e"
+    trustExitCode = false
+[alias]
+    ltdiff = difftool \-\-dir\-diff \-\-tool=ltdiff
+.fi
+.RE
+.PP
+Then
+.B git ltdiff
+.RI [ commit ...]
+opens a tab for each changed file at once, and
+.B git difftool \-\-tool=ltdiff
+.RI [ commit ...]
+opens one window after the other.
+.SH THREE-WAY MERGE
+The merge of two variants of a common base has no window; it is started
+from the jar:
+.PP
+.RS
+.nh
+.ad l
+.B java \-cp
+.I jar
+.B de.allerton.analysis.MergeEngine
+.br
+.I "    language base variant1 variant2"
+.RI [ "base variant1 variant2" ...]
+.ad
+.hy
+.RE
+.PP
+.I language
+is
+.BR Java ,
+.BR Scheme ,
+.B C
+or
+.BR Word .
+The merged file is written to standard output.
+Where both variants changed the same place, the output holds a
+conflict:
+.PP
+.RS
+.nf
+<<<<<<<<
+\fIthe text of variant1\fP
+========
+\fIthe text of the base, if the variants replaced any\fP
+========
+\fIthe text of variant2\fP
+>>>>>>>>
+.fi
+.RE
+.PP
+Where one variant deleted text that the other changed, the base text
+and the changed text are separated by
+.B ########
+instead: the changed text comes first if
+.I variant1
+changed it, last if
+.I variant2
+did.
+.PP
+For Java, a conflict is resolved by keeping both sides when they cannot
+interfere: comments, classes and methods that do not add the same
+signature, and statements and fields where the names both sides use are
+only referred to.
+In the other languages every conflict remains a conflict.
+.SH EXIT STATUS
+.TP
+.B 0
+The last window was closed, the file dialog was cancelled, or two
+directories hold no files that differ.
+.TP
+.B 1
+The command line is wrong, or the jar is missing.
+.PP
+For
+.BR git\-difftool (1),
+set
+.B trustExitCode
+to false, as above.
+.SH ENVIRONMENT
+.TP
+.B LTDIFF_JAVA
+The Java to run
+.B ltdiff
+with, version 17 or later; by default the
+.B java
+on the
+.BR PATH .
+.SH FILES
+.TP
+.I target/ltdiff\-*.jar
+The jar that
+.B mvn package
+builds in the project, and that
+.I \%bin/ltdiff
+runs.
+.SH BUGS
+Only whole files are compared; a change that moved code between two
+files shows as a deletion from one and an addition to the other.
+.PP
+Text that is not valid UTF\-8 shows as replacement characters, and a
+byte order mark at the start of a Java file is a syntax error.
+.PP
+The matching is greedy, so the difference is not always the smallest
+one, and where the same text occurs several times, a change may show at
+another of its places than expected.
+.SH SEE ALSO
+.BR diff (1),
+.BR git\-difftool (1),
+.BR kdiff3 (1)
+.PP
+.I design.md
+in the project describes how
+.B ltdiff
+works.

@@ -30,6 +30,10 @@ or its close button closes it.  ltdiff returns when its last window is
 closed.  It runs with the `java` on the `PATH` (Java 17 or later), or with
 `$LTDIFF_JAVA`.
 
+The manual page describes the window, the keys and the three-way merge:
+
+    man -l man/man1/ltdiff.1
+
 ## As a git difftool
 
 In `~/.gitconfig`:
