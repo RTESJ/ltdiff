@@ -234,33 +234,41 @@ public abstract class Renaming
    ** <pre>base:         variant:
    **
    **    a ------------ a
-   **    x              y
+   **    x1             y1
+   **    ...            ...
+   **    xn             yn
    **    b ------------ b
    ** </pre>
-   ** where a,b,x,y are Token, x ist the parameter and y the result
+   ** where a,b,x,y are Token, x ist the parameter and y the result.
+   ** The changed tokens x1..xn between the nearest unchanged tokens a and
+   ** b map to y1..yn, if every xi has the type of yi: a renaming changes
+   ** the text of tokens, not their kinds.  Usually n is 1, but changed
+   ** tokens can be adjacent, such as both uses of a renamed variable in
+   ** Scheme's (* r r).
    **/
   public Atom[] findInVariant(Atom baseAtom)
   {
     // A name has no chunk when a syntax error left it out of the tree.
     if (baseAtom == null || baseAtom.getOwner() == null) return null;
     int baseIndex = baseAtom.getOwner().getIndex();
-    // The first and the last atom lack a neighbour to match on.
-    if (baseIndex < 1 || baseIndex + 1 >= mapper.size()) return null;
-    ChunkList.Chunk[] chunksA = mapper.mapToVariants(baseIndex-1);
-    ChunkList.Chunk[] chunksB = mapper.mapToVariants(baseIndex+1);
-    Atom result = null;
-    if (chunksA.length > 0 && chunksB.length > 0 &&
-        chunksB[0].getIndex() - chunksA[0].getIndex() == 2 &&
-        variantAtomList[chunksA[0].getIndex() + 1].getType() ==
-        baseAtom.getType())
-      {
-        result = variantAtomList[chunksA[0].getIndex()+1];
-      }
-  
-    if (result == null) return null;
+    if (baseIndex < 0 || baseIndex >= mapper.size()) return null;
+    // The nearest unchanged neighbours; without both, nothing to match on.
+    int before = baseIndex - 1;
+    while (before >= 0 && mapper.mapToVariants(before).length == 0) before--;
+    int after = baseIndex + 1;
+    while (after < mapper.size() && mapper.mapToVariants(after).length == 0)
+      after++;
+    if (before < 0 || after >= mapper.size()) return null;
+    int variantBefore = mapper.mapToVariants(before)[0].getIndex();
+    int variantAfter = mapper.mapToVariants(after)[0].getIndex();
+    if (variantAfter - variantBefore != after - before) return null;
+    for (int i = 1; i < after - before; i++)
+      if (variantAtomList[variantBefore + i].getType() !=
+          baseAtomList[before + i].getType())
+        return null;
 
     Atom[] resultA = new Atom[1];
-    resultA[0] = result;
+    resultA[0] = variantAtomList[variantBefore + (baseIndex - before)];
     return resultA;
   }
 

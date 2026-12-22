@@ -47,6 +47,7 @@ public class Renaming extends de.allerton.analysis.renaming.Renaming
    ** block. */
   protected DefinitionFact createDefinitionFact(Definition def)
   {
+    getStatistics().countDefinition();
     return new DefinitionFact(def, null, hasBlock(def));
   }
 

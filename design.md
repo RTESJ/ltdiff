@@ -413,8 +413,12 @@ variant definitions.  For Java and Scheme, a subclass of
    which comes as `Comparison` facts between a base definition and a
    variant definition, each with a similarity and a relevance:
    * `compareDefinition`: the variant token where the base definition's
-     name is, if the tokens on either side of it matched
-     (`findInVariant`);
+     name is (`findInVariant`).  The nearest matched tokens on either side
+     of the name must enclose as many changed tokens in the variant as in
+     the base, each of the same type, since a renaming changes the text of
+     tokens, not their kinds.  The run is usually the name alone, but can
+     be longer, as for both uses of a renamed variable in Scheme's
+     `(* r r)`;
    * `compareReferences`: for each reference to the base definition, the
      definition of the variant reference at the matching place; the
      similarity is the share of references that agree;
