@@ -33,7 +33,6 @@ import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
-import de.allerton.analysis.suffix.Merge;
 import de.allerton.analysis.suffix.Tree;
 
 /* 

@@ -18,7 +18,7 @@
  * $State: Released $
  */
 
-package de.allerton.analysis.suffix;
+package de.allerton.analysis.merge;
 
 import java.io.PrintStream;
 import java.io.Serializable;
@@ -36,6 +36,9 @@ import de.allerton.analysis.parser.Reference;
 import de.allerton.analysis.parser.Scope;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.suffix.Atom;
+import de.allerton.analysis.suffix.ChunkList;
+import de.allerton.analysis.suffix.Difference;
 import de.allerton.util.Chain;
 
 /**
