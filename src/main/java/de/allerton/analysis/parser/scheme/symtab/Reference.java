@@ -1,4 +1,5 @@
 package de.allerton.analysis.parser.scheme.symtab; 
+import de.allerton.analysis.parser.Definition;
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/scheme/symtab/Reference.java.rca $
  * $Revision: 1.14 $
@@ -8,7 +9,6 @@ package de.allerton.analysis.parser.scheme.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.parser.Definition;
 
 /** A Reference is used to wrap a Atom object. */
 public class Reference

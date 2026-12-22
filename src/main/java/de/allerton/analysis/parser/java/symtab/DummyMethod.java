@@ -7,7 +7,7 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:25 2009 $
  * $State: Released $
  */
-import java.lang.reflect.*;
+import java.lang.reflect.Method;
 
 /** This class represents a method that was created via reflection */
 class DummyMethod extends MethodDef implements Constants {

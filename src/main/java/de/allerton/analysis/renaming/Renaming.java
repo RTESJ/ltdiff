@@ -18,14 +18,13 @@
  */
 package de.allerton.analysis.renaming;
 
-import de.allerton.analysis.TokenMapper;
-import de.allerton.analysis.parser.ParserResult;
-import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.suffix.ChunkList;
-import de.allerton.analysis.suffix.Difference;
-import de.allerton.analysis.parser.*;
 import java.io.File;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
 import org.drools.model.codegen.ExecutableModelProject;
 import org.kie.api.KieBase;
 import org.kie.api.KieServices;
@@ -34,6 +33,16 @@ import org.kie.api.builder.KieFileSystem;
 import org.kie.api.builder.Message;
 import org.kie.api.builder.Results;
 import org.kie.api.runtime.KieSession;
+
+import de.allerton.analysis.TokenMapper;
+import de.allerton.analysis.parser.Block;
+import de.allerton.analysis.parser.Definition;
+import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.Reference;
+import de.allerton.analysis.parser.SymbolTable;
+import de.allerton.analysis.suffix.Atom;
+import de.allerton.analysis.suffix.ChunkList;
+import de.allerton.analysis.suffix.Difference;
 
 public abstract class Renaming
 {

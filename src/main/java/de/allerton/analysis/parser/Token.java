@@ -20,9 +20,9 @@
 package de.allerton.analysis.parser;
 
 
-import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.suffix.ChunkList;
 import java.io.Serializable;
+
+import de.allerton.analysis.suffix.ChunkList;
 
 public class Token implements org.antlr.runtime.Token, Serializable
 {

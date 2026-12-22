@@ -2,6 +2,7 @@ package de.allerton.analysis.parser.java.symtab;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import de.allerton.analysis.suffix.Atom;
 
 /**

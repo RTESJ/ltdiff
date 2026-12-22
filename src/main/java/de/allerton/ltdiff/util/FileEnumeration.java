@@ -19,10 +19,10 @@
 
 package de.allerton.ltdiff.util;
 
-import java.util.Enumeration;
-import java.util.NoSuchElementException;
 import java.io.File;
 import java.io.FilenameFilter;
+import java.util.Enumeration;
+import java.util.NoSuchElementException;
 
 public class FileEnumeration implements Enumeration<FileLister>
 {

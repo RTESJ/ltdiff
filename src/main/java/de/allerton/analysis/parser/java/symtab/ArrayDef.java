@@ -8,7 +8,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import java.io.File;
 
 /** ArrayDef inherits from HasImports and is therefore a kind of "ClassDef" or
  ** "InterfaceDef".

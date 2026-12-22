@@ -20,9 +20,10 @@
 
 package de.allerton.analysis.parser;
 
-import de.allerton.analysis.suffix.ChunkList;
 import java.util.ArrayList;
 import java.util.List;
+
+import de.allerton.analysis.suffix.ChunkList;
 
 public class ParserResult implements java.io.Serializable {
     private ChunkList chunks;

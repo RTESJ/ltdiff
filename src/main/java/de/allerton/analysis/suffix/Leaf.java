@@ -18,10 +18,6 @@
  * $State: Released $
  */
 
-package de.allerton.analysis.suffix;
-import de.allerton.util.Chain;
-import de.allerton.util.Walker;
-
 /**
  * This is an element in a Suffix Tree that has not children.
  */

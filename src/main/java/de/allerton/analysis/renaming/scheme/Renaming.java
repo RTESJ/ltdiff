@@ -20,9 +20,9 @@ package de.allerton.analysis.renaming.scheme;
 
 import de.allerton.analysis.parser.Definition;
 import de.allerton.analysis.parser.ParserResult;
-import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.parser.scheme.symtab.Variable;
 import de.allerton.analysis.renaming.DefinitionFact;
+import de.allerton.analysis.suffix.Difference;
 
 /** Scheme renaming detection; the rules are in rename-scheme.drl. */
 public class Renaming extends de.allerton.analysis.renaming.Renaming

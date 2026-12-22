@@ -9,12 +9,13 @@ package de.allerton.analysis.parser.scheme.symtab;
  */
 
 import java.io.File;
-import java.io.ObjectOutputStream;
-import java.io.ObjectInputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
-import de.allerton.analysis.suffix.Atom;
+
 import de.allerton.analysis.parser.Definition;
+import de.allerton.analysis.suffix.Atom;
 
 /** This class represents a variable or parameter definition. */
 public class Variable implements java.io.Serializable, Definition {

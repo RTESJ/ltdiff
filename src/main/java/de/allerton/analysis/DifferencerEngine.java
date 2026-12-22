@@ -26,8 +26,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.allerton.analysis.parser.ParserResult;
-import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.parser.SymbolTable;
+import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;

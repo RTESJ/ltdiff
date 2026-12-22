@@ -8,7 +8,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import java.io.File;
 
 /** This class represents a java package and is created after the "package"
  ** definition in the parsed .java file. */

@@ -20,7 +20,8 @@
 
 package de.allerton.analysis.parser.c;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 /**
  * This class provides a fast reference between symbol values and symbol

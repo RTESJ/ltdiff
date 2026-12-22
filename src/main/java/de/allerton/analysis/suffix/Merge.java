@@ -20,9 +20,8 @@
 
 package de.allerton.analysis.suffix;
 
-import java.io.Serializable;
-import de.allerton.util.Chain;
 import java.io.PrintStream;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -37,6 +36,7 @@ import de.allerton.analysis.parser.Reference;
 import de.allerton.analysis.parser.Scope;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.TokenAST;
+import de.allerton.util.Chain;
 
 /**
  * This class is used to represent the difference between two file.

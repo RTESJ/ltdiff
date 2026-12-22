@@ -1,4 +1,6 @@
 package de.allerton.analysis.parser.java.symtab; 
+import de.allerton.analysis.parser.Callable;
+import de.allerton.analysis.parser.Type;
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/MethodDef.java.rca $
  * $Revision: 1.28 $
@@ -8,9 +10,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.parser.Type;
-import de.allerton.analysis.parser.Callable;
-import java.io.File;
 
 /** This object represents a method definition. (It is also used for the
  ** "catch" clause of a try statement.) */

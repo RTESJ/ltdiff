@@ -22,8 +22,8 @@ package de.allerton.analysis;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import de.allerton.analysis.parser.ParserResult;

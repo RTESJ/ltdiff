@@ -13,9 +13,9 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import de.allerton.analysis.suffix.Atom;
+
 import de.allerton.analysis.parser.Type;
-import java.io.File;
+import de.allerton.analysis.suffix.Atom;
 
 /** This is the abstract base class for ClassDef, InterfaceDef and ArrayDef.
  ** In general a definition of this type is something like a "type". */

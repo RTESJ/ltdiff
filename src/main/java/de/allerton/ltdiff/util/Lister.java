@@ -19,10 +19,7 @@
 package de.allerton.ltdiff.util;
 
 import java.awt.Image;
-import java.awt.image.ImageProducer;
-
 import java.util.Enumeration;
-import java.util.NoSuchElementException;
 
 import javax.swing.Icon;
 

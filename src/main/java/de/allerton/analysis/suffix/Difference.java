@@ -21,6 +21,7 @@
 package de.allerton.analysis.suffix;
 
 import java.io.Serializable;
+
 import de.allerton.util.Chain;
 
 /**

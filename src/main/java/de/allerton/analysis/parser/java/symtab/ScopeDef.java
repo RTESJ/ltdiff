@@ -1,4 +1,7 @@
 package de.allerton.analysis.parser.java.symtab; 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/ScopeDef.java.rca $
  * $Revision: 1.25 $
@@ -7,10 +10,12 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:25 2009 $
  * $State: Released $
  */
-import java.util.*;
-import java.io.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import de.allerton.analysis.parser.Scope;
+import de.allerton.analysis.parser.TokenAST;
 import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.parser.*;
 
 /** A ScopeDef is a definition which is able to hold other definitions.
  ** The following Classes inherit from ScopeDef:

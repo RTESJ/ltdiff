@@ -1,4 +1,13 @@
 package de.allerton.analysis.parser.java.symtab; 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/DummyClass.java.rca $
  * $Revision: 1.23 $
@@ -8,11 +17,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.lang.reflect.*;
 
 /** The DummyClass represents a class or interface that was not parsed, but
  ** created via reflection. Since interfaces are slightly more general than

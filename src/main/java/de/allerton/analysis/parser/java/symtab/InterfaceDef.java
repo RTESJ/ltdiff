@@ -7,9 +7,10 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:25 2009 $
  * $State: Released $
  */
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+
 import de.allerton.analysis.suffix.Atom;
-import java.io.File;
 
 /** This class represents a java class. */
 class InterfaceDef extends HasImports {

@@ -1,14 +1,5 @@
 package de.allerton.analysis.parser.java.symtab; 
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/DummyVariable.java.rca $
- * $Revision: 1.18 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:25 2009 $
- * $State: Released $
- */
-import java.io.File;
-import java.lang.reflect.*;
+import java.lang.reflect.Field;
 
 /** This class represents a class field created via reflection. */
 class DummyVariable extends VariableDef {

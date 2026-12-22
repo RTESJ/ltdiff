@@ -1,4 +1,9 @@
 package de.allerton.analysis.parser.java.symtab; 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+
+import de.allerton.analysis.parser.Scope;
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/Reference.java.rca $
  * $Revision: 1.24 $
@@ -8,8 +13,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.parser.*;
-import java.io.*;
 
 /** A Reference is used to wrap a Atom object.
  ** During parsing it is used to store unresolved references of labels or

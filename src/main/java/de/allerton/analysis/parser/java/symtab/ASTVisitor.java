@@ -3,13 +3,14 @@ package de.allerton.analysis.parser.java.symtab;
 /**
  *
  */
-import java.io.*;
-import java.util.*;
+import java.io.PrintStream;
+import java.util.ArrayList;
+
+import de.allerton.analysis.parser.Definition;
+import de.allerton.analysis.parser.Reference;
+import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.TokenAST;
 import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.parser.SymbolTable;
-import de.allerton.analysis.parser.Reference;
-import de.allerton.analysis.parser.Definition;
 
 /**
  * Simple class to dump the contents of a TokenAST to the output

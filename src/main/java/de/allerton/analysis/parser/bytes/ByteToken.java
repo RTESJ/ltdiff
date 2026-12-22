@@ -20,9 +20,9 @@
 
 package de.allerton.analysis.parser.bytes;
 
+import de.allerton.analysis.parser.TokenLexer;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
-import de.allerton.analysis.parser.TokenLexer;
 
 public class ByteToken implements Atom
 {

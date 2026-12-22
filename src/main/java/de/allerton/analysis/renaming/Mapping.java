@@ -19,15 +19,19 @@
 
 package de.allerton.analysis.renaming; 
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.TreeMap;
 
-import de.allerton.analysis.parser.SymbolTable;
-import de.allerton.analysis.parser.Symbol;
 import de.allerton.analysis.parser.Definition;
 import de.allerton.analysis.parser.Reference;
-import de.allerton.analysis.suffix.Difference;
-import de.allerton.analysis.suffix.ChunkList;
+import de.allerton.analysis.parser.Symbol;
+import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.suffix.Atom;
+import de.allerton.analysis.suffix.Difference;
 
 /** This class maps names fron one SymbolTable to another one */
 public class Mapping

@@ -18,15 +18,18 @@
  */
 package de.allerton.analysis.language;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 
-import de.allerton.analysis.*;
-import de.allerton.analysis.parser.*;
-import de.allerton.analysis.parser.word.*;
-import de.allerton.analysis.suffix.ChunkList;
-import de.allerton.analysis.suffix.Difference;
+import de.allerton.analysis.Language;
+import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.word.WordParser;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.suffix.Difference;
 
 public class Word extends Language
 {

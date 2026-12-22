@@ -20,16 +20,17 @@
 package de.allerton.analysis.language;
 
 import java.io.File;
-import java.io.IOException;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
-import de.allerton.analysis.VersionSet;
+
 import de.allerton.analysis.Language;
+import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.bytes.ByteToken;
+import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
-import de.allerton.analysis.renaming.Mapping;
 
 public class Byte extends Language
 {

@@ -10,8 +10,9 @@
  ************************************************************************/
 package de.allerton.analysis.renaming;
 
-import de.allerton.analysis.parser.Definition;
 import java.util.Objects;
+
+import de.allerton.analysis.parser.Definition;
 
 /**
  * Rule engine fact: evidence that the base definition {@code name} may have

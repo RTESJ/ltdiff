@@ -22,7 +22,6 @@ package de.allerton.ltdiff.util;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
-
 import java.util.Enumeration;
 import java.util.NoSuchElementException;
 

@@ -23,16 +23,16 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+
 import de.allerton.analysis.Language;
 import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.ParserResult;
-import de.allerton.analysis.suffix.ChunkList;
-import de.allerton.analysis.suffix.Difference;
-import de.allerton.analysis.parser.*;
-import de.allerton.analysis.parser.scheme.*;
+import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.scheme.SchemeParser;
 import de.allerton.analysis.parser.scheme.symtab.SymbolTable;
-import de.allerton.analysis.renaming.scheme.Renaming;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.scheme.Renaming;
+import de.allerton.analysis.suffix.Difference;
 
 public class Scheme extends Language
 {

@@ -2,6 +2,7 @@ package de.allerton.analysis.parser;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
+
 import org.antlr.runtime.CharStream;
 import org.antlr.runtime.Lexer;
 import org.antlr.runtime.MismatchedRangeException;

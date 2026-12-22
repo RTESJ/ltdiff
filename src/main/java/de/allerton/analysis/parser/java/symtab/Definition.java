@@ -7,9 +7,11 @@ package de.allerton.analysis.parser.java.symtab;
  * $Date: Sun Oct  4 00:04:24 2009 $
  * $State: Released $
  */
-import java.io.*;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
-import de.allerton.analysis.parser.Token;
+
 import de.allerton.analysis.parser.Scope;
 import de.allerton.analysis.suffix.Atom;
 

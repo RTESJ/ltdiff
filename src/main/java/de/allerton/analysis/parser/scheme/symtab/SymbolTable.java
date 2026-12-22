@@ -7,12 +7,24 @@ package de.allerton.analysis.parser.scheme.symtab;
  * $Date: Sun Oct  4 00:04:26 2009 $
  * $State: Released $
  */
-import java.io.*;
-import java.util.*;
-import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.parser.*;
-import de.allerton.analysis.VersionSet;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+
 import de.allerton.analysis.VersionEntry;
+import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.parser.Block;
+import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.suffix.Atom;
 
 public class SymbolTable extends de.allerton.analysis.parser.SymbolTable
   implements Serializable {

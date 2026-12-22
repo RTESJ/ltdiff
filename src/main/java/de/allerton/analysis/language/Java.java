@@ -18,20 +18,26 @@
  */
 package de.allerton.analysis.language;
 
-import static de.allerton.analysis.parser.java.JavaLexer.*;
+import static de.allerton.analysis.parser.java.JavaLexer.INODE_CLASS;
+import static de.allerton.analysis.parser.java.JavaLexer.INODE_COMMENT;
+import static de.allerton.analysis.parser.java.JavaLexer.INODE_METHOD;
+import static de.allerton.analysis.parser.java.JavaLexer.INODE_STATEMENT;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 
-import de.allerton.analysis.*;
-import de.allerton.analysis.parser.*;
-import de.allerton.analysis.parser.java.*;
+import de.allerton.analysis.Language;
+import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.java.JavaParser;
 import de.allerton.analysis.parser.java.symtab.SymbolTable;
+import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.renaming.java.Renaming;
 import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
-import de.allerton.analysis.renaming.Mapping;
 
 public class Java extends Language
 {

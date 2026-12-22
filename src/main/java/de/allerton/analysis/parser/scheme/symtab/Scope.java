@@ -1,4 +1,8 @@
 package de.allerton.analysis.parser.scheme.symtab; 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/scheme/symtab/Scope.java.rca $
  * $Revision: 1.12 $
@@ -7,9 +11,9 @@ package de.allerton.analysis.parser.scheme.symtab;
  * $Date: Sun Oct  4 00:04:26 2009 $
  * $State: Released $
  */
-import java.util.*;
-import java.io.*;
-import de.allerton.analysis.parser.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+
 import de.allerton.analysis.suffix.Atom;
 
 /** A Scope is ...

@@ -1,16 +1,20 @@
 package de.allerton.analysis.language;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 
-import de.allerton.analysis.*;
-import de.allerton.analysis.parser.*;
+import de.allerton.analysis.Language;
+import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.c.CLexer;
 import de.allerton.analysis.parser.c.CTokenParser;
-import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.renaming.TokenRenaming;
+import de.allerton.analysis.suffix.Atom;
+import de.allerton.analysis.suffix.Difference;
 
 /**
  * C, and its header files.  A file is the list of its C tokens: nothing is

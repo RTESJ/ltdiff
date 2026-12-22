@@ -23,8 +23,8 @@ package de.allerton.ltdiff.compare;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.util.NoSuchElementException;
 import java.util.ArrayList;
+import java.util.NoSuchElementException;
 
 import javax.swing.JTextArea;
 import javax.swing.text.BadLocationException;

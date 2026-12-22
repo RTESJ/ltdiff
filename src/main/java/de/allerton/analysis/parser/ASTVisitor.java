@@ -3,7 +3,7 @@ package de.allerton.analysis.parser;
 /**
  *
  */
-import java.io.*;
+import java.io.PrintStream;
 
 /**
  * Simple class to dump the contents of a TokenAST to the output

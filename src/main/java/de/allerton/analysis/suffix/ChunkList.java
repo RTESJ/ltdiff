@@ -21,7 +21,6 @@
 
 package de.allerton.analysis.suffix;
 
-import java.io.InputStream;
 import java.io.PrintStream;
 
 import de.allerton.util.Chain;

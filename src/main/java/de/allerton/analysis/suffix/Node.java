@@ -20,8 +20,6 @@
 
 package de.allerton.analysis.suffix;
 
-import de.allerton.util.Chain;
-
 class Node extends Element
 {
   //@ public model instance Element _model_suffix_link;

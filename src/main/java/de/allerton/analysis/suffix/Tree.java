@@ -19,13 +19,6 @@
  * $State: Released $
  */
 
-package de.allerton.analysis.suffix;
-import java.io.PrintStream;
-import java.io.InputStream;
-
-import de.allerton.util.Chain;
-import de.allerton.util.Walker;
-
 /***********************************************************************
  *
  * Definitions for the program that determines the minimal set of

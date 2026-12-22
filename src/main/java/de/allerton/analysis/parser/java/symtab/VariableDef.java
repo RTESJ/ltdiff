@@ -1,4 +1,5 @@
 package de.allerton.analysis.parser.java.symtab; 
+import de.allerton.analysis.parser.Type;
 /*
  * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/VariableDef.java.rca $
  * $Revision: 1.22 $
@@ -8,8 +9,6 @@ package de.allerton.analysis.parser.java.symtab;
  * $State: Released $
  */
 import de.allerton.analysis.suffix.Atom;
-import de.allerton.analysis.parser.Type;
-import java.io.File;
 
 /** This class represents a variable or parameter definition. */
 public class VariableDef extends Definition implements TypedDef {
