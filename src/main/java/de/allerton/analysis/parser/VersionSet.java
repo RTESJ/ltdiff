@@ -18,7 +18,7 @@
  * $State: Released $
  */
 
-package de.allerton.analysis;
+package de.allerton.analysis.parser;
 
 import java.io.File;
 import java.io.IOException;

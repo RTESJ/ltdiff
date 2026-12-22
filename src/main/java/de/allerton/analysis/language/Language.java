@@ -18,7 +18,7 @@
  * $State: Released $
  */
 
-package de.allerton.analysis;
+package de.allerton.analysis.language;
 
 import java.io.File;
 import java.io.IOException;
@@ -29,6 +29,7 @@ import java.util.List;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;

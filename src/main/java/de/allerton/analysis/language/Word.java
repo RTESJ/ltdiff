@@ -23,10 +23,9 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 
-import de.allerton.analysis.Language;
-import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.word.WordParser;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.Difference;

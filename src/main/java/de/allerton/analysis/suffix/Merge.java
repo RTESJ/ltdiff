@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
-import de.allerton.analysis.Language;
+import de.allerton.analysis.language.Language;
 import de.allerton.analysis.parser.Definition;
 import de.allerton.analysis.parser.Reference;
 import de.allerton.analysis.parser.Scope;

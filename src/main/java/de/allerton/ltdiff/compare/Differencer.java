@@ -62,10 +62,10 @@ import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.Highlighter;
 import javax.swing.text.JTextComponent;
 
-import de.allerton.analysis.Language;
-import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.language.Language;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.SymbolTable;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;

@@ -82,10 +82,10 @@ import java.util.Set;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-import de.allerton.analysis.VersionEntry;
-import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.Token;
 import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.VersionEntry;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.java.ExpressionTreeParser;
 import de.allerton.analysis.suffix.Atom;
 

@@ -18,17 +18,21 @@
  * $State: Released $
  */
 
-package de.allerton.analysis;
+package de.allerton.analysis.difference;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import de.allerton.analysis.language.Language;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.SyntaxError;
+import de.allerton.analysis.parser.VersionEntry;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.renaming.Mapping;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
@@ -262,12 +266,7 @@ public class DifferencerEngine
     System.err.println("pass3");
     for (VersionEntry file : base_set)
       engine.difference(file.getName());
-    System.err.println("Definitions: " + definitions);
-    System.err.println("Facts: " + facts);
+    System.err.println("Definitions: " + RenamingStatistics.getDefinitions());
+    System.err.println("Facts: " + RenamingStatistics.getComparisons());
   }
-
-  public static void defPlus() { definitions++; }
-
-  public static long definitions = 0;
-  public static long facts = 0;
 }

@@ -6,9 +6,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 
-import de.allerton.analysis.Language;
-import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.c.CLexer;
 import de.allerton.analysis.parser.c.CTokenParser;
 import de.allerton.analysis.renaming.Mapping;

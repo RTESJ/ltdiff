@@ -18,7 +18,7 @@
  * $State: Released $
  */
 
-package de.allerton.analysis;
+package de.allerton.analysis.renaming;
 
 import java.util.ArrayList;
 

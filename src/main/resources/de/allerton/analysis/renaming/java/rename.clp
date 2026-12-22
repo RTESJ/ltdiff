@@ -70,7 +70,7 @@
 	     then
 	   (assert (definition (name ?help) (type ?type)))
 	   (call ?*renaming* putInMapping ?help)
-	   (call de.allerton.analysis.DifferencerEngine defPlus);
+	   (call de.allerton.analysis.renaming.RenamingStatistics countDefinition);
 
 )))
 

@@ -28,10 +28,9 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 
-import de.allerton.analysis.Language;
-import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.TokenAST;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.parser.java.JavaParser;
 import de.allerton.analysis.parser.java.symtab.SymbolTable;
 import de.allerton.analysis.renaming.Mapping;

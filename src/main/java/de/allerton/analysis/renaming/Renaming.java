@@ -34,7 +34,6 @@ import org.kie.api.builder.Message;
 import org.kie.api.builder.Results;
 import org.kie.api.runtime.KieSession;
 
-import de.allerton.analysis.TokenMapper;
 import de.allerton.analysis.parser.Block;
 import de.allerton.analysis.parser.Definition;
 import de.allerton.analysis.parser.ParserResult;
@@ -313,7 +312,7 @@ public abstract class Renaming
       new Comparison(type, name, similarTo, similarity, relevance);
     if (comparisons.add(c))
       session.insert(c);
-    de.allerton.analysis.DifferencerEngine.facts++;
+    RenamingStatistics.countComparison();
   }
 
   public void compareDefinition(Definition def)

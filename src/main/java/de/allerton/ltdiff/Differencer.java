@@ -91,9 +91,9 @@ import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.Highlighter;
 import javax.swing.text.JTextComponent;
 
-import de.allerton.analysis.DifferencerEngine;
-import de.allerton.analysis.VersionSet;
+import de.allerton.analysis.difference.DifferencerEngine;
 import de.allerton.analysis.parser.SyntaxError;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.ltdiff.Configuration.Highlight;
 import de.allerton.ltdiff.compare.DifferenceMapper;

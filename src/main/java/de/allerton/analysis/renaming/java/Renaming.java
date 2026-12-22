@@ -7,13 +7,13 @@ package de.allerton.analysis.renaming.java;
  * $Date: Sun Oct  4 00:04:27 2009 $
  * $State: Released $
  */
-import de.allerton.analysis.DifferencerEngine;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.java.symtab.HasImports;
 import de.allerton.analysis.parser.java.symtab.LabelDef;
 import de.allerton.analysis.parser.java.symtab.MethodDef;
 import de.allerton.analysis.parser.java.symtab.VariableDef;
 import de.allerton.analysis.renaming.DefinitionFact;
+import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.Difference;
 
 /** Java renaming detection; the rules are in rename-java.drl. */
@@ -36,7 +36,7 @@ public class Renaming extends de.allerton.analysis.renaming.Renaming {
         createDefinitionFact(de.allerton.analysis.parser.Definition def) {
         String type = getType(def);
         if (type == null) return null;
-        DifferencerEngine.defPlus();
+        RenamingStatistics.countDefinition();
         return new DefinitionFact(def, type, false);
     }
 

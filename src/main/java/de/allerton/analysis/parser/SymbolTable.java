@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 
-import de.allerton.analysis.VersionSet;
 import de.allerton.analysis.suffix.Atom;
 
 public abstract class SymbolTable {

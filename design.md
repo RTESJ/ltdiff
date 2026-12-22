@@ -161,21 +161,57 @@ variants of one base and merges them (see "Three-way merge").
 
 | Package | Contents |
 |---|---|
-| `de.allerton.analysis` | `Language`, `DifferencerEngine`, `MergeEngine`, `VersionSet`, `TokenMapper` |
-| `….analysis.language` | one `Language` per language: `Java`, `C`, `Scheme`, `Meson`, `Word`, `Byte`; `Template` is a fill-in for new ones and is not compiled |
-| `….analysis.parser` | tokens and trees shared by all languages (`TokenAST`, `TokenAdaptor`, `SourceStream`), their `SyntaxError`s, and the generic `SymbolTable`, `Definition`, and `Reference` |
+| `de.allerton.analysis.difference` | `DifferencerEngine`, which computes the difference of a pair of files |
+| `….analysis.merge` | `MergeEngine`, the three-way merge |
+| `….analysis.language` | `Language`, which loads a language by name, and one subclass per language: `Java`, `C`, `Scheme`, `Meson`, `Word`, and `Byte`; `Template` is a fill-in for new ones and is not compiled |
+| `….analysis.parser` | tokens and trees shared by all languages (`TokenAST`, `TokenAdaptor`, `SourceStream`), their `SyntaxError`s, the generic `SymbolTable`, `Definition`, and `Reference`, and the sets of files to compare (`VersionSet`, `VersionEntry`) |
 | `….analysis.parser.java.symtab` | the Java symbol table |
 | `….analysis.parser.scheme.symtab` | the Scheme symbol table |
 | `….analysis.parser.c` | an old C symbol table, which the C language does not use |
 | `….analysis.suffix` | the token difference: `ChunkList`, `Atom`, the suffix `Tree`, `MatchMatrix`, `Difference`, `Merge` |
 | `de.allerton.util` | `Chain`, a linked list, and the `Walker` interface for tree walks |
-| `….analysis.renaming` | the renaming framework: `Renaming`, `Comparison`, `DefinitionFact`, `Mapping`, `TokenRenaming`; the Java and Scheme rules are in `src/main/resources/…/renaming` |
+| `….analysis.renaming` | the renaming framework: `Renaming`, `Comparison`, `DefinitionFact`, `Mapping`, `TokenMapper`, `TokenRenaming`, and `RenamingStatistics`; the Java and Scheme rules are in `src/main/resources/…/renaming` |
 | `de.allerton.ltdiff` | the application: `Differencer` (main class), `DiffWindow`, `Configuration`, `ColorsDialog`, `ButtonBar`, `Help` |
 | `….ltdiff.compare` | the comparison display: `Differencer` bean, `DifferenceMapper`, and the range and connection bars |
 | `….ltdiff.util` | file listing, sorting, `ForkUpdate` for background work |
 | `de.allerton.s_expression` | `SExpression`, which reads and writes Lisp S-expressions, for `~/.ltdiff` |
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
+
+### Package dependencies
+
+The packages under `de.allerton.analysis` form layers, each using only
+those below it:
+
+1. `difference` and `merge`, the engines, use `language`, `renaming`,
+   `parser`, and `suffix`.
+2. `language` plugs a language together: it uses its parser package
+   (`parser.java`, `parser.scheme`, `parser.c`, `parser.meson`,
+   `parser.word`, or `parser.bytes`), its symbol table, its renaming
+   rules (`renaming.java` or `renaming.scheme`), `renaming`, and
+   `suffix`.
+3. `renaming.java` and `renaming.scheme` use `renaming`, their symbol
+   table, `parser`, and `suffix`; `renaming` uses `parser`, `suffix`,
+   and `de.allerton.util`.
+4. The parser packages and their symbol tables use `parser` and
+   `suffix`.
+5. `parser` and `suffix` are the base.
+
+Three cycles remain:
+
+* **`parser` and `suffix`.**  Tokens implement `suffix.Atom`, and
+  `Token`, `Block`, and `ParserResult` hold a `ChunkList`; `suffix.Merge`
+  uses `TokenAST`, `SymbolTable`, `Definition`, `Reference`, and
+  `Scope` to judge conflicts.
+* **`suffix` and `language`.**  `suffix.Merge` asks
+  `Language.compatibility` how compatible the nodes of a conflict are.
+* **`parser.java` and `parser.java.symtab`.**  The actions of the
+  generated parser call the symbol table, which runs the generated
+  `ExpressionTreeParser` and uses the token types of `JavaLexer`.
+
+The application, `de.allerton.ltdiff`, uses `difference`, `parser`, and
+`suffix`; its comparison display, `ltdiff.compare`, uses `language`,
+`renaming`, `parser`, and `suffix`.
 
 ## Tokens and trees
 

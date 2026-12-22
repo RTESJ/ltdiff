@@ -18,14 +18,17 @@
  * $State: Released $
  */
 
-package de.allerton.analysis;
+package de.allerton.analysis.merge;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 
+import de.allerton.analysis.language.Language;
 import de.allerton.analysis.parser.ParserResult;
 import de.allerton.analysis.parser.SymbolTable;
+import de.allerton.analysis.parser.VersionEntry;
+import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.renaming.Mapping;
 import de.allerton.analysis.suffix.Atom;
 import de.allerton.analysis.suffix.ChunkList;
@@ -145,9 +148,4 @@ public class MergeEngine
         result.print(System.out);
       }
   }
-
-  public static void defPlus() { definitions++; }
-
-  public static long definitions = 0;
-  public static long facts = 0;
 }
