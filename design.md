@@ -98,7 +98,7 @@ column, depth, parent); `TokenAST` implements it.  Each atom is owned by a
 
 `Language.getLanguage(name)` loads `de.allerton.analysis.language.Name`
 by name; an unknown name gives Word.  The application picks the language
-from the option or the file extension.
+from `--language` or the file extension.
 
 C is not parsed: a C file is the list of its tokens and comments, so the
 preprocessor need not be expanded.  `CParser.g` is a full C grammar; it

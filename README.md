@@ -11,12 +11,12 @@ builds `target/ltdiff-0.0.1-SNAPSHOT.jar`, which `bin/ltdiff` starts.
 
 ## Running
 
-    bin/ltdiff [-language] [--title name] [base variant]
+    bin/ltdiff [--language=name] [--title=name] [base variant]
 
 * `base variant`: two files, or two directories.  For directories, a tab
   opens for each file that differs; a file on one side only is compared
   with an empty file.  Without files, ltdiff asks for them.
-* `-language`: `-java`, `-c`, `-scheme`, `-word` or `-byte`; by default
+* `--language`: `java`, `c`, `scheme`, `word` or `byte`; by default
   from the `.java`, `.c`/`.h` or `.scm` extension, else word.  Java and
   Scheme find renamings with a symbol table.  C is compared token by
   token, without expanding the preprocessor, and a renaming is a name that

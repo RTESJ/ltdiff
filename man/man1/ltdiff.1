@@ -3,9 +3,8 @@
 ltdiff \- compare two versions of a program by its syntax
 .SH SYNOPSIS
 .B ltdiff
-.RB [ \-java | \-c | \-scheme | \-word | \-byte ]
-.RB [ \-\-title
-.IR name ]
+.RB [ \-\-language=\fIname\fP ]
+.RB [ \-\-title=\fIname\fP ]
 .RI [ "base variant" ]
 .SH DESCRIPTION
 .B ltdiff
@@ -50,8 +49,15 @@ passes it for a file that was added or deleted.
 returns when its last window is closed.
 .SH OPTIONS
 .TP
-.BR \-java ", " \-c ", " \-scheme ", " \-word ", " \-byte
-The language of the files.
+.BI \-\-language= name\fR, " \-\-language " name
+The language of the files:
+.BR java ,
+.BR c ,
+.BR scheme ,
+.B word
+or
+.BR byte ,
+in any case.
 By default it follows from the extensions of both files:
 .I .java
 is Java,
@@ -61,10 +67,8 @@ and
 are C, and
 .I .scm
 is Scheme; any other file is compared by words.
-An unknown language is taken for
-.BR \-word .
 .TP
-.BI \-\-title " name\fR, " \-\-title= name
+.BI \-\-title= name\fR, " \-\-title " name
 The name of the tab instead of the file names, such as the name of the
 file in the repository when the files are temporary copies.
 It applies to two files, not to two directories, whose tabs show the

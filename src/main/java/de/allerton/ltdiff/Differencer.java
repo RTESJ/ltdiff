@@ -1578,12 +1578,13 @@ public class Differencer extends DifferencePanel
 
   private static void usage()
   {
-    System.err.println("usage: ltdiff [-language] [--title name] [base variant]");
+    System.err.println("usage: ltdiff [--language=name] [--title=name] " +
+                       "[base variant]");
     System.err.println("  base and variant are two files, or two directories: then a tab");
     System.err.println("  opens for each file that differs (as for git difftool --dir-diff);");
     System.err.println("  a file on one side only is compared with an empty file.");
-    System.err.println("  language: java, c, scheme, word, byte; default: " +
-                       "from the .java/.c/.h/.scm extension, else word");
+    System.err.println("  --language: java, c, scheme, word or byte; by default");
+    System.err.println("  from the .java/.c/.h/.scm extension, else word.");
     System.err.println("  --title: the name for the tab, e.g. git's $MERGED;");
     System.err.println("  by default the file names.");
     System.err.println("  Without files, ltdiff asks for them.");
@@ -1741,8 +1742,10 @@ public class Differencer extends DifferencePanel
           title = args[next++];
         else if (option.startsWith("--title="))
           title = option.substring("--title=".length());
-        else if (!option.startsWith("--") && option.length() > 1)
-          language = option.substring(1);
+        else if (option.equals("--language") && next < args.length)
+          language = languageNamed(args[next++]);
+        else if (option.startsWith("--language="))
+          language = languageNamed(option.substring("--language=".length()));
         else
           usage();
       }
@@ -1805,6 +1808,22 @@ public class Differencer extends DifferencePanel
     _title = null;                      // name the new files instead
     setLanguage(language);
     showDifference(language, files[0], files[1], true);
+  }
+
+  /** The languages that --language names. */
+  private static final List<String> LANGUAGES =
+    List.of("java", "c", "scheme", "word", "byte");
+
+  /** The language that --language=name names; ends with the usage if none. */
+  private static String languageNamed(String name)
+  {
+    String language = name.toLowerCase(Locale.ROOT);
+    if (!LANGUAGES.contains(language))
+      {
+        System.err.println("ltdiff: unknown language: " + name);
+        usage();
+      }
+    return language;
   }
 
   /**

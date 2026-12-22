@@ -1,7 +1,7 @@
 #!/bin/sh
 # Starts ltdiff from the jar that "mvn package" builds in this project.
 #
-#   ltdiff [-language] [--title name] [base variant]
+#   ltdiff [--language=name] [--title=name] [base variant]
 #
 # base and variant are two files, or two directories: then ltdiff opens a
 # tab for each file that differs.  ltdiff returns when its last window is
