@@ -1,11 +1,125 @@
 # The design of ltdiff
 
-ltdiff compares two versions of a file by its tokens rather than by its
-lines.  It finds which blocks of tokens were kept, moved, copied,
+ltdiff, the *linearized tree differencer*, compares two versions of a
+file by its tokens rather than by its lines.  It simulates the comparison
+of parse trees with the comparison of token strings: each file is parsed,
+its tree is linearized into the string of its tokens, the brackets that
+give the tree its shape included, and the strings are compared with a
+suffix tree in near linear time; the trees then decide where a change
+begins and ends.  It finds which blocks of tokens were kept, moved, copied,
 inserted or deleted, and in Java, Scheme, C and Meson, which names were
 renamed, so that a renamed variable is shown as a renaming rather than as
-a change at every place it is used.  This document describes how it does
-that.  README.md describes how to build and run it.
+a change at every place it is used.  This document states what it must
+do and describes how it does that.  README.md describes how to build and
+run it, and limitations.md what it does not yet handle.
+
+## Requirements
+
+The requirements come from the thesis that ltdiff was written for, J. J.
+Hunt, *Extensible, Language-Aware Differencing and Merging*, Karlsruhe
+2002 (chapters 2, 6 to 8), and from its use since.  The thesis states
+the goal as a better trade-off between accuracy on the one hand and
+applicability and performance on the other: ltdiff should know as much
+of the structure of a program as helps, without becoming a program for
+one language.
+
+### What a comparison shows
+
+1. **Changes, not layout.**  A difference is a change of the tokens of a
+   file.  White space, indentation and line ends are not compared, so a
+   file that was only reformatted or pretty-printed shows no change, and
+   a change within a line shows just the tokens that changed.  Only Byte
+   compares every byte.
+2. **Accuracy:** no difference is missed and none is invented.  Every
+   token of both files is shown as kept in place, moved, copied,
+   inserted, deleted or renamed.
+3. **Comments are compared like code,** token by token, since they tell
+   what the code does not, and a change to them matters to a reader.
+4. **Moves and copies** are found as such, not as a deletion at one
+   place and an insertion at another.
+5. **Change boundaries follow the syntax.**  Bracketed groups, and the
+   blocks that keywords such as `if` … `endif` delimit, are compared as a
+   whole: the brackets of base and variant are paired the same way, so a
+   method inserted after another shows as one insertion, not as the end
+   of one method and most of the next (the thesis's figure 2.1).
+6. **Renamings** are found: a name changed consistently, at its
+   definition and its uses, shows as one renaming, not as a change at
+   every place it occurs.  A pair of definitions is a renaming by how well
+   their references correspond, how similar their definitions are, and
+   how similar their bodies are.  With a symbol table (Java, Scheme), a
+   renaming follows the scopes of the language and can span files;
+   without one (C, Meson), it is found from the difference.
+7. **The same change shows the same way.**  Against one base, a change
+   is placed the same way in every difference, so that a merge sees one
+   change, not two.
+
+### What can be compared
+
+8. **Language-aware, not language-dependent.**  The difference itself
+   uses no knowledge of a language: a language supplies a parser,
+   generated from a grammar, and, for renamings and merging, a symbol
+   table, renaming rules and the compatibility of its constructs.  Adding
+   a language touches only these.
+9. **Languages:** Java up to 25, R5RS Scheme, C without expanding the
+   preprocessor, Meson build files, any text by words, and any file by
+   bytes.  The full analysis, renamings and merging, is meant for
+   lexically scoped languages without a preprocessor that works apart
+   from the syntax; C and Meson are compared by their tokens and
+   structure only.  The language follows from the file names unless it
+   is given.
+10. **Code that does not compile** is compared in full: work in progress,
+    a file with a syntax error, or code for another version of the
+    language.  A syntax error may cost structure but never text, and is
+    reported.
+11. **The file can be rebuilt from its tree:** the parser keeps every
+    token, in leaves, in the order of the file, so that a token and its
+    place in the tree map to each other, and a merge can write out its
+    result.
+12. **Unicode:** text is UTF-8, and identifiers and words may contain any
+    letter, of the Unicode version of the Java that builds the lexers.
+13. **Two files or two directories,** whose differing files open one tab
+    each, a file on one side only compared with an empty file, as
+    `git difftool` and `git difftool --dir-diff` pass them.  `/dev/null`
+    is an empty file.  Several files of one program can also be compared
+    together, so that renamings can be followed from file to file.
+
+### Merging
+
+14. **Three-way merge:** two variants of one base merge into a version
+    that holds the changes of both, from the command line.
+15. **Fewer false conflicts.**  Two changes conflict when one can affect
+    the result of the other, not merely because they are at the same
+    place.  Changes at the same place that cannot affect each other, such
+    as two methods of different names, are both kept.
+16. **Conflicts that do not share a place** are found and resolved where
+    the renamings tell how: when one variant renames a name and the other
+    adds a use of the old name, the merge renames the use.  Resolution is
+    heuristic; finding and isolating conflicts comes first.
+
+### How it is used
+
+17. **Interactively, also for large files:** the difference takes time
+    near linear in the length of the files in practice, though quadratic
+    at worst, and each tab is computed in the background, as many at once
+    as there are processors.
+18. **Side by side:** base at the left, variant at the right, each pane 80
+    columns wide at least, the window as high as the screen; it does not
+    change its size when tabs open.  A bar for each file gives an overview
+    of its changes, and lines between the bars link the matching ranges.
+    The display is a Java Bean, so that other tools, such as a revision
+    control front end, can embed it.
+19. **Tabs as in a web browser:** reordered, dragged to another window or
+    out into a new one, closed singly, or all windows at once.  Without
+    files, the window opens empty, and files or directories are chosen
+    into new tabs.
+20. **Navigation:** each pane counts its changes of each kind, moves to
+    the next and previous one, searches its text incrementally, and
+    shows its syntax errors.  A tab can be reloaded.
+21. **Configurable colors** for each kind of change, kept in `~/.ltdiff`
+    as a Lisp S-expression, which a user may also edit by hand.
+22. **Messages** in English, German, Portuguese and Italian.
+23. **Build and run:** `mvn package` builds one executable jar; it runs on
+    Java 17 or later.
 
 ## Overview
 
@@ -380,7 +494,7 @@ parameter (null for one that is not known, such as `?`).
   formal parameter accepts any argument within its bounds, primitives
   boxed.  Signatures use erasures, as Java does.
 
-What is not covered is listed under "Limitations of the parsers".
+What is not covered is listed in limitations.md.
 
 ### Records
 
