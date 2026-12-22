@@ -18,6 +18,8 @@
  * $State: Released $
  */
 
+package de.allerton.analysis.suffix;
+
 /**
  * This is an element in a Suffix Tree that has not children.
  */

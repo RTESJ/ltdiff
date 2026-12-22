@@ -19,6 +19,8 @@
  * $State: Released $
  */
 
+package de.allerton.analysis.suffix;
+
 /***********************************************************************
  *
  * Definitions for the program that determines the minimal set of
