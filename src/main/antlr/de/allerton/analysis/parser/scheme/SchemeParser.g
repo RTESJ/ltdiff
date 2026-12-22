@@ -454,7 +454,9 @@ derivedExpression
         | BEGIN sequence
           { type = INODE_BLOCK; name = "Begin"; }
         | DO lp3=LPAREN {pushScope($lp3);} (iterationSpec)* RPAREN
-          LPAREN test doResult RPAREN (c1=command)*  {popScope(findEnd($c1.tree));}
+          LPAREN test doResult rp3=RPAREN (c1=command)*
+          // <command>* may be empty: then the scope ends with the test clause.
+          { popScope($c1.tree != null ? findEnd($c1.tree) : $rp3); }
           { type = INODE_DO; name = "Do Iteration"; }
         | DELAY expression[null]
           { type = INODE_DELAY; name = "Delay"; }
