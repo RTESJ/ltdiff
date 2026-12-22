@@ -1651,8 +1651,9 @@ public class Differencer extends DifferencePanel
     System.err.println("  base and variant are two files, or two directories: then a tab");
     System.err.println("  opens for each file that differs (as for git difftool --dir-diff);");
     System.err.println("  a file on one side only is compared with an empty file.");
-    System.err.println("  --language: java, c, scheme, word or byte; by default");
-    System.err.println("  from the .java/.c/.h/.scm extension, else word.");
+    System.err.println("  --language: java, c, scheme, meson, word or byte; by default");
+    System.err.println("  from the .java/.c/.h/.scm extension or the meson.build,");
+    System.err.println("  meson.options or meson_options.txt name, else word.");
     System.err.println("  --title: the name for the tab, e.g. git's $MERGED;");
     System.err.println("  by default the file names.");
     System.err.println("  Without files, ltdiff opens an empty window.");
@@ -1909,7 +1910,7 @@ public class Differencer extends DifferencePanel
 
   /** The languages that --language names. */
   private static final List<String> LANGUAGES =
-    List.of("java", "c", "scheme", "word", "byte");
+    List.of("java", "c", "scheme", "meson", "word", "byte");
 
   /** The language that --language=name names; ends with the usage if none. */
   private static String languageNamed(String name)
@@ -1924,8 +1925,8 @@ public class Differencer extends DifferencePanel
   }
 
   /**
-   * The language implied by the file names: java, c, scheme, or null
-   * (word).
+   * The language implied by the file names: java, c, scheme, meson, or
+   * null (word).
    */
   private static String languageOf(File base, File variant)
   {
@@ -1933,7 +1934,18 @@ public class Differencer extends DifferencePanel
     if (left.endsWith(".java") && right.endsWith(".java")) return "java";
     if (isC(left) && isC(right)) return "c";
     if (left.endsWith(".scm") && right.endsWith(".scm")) return "scheme";
+    if (isMeson(left) && isMeson(right)) return "meson";
     return null;
+  }
+
+  /**
+   * Whether name is that of a Meson build or options file.  It need only
+   * end in one, as the temporary files of git difftool do.
+   */
+  private static boolean isMeson(String name)
+  {
+    return name.endsWith("meson.build") || name.endsWith("meson.options")
+      || name.endsWith("meson_options.txt");
   }
 
   /** Whether name is that of a C source or header file. */

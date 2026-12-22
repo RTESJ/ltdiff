@@ -16,7 +16,8 @@ version of a file side by side, the base at the left.
 It compares the files token by token rather than line by line, so a
 change of layout alone is no change, and a change within a line shows
 just the tokens that changed.
-It finds text that moved, and for Java, Scheme and C it finds names
+It finds text that moved, and for Java, Scheme, C and Meson it finds
+names
 that were renamed throughout.
 .PP
 Bracketed groups are compared as a whole: when an opening bracket of the
@@ -55,6 +56,7 @@ The language of the files:
 .BR java ,
 .BR c ,
 .BR scheme ,
+.BR meson ,
 .B word
 or
 .BR byte ,
@@ -67,7 +69,13 @@ and
 .I .h
 are C, and
 .I .scm
-is Scheme; any other file is compared by words.
+is Scheme, and
+.IR meson.build ,
+.I meson.options
+and
+.I meson_options.txt
+are Meson, as is a name that ends in one of them; any other file is
+compared by words.
 .TP
 .BI \-\-title= name\fR, " \-\-title " name
 The name of the tab instead of the file names, such as the name of the
@@ -91,6 +99,22 @@ C is not parsed, and the preprocessor is not expanded: a file is
 compared as the list of its tokens and comments.
 A renaming is a name that changed into another one consistently, where
 the old name is gone or the new one was not used before.
+.TP
+.B Meson
+The build files of the Meson build system, as Meson 1.12 reads them.
+The keywords that open and close a block,
+.B if
+and
+.BR endif ,
+.B foreach
+and
+.BR endforeach ,
+are matched as a pair as brackets are, with
+.B elif
+and
+.B else
+in between.
+Renamings are found as for C.
 .TP
 .B Word
 A token is a run of letters, digits, underscores and combining marks;
@@ -287,7 +311,8 @@ from the jar:
 is
 .BR Java ,
 .BR Scheme ,
-.B C
+.BR C ,
+.B Meson
 or
 .BR Word .
 The merged file is written to standard output.
