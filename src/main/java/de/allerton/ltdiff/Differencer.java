@@ -100,6 +100,7 @@ import de.allerton.ltdiff.compare.DifferenceMapper;
 import de.allerton.ltdiff.compare.DifferencePanel;
 import de.allerton.ltdiff.compare.LineDifferenceBar;
 import de.allerton.ltdiff.compare.LineRangeBar;
+import de.allerton.ltdiff.util.Constrain;
 import de.allerton.ltdiff.util.ForkUpdate;
 
 /**

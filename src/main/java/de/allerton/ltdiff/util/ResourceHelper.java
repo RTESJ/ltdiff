@@ -17,7 +17,7 @@
  * $State: Released $
  */
 
-package de.allerton.ltdiff;
+package de.allerton.ltdiff.util;
 
 import java.awt.Image;
 import java.awt.Toolkit;
@@ -27,22 +27,24 @@ import java.net.URL;
 public class ResourceHelper
 {
   static String MODE_PREFIX = "MODE_LABEL.";
+
+  /** The folder of the resources of the application. */
+  private static final String RESOURCES = "/de/allerton/ltdiff/";
+
   /**
    * This is a utility method to help in loading icon images.
-   * It takes the name of a resource file associated with the
-   * current object's class file and loads an image object
-   * from that file.  Typically images will be GIFs.
+   * It takes the name of a resource file of the application and loads
+   * an image object from that file.  Typically images will be GIFs.
    * <p>
-   * @param resourceName  A pathname relative to the directory
-   *            holding the class file of the current class.  For example,
-   *            "wombat.gif".
+   * @param resourceName  A pathname relative to the resources of the
+   *            de.allerton.ltdiff package.  For example, "wombat.gif".
    * @return  an image object.  May be null if the load failed.
    */
   public static Image loadImage(String resourceName)
   {
     try
       {
-        URL url = ResourceHelper.class.getResource(resourceName);
+        URL url = ResourceHelper.class.getResource(RESOURCES + resourceName);
         Toolkit tool_kit = java.awt.Toolkit.getDefaultToolkit();
         return tool_kit.createImage((ImageProducer)url.getContent());
       }

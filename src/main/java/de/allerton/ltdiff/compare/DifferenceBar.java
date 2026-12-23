@@ -26,7 +26,7 @@ import java.awt.GridBagLayout;
 
 import javax.swing.BorderFactory;
 
-import de.allerton.ltdiff.Constrain;
+import de.allerton.ltdiff.util.Constrain;
 
 /* 
  * NOTE: DifferenceBar should implement Externalizable for explicit 

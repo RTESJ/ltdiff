@@ -18,7 +18,7 @@
  * $State: Released $
  */
 
-package de.allerton.ltdiff;
+package de.allerton.ltdiff.util;
 
 import java.awt.Component;
 import java.awt.Container;

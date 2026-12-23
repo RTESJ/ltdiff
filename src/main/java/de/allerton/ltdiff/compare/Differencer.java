@@ -71,7 +71,7 @@ import de.allerton.analysis.renaming.RenamingStatistics;
 import de.allerton.analysis.suffix.ChunkList;
 import de.allerton.analysis.suffix.Difference;
 import de.allerton.analysis.suffix.Tree;
-import de.allerton.ltdiff.Constrain;
+import de.allerton.ltdiff.util.Constrain;
 import de.allerton.ltdiff.util.ForkUpdate;
 
 /* 

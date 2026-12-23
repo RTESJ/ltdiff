@@ -42,6 +42,8 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EtchedBorder;
 
+import de.allerton.ltdiff.util.Constrain;
+
 /**
  * A bean for entering date information.
  *

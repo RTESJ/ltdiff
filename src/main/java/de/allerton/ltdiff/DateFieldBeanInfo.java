@@ -27,6 +27,8 @@ import java.beans.PropertyDescriptor;
 import java.beans.SimpleBeanInfo;
 import java.util.ResourceBundle;
 
+import de.allerton.ltdiff.util.ResourceHelper;
+
 public class DateFieldBeanInfo extends SimpleBeanInfo
 {
   ResourceBundle _bundle =

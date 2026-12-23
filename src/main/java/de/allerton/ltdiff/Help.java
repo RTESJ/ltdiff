@@ -67,7 +67,9 @@ import javax.swing.text.Highlighter;
 import javax.swing.text.PlainDocument;
 import javax.swing.text.html.HTML;
 
+import de.allerton.ltdiff.util.Constrain;
 import de.allerton.ltdiff.util.KMPSearch;
+import de.allerton.ltdiff.util.ResourceHelper;
 
 /**
  * This class implements a help dialog that displays HTML.

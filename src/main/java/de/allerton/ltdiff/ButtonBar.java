@@ -27,6 +27,8 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+import de.allerton.ltdiff.util.Constrain;
+
 public class ButtonBar extends JPanel
 {
   // Attributes

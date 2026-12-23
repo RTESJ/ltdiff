@@ -27,6 +27,8 @@ import java.beans.PropertyDescriptor;
 import java.beans.SimpleBeanInfo;
 import java.util.ResourceBundle;
 
+import de.allerton.ltdiff.util.ResourceHelper;
+
 /**
  * This class customizes how the Bean is to appear in a builder.
  * It defines properties, methods, and events, with display names and

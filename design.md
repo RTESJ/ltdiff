@@ -178,7 +178,8 @@ other sources written by hand:
 | `….analysis.renaming` | the renaming framework: `Renaming`, `Comparison`, `DefinitionFact`, `Mapping`, `TokenMapper`, `TokenRenaming`, and `RenamingStatistics`; the Java and Scheme rules are in `src/main/resources/…/renaming` |
 | `de.allerton.ltdiff` | the application: `Differencer` (main class), `DiffWindow`, `Configuration`, `ColorsDialog`, `ButtonBar`, `Help` |
 | `….ltdiff.compare` | the comparison display: `Differencer` bean, `DifferenceMapper`, and the range and connection bars |
-| `….ltdiff.util` | file listing, sorting, `ForkUpdate` for background work |
+| `….ltdiff.util` | file listing, sorting, `ForkUpdate` for background work, `Constrain` for grid bag layouts, and `ResourceHelper`, which loads the images of the application |
+| `….ltdiff.doc` | `ResourceHelper`, which finds the help page that the bundle of the help names; the pages are in `src/main/resources/…/ltdiff/doc` |
 | `de.allerton.s_expression` | `SExpression`, which reads and writes Lisp S-expressions, for `~/.ltdiff` |
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
@@ -233,9 +234,17 @@ conflicts by the trees and symbol tables of the parser and by
 
 There are no cycles among them.
 
-The application, `de.allerton.ltdiff`, uses `difference`, `parser`, and
-`suffix`; its comparison display, `ltdiff.compare`, uses `language`,
-`renaming`, `parser`, and `suffix`.
+The application forms layers as well:
+
+1. `de.allerton.ltdiff` uses `ltdiff.compare`, `ltdiff.doc`,
+   `ltdiff.util`, and `de.allerton.s_expression`, and of the analysis
+   `difference`, `parser`, and `suffix`.
+2. Its comparison display, `ltdiff.compare`, uses `ltdiff.util` and
+   `de.allerton.util`, and of the analysis `language`, `renaming`,
+   `parser`, and `suffix`.
+3. `ltdiff.util` and `ltdiff.doc` use no other package of ltdiff.
+
+So no package of ltdiff is part of a cycle.
 
 ## Tokens and trees
 

@@ -23,7 +23,6 @@ import java.util.Enumeration;
 
 import javax.swing.Icon;
 
-import de.allerton.ltdiff.ResourceHelper;
 
 /**
  * This interface is used for delayed expansion of a tree data structure

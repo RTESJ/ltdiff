@@ -29,7 +29,7 @@ import java.awt.event.MouseMotionAdapter;
 import javax.swing.BorderFactory;
 import javax.swing.JTextArea;
 
-import de.allerton.ltdiff.Constrain;
+import de.allerton.ltdiff.util.Constrain;
 
 /* 
  * NOTE: LineDifferenceBar should implement Externalizable for explicit 
