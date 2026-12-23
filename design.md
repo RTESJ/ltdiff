@@ -36,7 +36,8 @@ difference computation.
    changes to code, since they tell what the code does. A change to them
    matters to a reader.  The parser can distinguish between the two.
 4. **Intentional.** Moves and copies are found as such, not as a deletion
-   at one place and an insertion at another.
+   at one place and an insertion at another.  A single token, such as an
+   operator or a keyword, is no move or copy: it shows as inserted.
 5. **Change boundaries follow the syntax.**  Bracketed groups and the
    blocks that keywords such as `if` … `endif` delimit are compared as a
    whole: the brackets of base and variant are paired the same way, so a
@@ -362,7 +363,10 @@ marked as the *up sequence*: that is the text that stayed where it was.
 The result is a `Difference`, a chain of blocks:
 
 * `MatchBlock`: variant tokens copied from the base, either in order
-  (`isUpBlock`) or moved or copied from elsewhere (`isCopyBlock`);
+  (`isUpBlock`) or moved or copied from elsewhere (`isCopyBlock`); a
+  copy block shorter than `MatchMatrix.MIN_COPY`, two tokens, becomes an
+  insertion (`demoteShortCopies`), before the gaps are slid and again
+  whenever the bracket rule cuts a copy short;
 * `InsertBlock`: variant tokens not in the base;
 * `RenameBlock` and `RenameInsertBlock`, which the renaming adds (see
   below).
@@ -399,22 +403,35 @@ siblings among the brackets of its list.
   bracket left open by the start whose partner is neither at the same
   place of the end in both sequences nor in the middle in both (the
   closing brackets of the end likewise).
-* **The final check.**  `enforceBrackets` checks every matched bracket of
-  the finished difference.  When a bracket of an up block has its
-  partner inserted, the partner is matched to the partner of the
-  counterpart instead, if that keeps the up blocks in order and that
-  base bracket is free or held by a bracket that breaks the rule itself.
-  This moves the closing bracket that an inserted method or block shifted
-  onto the wrong group back to its own.  Any other bracket that breaks
-  the rule becomes an insertion of its own.
 * **Canonical gaps.**  `slideGaps` moves each insertion and each deletion
   between two up blocks to a canonical place among those that the
-  repeating tokens next to it allow: first one whose brackets pair among
-  themselves, then one that ends with a terminator, then one after a
-  terminator.  The plane places such a gap wherever its splitting into
+  repeating tokens next to it allow.  The preferences, in falling order,
+  are these: the gap's brackets pair among themselves, it ends with a
+  token that ends a unit, it follows such a token, it does not start
+  with one, it ends with a terminator, and it follows one.  A token ends
+  a unit when it is a terminator but no bracket, such as a semicolon or
+  the last token of a line; every closing bracket is a terminator too.
+  So a gap breaks after a semicolon rather than before it.  A place
+  whose brackets do not pair is not taken when moving there would move a
+  bracket into the gap or out of it, as that bracket was matched to its
+  own group.  The plane places such a gap wherever its splitting into
   matches happened to end, so without this two differences against one
   base could place the same change differently, and a merge took it for
-  two changes.  The rule is checked again after sliding.
+  two changes.  Adjacent insertions are joined first, so that a gap is
+  one block.
+* **The final check.**  `enforceBrackets` checks every matched bracket of
+  the slid difference.  When a bracket of an up block has its partner
+  inserted, the partner is matched to the partner of the counterpart
+  instead, if that keeps the up blocks in order and that base bracket is
+  free or held by a bracket that breaks the rule itself.  This moves the
+  closing bracket that an inserted method or block shifted onto the
+  wrong group back to its own.  Any other bracket that breaks the rule
+  becomes an insertion of its own.  Sliding comes first because the
+  plane can shift an inserted block by a few tokens onto the brackets
+  around it, such as `) ; } if (…) { …` for `if (…) { … ) ; }`: the
+  check would unmatch those brackets, while sliding puts the gap back on
+  its own group.  The gaps the check makes are slid in turn, and the
+  rule is checked again after that.
 
 The rule is checked on the finished difference rather than in the
 search of the plane, since `Tile.mark` and `TreeTrimmer` still move the

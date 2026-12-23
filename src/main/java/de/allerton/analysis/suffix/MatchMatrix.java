@@ -235,8 +235,15 @@ public class MatchMatrix implements Walker
   {
     _brackets = new Brackets(_tree.getSequence(), chunks);
     Difference result = getDifference(chunks, 0, chunks.length);
+    demoteShortCopies(result);
+    // The plane can leave an insertion of whole groups shifted onto the
+    // brackets around it; sliding it first puts the brackets back on
+    // their own groups, where enforceBrackets would unmatch them.
+    joinInserts(result);
+    slideGaps(result);
     enforceBrackets(result);
-    // Sliding can move a match of a bracket, so the rule is checked again.
+    // Unmatching brackets makes new gaps, so they are slid in turn, and
+    // sliding can move a match of a bracket, so the rule is checked again.
     if (slideGaps(result)) enforceBrackets(result);
     // debugFrame(chunks, 0, chunks.length);
     return result;
@@ -465,9 +472,16 @@ public class MatchMatrix implements Walker
    * The plane leaves it wherever its splitting into matches happened to
    * end, so two differences against the same base can place the same
    * change differently, which a merge then takes for two changes.  Of
-   * the places a gap can take, the first best one is chosen: its tokens
-   * pair their brackets among themselves, it ends with a terminator,
-   * and the token before it is one.
+   * the places a gap can take, the first best one is chosen, by these
+   * preferences in falling order: its tokens pair their brackets among
+   * themselves, it ends with a token that ends a unit, the token before
+   * it ends one, its first token does not end one, it ends with a
+   * terminator, and the token before it is one.  A token ends a unit
+   * when it is a terminator but no bracket, such as a semicolon or the
+   * last token of a line, so a gap breaks after a semicolon rather than
+   * before it.  A place whose tokens do not pair their brackets is not
+   * taken when moving there would move a bracket into the gap or out of
+   * it, for that bracket was matched to its own group.
    *
    * @return whether any gap moved.
    */
@@ -537,8 +551,17 @@ public class MatchMatrix implements Walker
     for (int shift = -left; shift <= right; shift++)
       {
         int from = start + shift, to = end + shift;
+        int low = Math.min(shift, 0), high = Math.max(shift, 0);
+        boolean pairs = pairsWithin(partners, from, to);
+        if (!pairs &&
+            (hasBracket(partners, start + low, start + high) ||
+             hasBracket(partners, end + low, end + high)))
+          continue;
         int score = 0;
-        if (pairsWithin(partners, from, to)) score += 4;
+        if (pairs) score += 32;
+        if (endsUnit(chunks, partners, to - 1)) score += 16;
+        if ((from == 0) || endsUnit(chunks, partners, from - 1)) score += 8;
+        if (!endsUnit(chunks, partners, from)) score += 4;
         if (chunks[to - 1].isTerminator()) score += 2;
         if ((from == 0) || chunks[from - 1].isTerminator()) score += 1;
         if (score > best_score)
@@ -555,6 +578,24 @@ public class MatchMatrix implements Walker
     after.setLength(after.getLength() - best);
     if (gap != null) gap.setStartIndex(gap.getStartIndex() + best);
     return true;
+  }
+
+  /**
+   * Whether the token at index ends a unit: it is a terminator, but no
+   * bracket, as every closing bracket is a terminator too.
+   */
+  private static boolean endsUnit(ChunkList.Chunk[] chunks, int[] partners,
+                                  int index)
+  {
+    return chunks[index].isTerminator() && (partners[index] < 0);
+  }
+
+  /** Whether a bracket lies from start up to end. */
+  private static boolean hasBracket(int[] partners, int start, int end)
+  {
+    for (int i = start; i < end; i++)
+      if (partners[i] >= 0) return true;
+    return false;
   }
 
   /** Whether every bracket from start up to end has its partner there. */
@@ -593,6 +634,8 @@ public class MatchMatrix implements Walker
     int cut = 0;
     for (;;)
       {
+        // Cutting a bracket out of a copy can leave a single token of it.
+        demoteShortCopies(result);
         java.util.Arrays.fill(map, -1);
         java.util.Arrays.fill(up, -1);
         java.util.Arrays.fill(owner, -1);
@@ -741,6 +784,29 @@ public class MatchMatrix implements Walker
     if (block.getEndIndex() > index + 1)
       block = (Difference.MatchBlock)block.split(index + 1);
     return block.demote();
+  }
+
+  /** The fewest tokens a copy block keeps; a shorter one is an insertion. */
+  private static final int MIN_COPY = 2;
+
+  /**
+   * Turns every copy block shorter than MIN_COPY into an insertion: a
+   * single token found elsewhere in the base, such as an operator or a
+   * keyword, is no copy and no move of anything.
+   */
+  private void demoteShortCopies(Difference result)
+  {
+    Difference.Block block = (Difference.Block)result.getFirst();
+    while (block != null)
+      {
+        Difference.Block next = (Difference.Block)block.getNext();
+        if (block.isCopyBlock() && (block.getLength() < MIN_COPY))
+          {
+            if (block.getLength() == 0) block.delete();
+            else ((Difference.MatchBlock)block).demote();
+          }
+        block = next;
+      }
   }
 
   /** Joins insertions, and up blocks, that continue each other. */
