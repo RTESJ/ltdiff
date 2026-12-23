@@ -46,7 +46,7 @@ import de.allerton.ltdiff.Configuration.Highlight;
  * A window with a tab for each comparison.  As in a web browser, a tab
  * can be dragged to another place in its row, onto another ltdiff window
  * to move it there, or out of all of them into a new window.  The tool
- * bar acts on the selected tab, or opens new ones.  A window without
+ * bar reloads all tabs, or opens new ones.  A window without
  * tabs shows how to open some.  ltdiff ends when its last window is
  * closed.
  */
@@ -388,16 +388,17 @@ public class DiffWindow extends JFrame
   }
 
   /**
-   * Buttons that act on the selected tab, one that opens new tabs, and one
-   * that ends ltdiff.
+   * Buttons that reload every tab, open new tabs, choose the highlight
+   * colors, and end ltdiff.
    */
   private class ToolBar extends JToolBar
   {
     ToolBar()
     {
-      addIcon(Differencer.label("action.reload", "Reload"),
+      // Each tab has a button of its own that reloads just its pair.
+      addIcon(Differencer.label("action.reload_all", "Reload all pairs"),
               new ImageIcon(Differencer.class.getResource("images/reload.gif")),
-              event -> withSelected(panel -> panel.showDifference()));
+              event -> reloadAll());
       // The look and feel's open-folder icon; no fitting image is bundled.
       addIcon(Differencer.label("action.choose_files",
                                 "Choose files to compare"),
@@ -422,10 +423,11 @@ public class DiffWindow extends JFrame
       add(button);
     }
 
-    private void withSelected(java.util.function.Consumer<Differencer> action)
+    /** Reads the files of every tab of this window again. */
+    private void reloadAll()
     {
-      Differencer panel = selected();
-      if (panel != null) action.accept(panel);
+      for (int i = 0; i < _tabs.getTabCount(); i++)
+        ((Differencer)_tabs.getComponentAt(i)).showDifference();
     }
   }
 }

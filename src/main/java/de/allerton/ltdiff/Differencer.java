@@ -215,6 +215,14 @@ public class Differencer extends DifferencePanel
     new Constrain(this, _bar, 1, 1, 1, 1,
                   GridBagConstraints.BOTH, GridBagConstraints.CENTER,
                   0, 1.0, 2, 2, 2, 2);
+    // Between the headers, just above the bar: reloads this pair only.
+    new Constrain(this,
+                  smallButton(label("action.reload_pair", "Reload this pair"),
+                              "images/reload.gif",
+                              event -> showDifference()),
+                  1, 0, 1, 1,
+                  GridBagConstraints.NONE, GridBagConstraints.SOUTH,
+                  0, 0, 2, 2, 2, 2);
     _metrics = getFontMetrics(font);
 
     _bar.getLeft().addMouseListener(new ClickListener(_bar, _base));
@@ -289,8 +297,10 @@ public class Differencer extends DifferencePanel
     return _left.getPath() + " ↔ " + _right.getPath();
   }
 
+  /** Reads both files again and shows their difference anew. */
   public synchronized void showDifference()
   {
+    if (_left == null || _right == null) return;  // nothing to compare yet
     try
       {
         _base.load(_left);

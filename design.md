@@ -118,7 +118,8 @@ difference computation.
     into new tabs.
 20. **Navigation.** Each pane counts its changes of each kind, moves to
     the next and previous one, searches its text incrementally, and
-    shows its syntax errors.  A tab can be reloaded.
+    shows its syntax errors.  A tab can be reloaded on its own, or all
+    tabs of a window at once.
 21. **Configurable colors.** Each kind of change has its own color, kept
     in `~/.ltdiff` as a Lisp S-expression, which a user may also edit by
     hand.
@@ -653,8 +654,10 @@ command line; the application only compares.
   the same on its own; the application does not use it.)
 * The header of each text counts its changes of each kind and moves
   between them, searches the text incrementally, and shows how many
-  syntax errors its file has.  The tool bar reloads a tab, opens new
-  ones, or sets the colors.  A comparison that fails with an exception
+  syntax errors its file has.  A button between the two headers, just
+  above the bar, reloads the pair of the tab.  The tool bar reloads all
+  tabs of its window, opens new ones, or sets the colors.  A comparison
+  that fails with an exception
   says so instead of counting.
 * `Configuration` holds the highlight colors and keeps them in
   `~/.ltdiff`, a Lisp S-expression that `de.allerton.s_expression`
