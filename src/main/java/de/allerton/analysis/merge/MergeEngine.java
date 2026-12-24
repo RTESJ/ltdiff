@@ -109,17 +109,19 @@ public class MergeEngine
 
     Atom[] base_atoms = base_chunks.getAtoms();
     long end_time = System.currentTimeMillis();
-    System.err.println("Timing " + base.getEntry(0).getName().getName() +
-                       "\t" + base_atoms.length +
-                       " p1 " + (t1 - t0) +
-                       " p2 " + (t2 - t1) +
-                       " p3 " + (t3 - t2) +
-                       " st " + (t4 - t3) +
-                       " d1 " + (t5 - t4) +
-                       " d2 " + (t6 - t5) +
-                       " r1 " + (t7 - t6) +
-                       " r2 " + (t8 - t7) +
-                       " m  " + (t9 - t8));
+    // -Dltdiff.timing=false leaves the timing out, as lamerge does.
+    if (!"false".equals(System.getProperty("ltdiff.timing")))
+      System.err.println("Timing " + base.getEntry(0).getName().getName() +
+                         "\t" + base_atoms.length +
+                         " p1 " + (t1 - t0) +
+                         " p2 " + (t2 - t1) +
+                         " p3 " + (t3 - t2) +
+                         " st " + (t4 - t3) +
+                         " d1 " + (t5 - t4) +
+                         " d2 " + (t6 - t5) +
+                         " r1 " + (t7 - t6) +
+                         " r2 " + (t8 - t7) +
+                         " m  " + (t9 - t8));
     return merge;
   }
 

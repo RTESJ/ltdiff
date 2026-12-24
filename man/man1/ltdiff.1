@@ -343,6 +343,10 @@ not with whole lines, so the line it is in is split around it.
 .PP
 .B bin/lamerge
 .RB [ \-\-language=\fIname\fP ]
+.RB [ \-\-path=\fIname\fP ]
+.RB [ \-\-marker\-size=\fIn\fP ]
+.RB [ \-L
+.IR \%label ]...
 .I "base local remote"
 .RI [ merged ]
 merges in the same way, in the order of the arguments of
@@ -350,8 +354,40 @@ merges in the same way, in the order of the arguments of
 and writes the result to
 .IR merged ,
 or to standard output.
+The language comes from
+.BR \-\-language ,
+or else from the name given by
+.BR \-\-path ,
+or else from the names of the files.
+The markers are
+.B \-\-marker\-size
+characters long, 7 by default, and up to three
+.B \-L
+options label them, in the order of
+.BR git\-merge\-file (1):
+.IR local ,
+.IR base ,
+and
+.IR remote ;
+by default the labels are the file names.
 Its exit status is 0 for a merge without conflicts, 1 for one with
-conflicts, and 2 when there is no merge.
+conflicts, and 2 when there is no merge; then
+.I merged
+is left as it was.
+.PP
+.B bin/lamerge\-driver
+runs
+.B lamerge
+as a merge driver of
+.BR gitattributes (5),
+so that
+.BR git\-merge (1)
+itself merges with it, and a conflict that remains holds the conflicting
+tokens rather than lines.
+Where
+.B lamerge
+cannot merge, the driver merges by lines with
+.BR git\-merge\-file (1).
 .PP
 For Java, a conflict is resolved by keeping both sides when they cannot
 interfere: comments, classes and methods that do not add the same

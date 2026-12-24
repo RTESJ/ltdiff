@@ -2,11 +2,14 @@
 # Merges two variants of a base with the three-way merge of ltdiff, from
 # the jar that "mvn package" builds in this project.
 #
-#   lamerge [--language=name] base local remote [merged]
+#   lamerge [--language=name] [--path=name] [--marker-size=n]
+#           [-L local-label [-L base-label [-L remote-label]]]
+#           base local remote [merged]
 #
 # The merge goes to merged, or to standard output.  The exit status is 0
 # without conflicts, 1 with conflicts, and 2 without a merge.  It runs
-# with the java on the PATH, or with $LTDIFF_JAVA.
+# with the java on the PATH, or with $LTDIFF_JAVA.  As a git merge
+# driver, it runs through lamerge-driver.
 #
 # As a git mergetool (see README.md):
 #   git config --global mergetool.lamerge.cmd \
@@ -21,6 +24,7 @@ then
   echo "lamerge: no jar in $home/target; run mvn package there" >&2
   exit 2
 fi
-# Drools, which finds the renamings, logs every rule base it builds.
+# Drools, which finds the renamings, logs every rule base it builds, and
+# MergeEngine the time each step takes.
 exec "${LTDIFF_JAVA:-java}" -Dorg.slf4j.simpleLogger.defaultLogLevel=warn \
-  -cp "$jar" de.allerton.lamerge.LanguageAwareMerge "$@"
+  -Dltdiff.timing=false -cp "$jar" de.allerton.lamerge.LanguageAwareMerge "$@"

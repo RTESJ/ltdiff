@@ -65,19 +65,50 @@ Then
 
 ## Merging from the command line
 
-    bin/lamerge [--language=name] base local remote [merged]
+    bin/lamerge [--language=name] [--path=name] [--marker-size=n]
+                [-L local-label [-L base-label [-L remote-label]]]
+                base local remote [merged]
 
 merges the changes from `base` to `local` with those from `base` to
 `remote`, and writes the result to `merged`, or to standard output.  The
-language comes from the name of `merged`, or else from those of the
-three inputs, as for ltdiff.  A place where the changes conflict holds
-both, and the base between them, marked as git marks a conflict in its
-diff3 style, with the file names as labels.  Unlike git's, a conflict
-begins and ends with the tokens that conflict, not with whole lines.
-The exit status is 0 without conflicts, 1 with conflicts, and 2 without
-a merge.
+language comes from `--language`, or else from the name of `--path`, of
+`merged`, or of the three inputs, as for ltdiff.  A place where the
+changes conflict holds both, and the base between them, marked as git
+marks a conflict in its diff3 style.  The markers are `--marker-size`
+characters long, 7 by default; the `-L` options label them in the order
+of `git merge-file`, and the file names label them by default.  Unlike
+git's, a conflict begins and ends with the tokens that conflict, not
+with whole lines.  The exit status is 0 without conflicts, 1 with
+conflicts, and 2 without a merge, which leaves `merged` as it was.
 
-As a git mergetool, in `~/.gitconfig`:
+### As a git merge driver
+
+`bin/lamerge-driver` lets git merge with lamerge during `git merge`,
+`git rebase`, and `git cherry-pick` themselves.  In `~/.gitconfig` or
+`.git/config`:
+
+    [merge "lamerge"]
+        name = language-aware merge of ltdiff
+        driver = /path/to/ltdiff/bin/lamerge-driver %O %A %B %P %L %S %X %Y
+
+and in `.gitattributes`, or `.git/info/attributes` to keep it to
+yourself:
+
+    *.java merge=lamerge
+    *.c    merge=lamerge
+    *.h    merge=lamerge
+
+git then calls lamerge for each such file that both sides changed.  A
+merge without conflicts is taken; one with conflicts leaves the file
+unmerged, holding the conflicts of lamerge, labelled as git labels its
+own.  Where lamerge cannot merge, or cannot run, the driver merges the
+file by lines with `git merge-file`, as git would.  Each file starts a
+Java virtual machine and parses three versions, so a merge takes a few
+seconds per file.
+
+### As a git mergetool
+
+In `~/.gitconfig`:
 
     [mergetool "lamerge"]
         cmd = /path/to/ltdiff/bin/lamerge \"$BASE\" \"$LOCAL\" \"$REMOTE\" \"$MERGED\"

@@ -96,13 +96,20 @@ public class Merge extends Chain implements Serializable
   }
 
   /** The length of a conflict marker, git's conflict-marker-size. */
-  private static final int MARKER_SIZE = 7;
+  private int _marker_size = 7;
+
+  /** Sets the length of the conflict markers that print writes. */
+  public void setMarkerSize(int size)
+  {
+    if (size < 1)
+      throw new IllegalArgumentException("marker size " + size);
+    _marker_size = size;
+  }
 
   /** Writes a conflict marker of kind on a line, with label, if any. */
-  private static void printMarker(PrintStream stream, char kind,
-                                  String label)
+  private void printMarker(PrintStream stream, char kind, String label)
   {
-    for (int i = 0; i < MARKER_SIZE; i++) stream.print(kind);
+    for (int i = 0; i < _marker_size; i++) stream.print(kind);
     if (label != null) stream.print(" " + label);
     stream.println();
   }

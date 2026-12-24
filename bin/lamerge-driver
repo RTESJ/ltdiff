@@ -1,0 +1,38 @@
+#!/bin/sh
+# A git merge driver that merges with lamerge, the three-way merge of
+# ltdiff, during git merge itself:
+#
+#   lamerge-driver base current other path marker-size \
+#                  base-label current-label other-label
+#
+# git gives the arguments as %O %A %B %P %L %S %X %Y, and takes the merge
+# from current.  The exit status is 0 without conflicts; with conflicts,
+# git leaves the file unmerged and holding the conflicts of lamerge.  When
+# lamerge cannot merge, or cannot run, git merge-file merges by lines
+# instead.
+#
+# In ~/.gitconfig or .git/config (see README.md):
+#   [merge "lamerge"]
+#       name = language-aware merge of ltdiff
+#       driver = /path/to/ltdiff/bin/lamerge-driver %O %A %B %P %L %S %X %Y
+# and in .gitattributes, for each kind of file to merge with it:
+#   *.java merge=lamerge
+
+if [ $# -ne 8 ]
+then
+  echo "usage: lamerge-driver base current other path marker-size" \
+       "base-label current-label other-label" >&2
+  exit 2
+fi
+
+"$(dirname "$(readlink -f "$0")")/lamerge" --path="$4" --marker-size="$5" \
+  -L "$7" -L "$6" -L "$8" "$1" "$2" "$3" "$2"
+status=$?
+if [ $status -gt 1 ]
+then
+  echo "lamerge-driver: merging $4 by lines instead" >&2
+  git merge-file --diff3 --marker-size="$5" -L "$7" -L "$6" -L "$8" \
+    "$2" "$1" "$3"
+  status=$?
+fi
+exit $status

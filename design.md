@@ -183,7 +183,7 @@ other sources written by hand:
 | `….ltdiff.util` | file listing, sorting, `ForkUpdate` for background work, `Constrain` for grid bag layouts, and `ResourceHelper`, which loads the images of the application |
 | `….ltdiff.doc` | `ResourceHelper`, which finds the help page that the bundle of the help names; the pages are in `src/main/resources/…/ltdiff/doc` |
 | `de.allerton.s_expression` | `SExpression`, which reads and writes Lisp S-expressions, for `~/.ltdiff` |
-| `de.allerton.lamerge` | `LanguageAwareMerge`, the three-way merge on the command line (`bin/lamerge`), shaped for git mergetool |
+| `de.allerton.lamerge` | `LanguageAwareMerge`, the three-way merge on the command line (`bin/lamerge`), shaped for git mergetool and, through `bin/lamerge-driver`, for a git merge driver |
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
 | `eltdiff/src` | `de.allerton.eltdiff`, the Eclipse plug-in: `LtdiffViewer`, a content merge viewer of the compare editor that embeds a `Differencer` through SWT_AWT, and its `LtdiffViewerCreator`; Maven does not build it, as it needs Eclipse's bundles |
@@ -642,10 +642,14 @@ command line; the application only compares.
 
 `Merge.print` writes a conflict that remains as git writes one in its
 diff3 style, so that git and the tools that know its conflicts find it:
-markers of seven characters, `<<<<<<<` before the left text, `|||||||`
-before the base text, `=======` before the right text, and `>>>>>>>`
-after it, each followed by the label that `Merge.setLabels` gives, if
-any.  A `DeleteConflictBlock`, where one side deleted text that the
+markers of seven characters, or as many as `Merge.setMarkerSize` sets,
+`<<<<<<<` before the left text, `|||||||` before the base text,
+`=======` before the right text, and `>>>>>>>` after it, each followed
+by the label that `Merge.setLabels` gives, if any.  lamerge takes both
+from its options, which `bin/lamerge-driver` fills from the `%L`, `%X`,
+`%S`, and `%Y` that git gives a merge driver, and the language from
+`%P`, since the files git gives it have no extension.  A
+`DeleteConflictBlock`, where one side deleted text that the
 other changed, has the same form, with no text on the side that deleted
 it.  Deletions on both sides are taken together where they are equal or
 apart; where they overlap otherwise, what each side kept is a conflict.
