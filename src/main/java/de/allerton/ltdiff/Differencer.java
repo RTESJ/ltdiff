@@ -92,6 +92,7 @@ import javax.swing.text.Highlighter;
 import javax.swing.text.JTextComponent;
 
 import de.allerton.analysis.difference.DifferencerEngine;
+import de.allerton.analysis.language.Language;
 import de.allerton.analysis.parser.SyntaxError;
 import de.allerton.analysis.parser.VersionSet;
 import de.allerton.analysis.suffix.Difference;
@@ -1683,7 +1684,7 @@ public class Differencer extends DifferencePanel
     panel._title = title;
     window.addTab(panel);
 
-    if (language == null) language = languageOf(base, variant);
+    if (language == null) language = Language.nameFor(base, variant);
     panel.setLanguage(language);
     panel.showDifference(language, base, variant, true);
   }
@@ -1933,35 +1934,5 @@ public class Differencer extends DifferencePanel
         usage();
       }
     return language;
-  }
-
-  /**
-   * The language implied by the file names: java, c, scheme, meson, or
-   * null (word).
-   */
-  private static String languageOf(File base, File variant)
-  {
-    String left = base.getName(), right = variant.getName();
-    if (left.endsWith(".java") && right.endsWith(".java")) return "java";
-    if (isC(left) && isC(right)) return "c";
-    if (left.endsWith(".scm") && right.endsWith(".scm")) return "scheme";
-    if (isMeson(left) && isMeson(right)) return "meson";
-    return null;
-  }
-
-  /**
-   * Whether name is that of a Meson build or options file.  It need only
-   * end in one, as the temporary files of git difftool do.
-   */
-  private static boolean isMeson(String name)
-  {
-    return name.endsWith("meson.build") || name.endsWith("meson.options")
-      || name.endsWith("meson_options.txt");
-  }
-
-  /** Whether name is that of a C source or header file. */
-  private static boolean isC(String name)
-  {
-    return name.endsWith(".c") || name.endsWith(".h");
   }
 }

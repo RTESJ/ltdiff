@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<!-- The ltdiff viewer, offered for the files ltdiff parses.  Where another
+     viewer is the default for a file, the compare editor's viewer menu
+     switches to this one. -->
+<plugin>
+   <extension
+         point="org.eclipse.compare.contentMergeViewers">
+      <viewer
+            class="de.allerton.eltdiff.LtdiffViewerCreator"
+            extensions="java,c,h,scm,build,options"
+            id="de.allerton.eltdiff.LtdiffViewerCreator"
+            label="ltdiff">
+      </viewer>
+   </extension>
+</plugin>

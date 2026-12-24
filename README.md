@@ -62,3 +62,48 @@ Then
 * `git ltdiff [commit...]` opens a tab for each changed file at once;
 * `git difftool --tool=ltdiff [commit...]` opens one window after the
   other, as kdiff3 does.
+
+## Merging from the command line
+
+    bin/lamerge [--language=name] base local remote [merged]
+
+merges the changes from `base` to `local` with those from `base` to
+`remote`, and writes the result to `merged`, or to standard output.  The
+language comes from the name of `merged`, or else from those of the
+three inputs, as for ltdiff.  A place where the changes conflict holds
+both, and the base between them, marked as git marks a conflict in its
+diff3 style, with the file names as labels.  Unlike git's, a conflict
+begins and ends with the tokens that conflict, not with whole lines.
+The exit status is 0 without conflicts, 1 with conflicts, and 2 without
+a merge.
+
+As a git mergetool, in `~/.gitconfig`:
+
+    [mergetool "lamerge"]
+        cmd = /path/to/ltdiff/bin/lamerge \"$BASE\" \"$LOCAL\" \"$REMOTE\" \"$MERGED\"
+        trustExitCode = true
+
+Then `git mergetool --tool=lamerge` takes each merge that lamerge
+completes without conflicts.  For one with conflicts, git reports that
+the merge failed and keeps its own conflicted file.
+
+## In the Eclipse compare editor
+
+The plug-in in `eltdiff` offers ltdiff as a viewer of the compare editor
+for `.java`, `.c`, `.h`, `.scm`, `meson.build`, and `meson.options`
+files.  Where another viewer is the default, the viewer menu of the
+compare editor switches to ltdiff.  It is a sketch: it shows the
+difference of the two sides but neither edits nor saves, and it ignores
+the ancestor of a three-way comparison.
+
+To build it, copy the jar into the plug-in:
+
+    mvn package
+    mkdir -p eltdiff/lib
+    cp target/ltdiff-0.0.1-SNAPSHOT.jar eltdiff/lib/ltdiff.jar
+
+then import `eltdiff` into Eclipse as an existing project, and export it
+with File > Export > Plug-in Development > Deployable plug-ins and
+fragments, into the `dropins` folder of the Eclipse installation.  The
+viewer embeds the Swing panels of ltdiff through SWT_AWT, which needs X11;
+under Wayland, Eclipse must run with `GDK_BACKEND=x11`.

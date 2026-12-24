@@ -1,0 +1,14 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: ltdiff compare viewer
+Bundle-SymbolicName: de.allerton.eltdiff;singleton:=true
+Bundle-Version: 0.0.1.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: de.allerton.eltdiff
+Require-Bundle: org.eclipse.core.runtime,
+ org.eclipse.swt,
+ org.eclipse.jface,
+ org.eclipse.compare
+Bundle-ClassPath: .,
+ lib/ltdiff.jar
+Export-Package: de.allerton.eltdiff

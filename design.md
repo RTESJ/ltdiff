@@ -183,8 +183,10 @@ other sources written by hand:
 | `….ltdiff.util` | file listing, sorting, `ForkUpdate` for background work, `Constrain` for grid bag layouts, and `ResourceHelper`, which loads the images of the application |
 | `….ltdiff.doc` | `ResourceHelper`, which finds the help page that the bundle of the help names; the pages are in `src/main/resources/…/ltdiff/doc` |
 | `de.allerton.s_expression` | `SExpression`, which reads and writes Lisp S-expressions, for `~/.ltdiff` |
+| `de.allerton.lamerge` | `LanguageAwareMerge`, the three-way merge on the command line (`bin/lamerge`), shaped for git mergetool |
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
+| `eltdiff/src` | `de.allerton.eltdiff`, the Eclipse plug-in: `LtdiffViewer`, a content merge viewer of the compare editor that embeds a `Differencer` through SWT_AWT, and its `LtdiffViewerCreator`; Maven does not build it, as it needs Eclipse's bundles |
 
 The generated packages are written by ANTLR, from the grammars in
 `src/main/antlr`, into `target/generated-sources/antlr3`.  To change one
@@ -240,11 +242,15 @@ The application forms layers as well:
 
 1. `de.allerton.ltdiff` uses `ltdiff.compare`, `ltdiff.doc`,
    `ltdiff.util`, and `de.allerton.s_expression`, and of the analysis
-   `difference`, `parser`, and `suffix`.
+   `difference`, `language`, `parser`, and `suffix`.
 2. Its comparison display, `ltdiff.compare`, uses `ltdiff.util` and
    `de.allerton.util`, and of the analysis `language`, `renaming`,
    `parser`, and `suffix`.
 3. `ltdiff.util` and `ltdiff.doc` use no other package of ltdiff.
+
+Above both stand the two front ends that nothing uses: `lamerge` uses
+the analysis `merge`, `language`, and `parser`, and the plug-in
+`eltdiff` uses `de.allerton.ltdiff` and the analysis `language`.
 
 So no package of ltdiff is part of a cycle.
 
@@ -633,6 +639,18 @@ add, not the parameters and locals inside them.  So two methods added at
 the same place are both kept, overloads included, while two methods of
 the same signature remain a conflict.  `MergeEngine` is used from the
 command line; the application only compares.
+
+`Merge.print` writes a conflict that remains as git writes one in its
+diff3 style, so that git and the tools that know its conflicts find it:
+markers of seven characters, `<<<<<<<` before the left text, `|||||||`
+before the base text, `=======` before the right text, and `>>>>>>>`
+after it, each followed by the label that `Merge.setLabels` gives, if
+any.  A `DeleteConflictBlock`, where one side deleted text that the
+other changed, has the same form, with no text on the side that deleted
+it.  Deletions on both sides are taken together where they are equal or
+apart; where they overlap otherwise, what each side kept is a conflict.
+Unlike git's, a conflict begins and ends with its tokens rather
+than with whole lines.
 
 ## The user interface
 

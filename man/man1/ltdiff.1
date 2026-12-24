@@ -317,28 +317,41 @@ or
 .BR Word .
 The merged file is written to standard output.
 Where both variants changed the same place, the output holds a
-conflict:
+conflict, marked as
+.BR git (1)
+marks one in its diff3 style:
 .PP
 .RS
 .nf
-<<<<<<<<
+<<<<<<< \fIvariant1\fP
 \fIthe text of variant1\fP
-========
+||||||| \fIbase\fP
 \fIthe text of the base, if the variants replaced any\fP
-========
+=======
 \fIthe text of variant2\fP
->>>>>>>>
+>>>>>>> \fIvariant2\fP
 .fi
 .RE
 .PP
-Where one variant deleted text that the other changed, the base text
-and the changed text are separated by
-.B ########
-instead: the changed text comes first if
-.I variant1
-changed it, last if
-.I variant2
-did.
+Where one variant deleted text that the other changed, the variant that
+deleted it has no text.
+Where both variants deleted text, both deletions are taken if they are
+equal or apart; if they overlap otherwise, the text each kept is a
+conflict.
+Unlike git's, a conflict begins and ends with the tokens that conflict,
+not with whole lines, so the line it is in is split around it.
+.PP
+.B bin/lamerge
+.RB [ \-\-language=\fIname\fP ]
+.I "base local remote"
+.RI [ merged ]
+merges in the same way, in the order of the arguments of
+.BR git\-mergetool (1),
+and writes the result to
+.IR merged ,
+or to standard output.
+Its exit status is 0 for a merge without conflicts, 1 for one with
+conflicts, and 2 when there is no merge.
 .PP
 For Java, a conflict is resolved by keeping both sides when they cannot
 interfere: comments, classes and methods that do not add the same

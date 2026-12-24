@@ -79,6 +79,35 @@ public abstract class Language
     return result;
   }
 
+  /**
+   * The language that the names of files imply, the same for all of
+   * them: java, c, scheme, or meson; null, for word, when they imply none
+   * or not the same one.  A name need only end in that of a Meson file,
+   * as the temporary files of git difftool do.
+   */
+  public static String nameFor(File... files)
+  {
+    String result = null;
+    for (int i = 0; i < files.length; i++)
+      {
+        String name = nameFor(files[i].getName());
+        if ((name == null) || ((i > 0) && !name.equals(result))) return null;
+        result = name;
+      }
+    return result;
+  }
+
+  private static String nameFor(String file)
+  {
+    if (file.endsWith(".java")) return "java";
+    else if (file.endsWith(".c") || file.endsWith(".h")) return "c";
+    else if (file.endsWith(".scm")) return "scheme";
+    else if (file.endsWith("meson.build") || file.endsWith("meson.options")
+             || file.endsWith("meson_options.txt"))
+      return "meson";
+    else return null;
+  }
+
   static private String capitalize(String text)
   {
     return (text.substring(0,1).toUpperCase() +

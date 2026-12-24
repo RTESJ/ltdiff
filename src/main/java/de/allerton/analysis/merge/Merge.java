@@ -63,6 +63,29 @@ public class Merge extends Chain implements Serializable
     _right_variant = right_variant;
   }
 
+  /** The names that follow the conflict markers, or null for none. */
+  private String _left_label, _base_label, _right_label;
+
+  /**
+   * Names the left variant, the base, and the right variant in the
+   * conflict markers that print writes; null leaves a marker bare.
+   */
+  public void setLabels(String left, String base, String right)
+  {
+    _left_label = left;
+    _base_label = base;
+    _right_label = right;
+  }
+
+  /**
+   * Writes the merge.  A conflict is written as git writes one in its
+   * diff3 style: the left text after "<<<<<<<", the base text after
+   * "|||||||", the right text after "=======", and ">>>>>>>" at its end,
+   * each marker on a line of its own and followed by its label, if any.
+   * Where one side deleted text that the other changed, the side that
+   * deleted it is empty.  The conflict still begins and ends with its
+   * tokens, not with whole lines.
+   */
   public void print(PrintStream stream)
   {
     int column = 0;
@@ -70,6 +93,18 @@ public class Merge extends Chain implements Serializable
          element != null;
          element = (Block)element.getNext())
       column = element.print(stream, column);
+  }
+
+  /** The length of a conflict marker, git's conflict-marker-size. */
+  private static final int MARKER_SIZE = 7;
+
+  /** Writes a conflict marker of kind on a line, with label, if any. */
+  private static void printMarker(PrintStream stream, char kind,
+                                  String label)
+  {
+    for (int i = 0; i < MARKER_SIZE; i++) stream.print(kind);
+    if (label != null) stream.print(" " + label);
+    stream.println();
   }
 
   abstract public class Block extends Link
@@ -401,11 +436,17 @@ public class Merge extends Chain implements Serializable
         }
       else if (base_start < base_end)
         {
-          add(new CommonBlock(base_start, base_end));
-          _start_index =
-            ((Difference.MatchBlock)current).mapMatchIndex(base_start);
-          _end_index =
-            ((Difference.MatchBlock)current).mapMatchIndex(base_end);
+          // The variant keeps only what its next match covers.
+          Difference.MatchBlock match = (Difference.MatchBlock)current;
+          int common_start = Math.max(base_start, match.getMatchStartIndex());
+          if (common_start < base_end)
+            {
+              add(new CommonBlock(common_start, base_end));
+              _start_index = match.mapMatchIndex(common_start);
+              _end_index = match.mapMatchIndex(base_end);
+            }
+          else
+            _end_index = _start_index;
         }
     }
 
@@ -570,19 +611,19 @@ public class Merge extends Chain implements Serializable
     public int print(PrintStream stream, int column)
     {
       if (column > 0) stream.println();
-      stream.println("<<<<<<<<");
+      printMarker(stream, '<', _left_label);
       column = _left_blocks.print(stream, 0);
       if (column > 0) stream.println();
-      stream.println("========");
+      printMarker(stream, '|', _base_label);
       if (getLength() > 0)
         {
           column = writeConflict(stream, getStart(), getEnd());
           if (column > 0) stream.println();
-          stream.println("========");
         }
+      printMarker(stream, '=', null);
       column = _right_blocks.print(stream, 0);
       if (column > 0) stream.println();
-      stream.println(">>>>>>>>");
+      printMarker(stream, '>', _right_label);
       return 0;
     }
   }
@@ -711,26 +752,28 @@ public class Merge extends Chain implements Serializable
 
     public int print(PrintStream stream, int column)
     {
+      // The side that changed the text holds it, the other one, which
+      // deleted it, is empty.
       if (column > 0) stream.println();
-      stream.println("<<<<<<<<");
+      printMarker(stream, '<', _left_label);
       if (_which == LEFT)
         {
           column = _blocks.print(stream, 0);
           if (column > 0) stream.println();
-          stream.println("########");
         }
+      printMarker(stream, '|', _base_label);
       if (getLength() > 0)
         {
           column = writeConflict(stream, getBaseStart(), getBaseEnd());
           if (column > 0) stream.println();
         }
+      printMarker(stream, '=', null);
       if (_which == RIGHT)
         {
-          stream.println("########");
           column = _blocks.print(stream, 0);
           if (column > 0) stream.println();
         }
-      stream.println(">>>>>>>>");
+      printMarker(stream, '>', _right_label);
       return 0;
     }
   }
@@ -970,20 +1013,124 @@ public class Merge extends Chain implements Serializable
         _end = _left_difference.getBaseLength();
     }
 
+    /**
+     * Whether the left variant only deletes between _start and _end: it
+     * adds nothing there, and its matches leave some of the base out.
+     */
     private boolean isLeftDelete()
     {
-      int start = _left_current.getStartIndex();
-      int end = _left_current.getEndIndex();
-      return ((_left_current.getNext() == _left_next) &&
-              (start == end) && (start == _start) && (end == _end));
+      return (isSafeDelete(_left_current, _left_next) &&
+              leavesOut(_left_current, _left_next));
     }
 
+    /** Whether the right variant only deletes between _start and _end. */
     private boolean isRightDelete()
     {
-      int start = _right_current.getStartIndex();
-      int end = _right_current.getEndIndex();
-      return ((_right_current.getNext() == _right_next) &&
-              (start == end) && (start == _start) && (end == _end));
+      return (isSafeDelete(_right_current, _right_next) &&
+              leavesOut(_right_current, _right_next));
+    }
+
+    /**
+     * Whether the matches of a variant from current up to next leave some
+     * of the base from _start to _end out.  A difference has no block for
+     * a deletion, only a gap between the base ranges of two matches.  The
+     * part of current before _start is behind, and next covers the base
+     * from its own start on.
+     */
+    private boolean leavesOut(Difference.Block current, Difference.Block next)
+    {
+      int covered = _start;
+      for (Difference.Block block = current;
+           block != next;
+           block = (Difference.Block)block.getNext())
+        if (block.isUpBlock() || block.isRenameBlock())
+          {
+            Difference.MatchBlock match = (Difference.MatchBlock)block;
+            if (match.getMatchStartIndex() > covered) return true;
+            covered = Math.max(covered, match.getMatchEndIndex());
+          }
+      int limit = (next == null) ? _end :
+        Math.min(_end, ((Difference.MatchBlock)next).getMatchStartIndex());
+      return covered < limit;
+    }
+
+    /**
+     * The parts of the base from _start to _end that the matches of a
+     * variant from current up to next keep, as start and end indices.
+     */
+    private List<Integer> kept(Difference.Block current,
+                               Difference.Block next)
+    {
+      List<Integer> result = new ArrayList<Integer>();
+      for (Difference.Block block = current;
+           block != next;
+           block = (Difference.Block)block.getNext())
+        if (block.isUpBlock() || block.isRenameBlock())
+          {
+            Difference.MatchBlock match = (Difference.MatchBlock)block;
+            addRange(result, Math.max(_start, match.getMatchStartIndex()),
+                     Math.min(_end, match.getMatchEndIndex()));
+          }
+      if (next != null)
+        addRange(result,
+                 Math.max(_start,
+                          ((Difference.MatchBlock)next).getMatchStartIndex()),
+                 _end);
+      return result;
+    }
+
+    /** Adds a range to ranges, joining it with the last if they touch. */
+    private void addRange(List<Integer> ranges, int start, int end)
+    {
+      int last = ranges.size() - 1;
+      if (start >= end);
+      else if ((last > 0) && (ranges.get(last).intValue() == start))
+        ranges.set(last, end);
+      else
+        {
+          ranges.add(start);
+          ranges.add(end);
+        }
+    }
+
+    /**
+     * The parts of the base from _start to _end that a variant deletes,
+     * given the parts it keeps.
+     */
+    private List<Integer> deleted(List<Integer> kept)
+    {
+      List<Integer> result = new ArrayList<Integer>();
+      int start = _start;
+      for (int i = 0; i < kept.size(); i += 2)
+        {
+          addRange(result, start, kept.get(i));
+          start = kept.get(i + 1);
+        }
+      addRange(result, start, _end);
+      return result;
+    }
+
+    /**
+     * Whether both variants only delete between _start and _end, and a part
+     * that one deletes overlaps a different part that the other deletes.
+     * Like diff3, the merge takes deletions that are equal or apart, but
+     * not overlapping ones.
+     */
+    private boolean isDeleteConflict()
+    {
+      if (!isLeftDelete() || !isRightDelete()) return false;
+      List<Integer> left = deleted(kept(_left_current, _left_next));
+      List<Integer> right = deleted(kept(_right_current, _right_next));
+      for (int i = 0; i < left.size(); i += 2)
+        for (int j = 0; j < right.size(); j += 2)
+          {
+            int left_start = left.get(i), left_end = left.get(i + 1);
+            int right_start = right.get(j), right_end = right.get(j + 1);
+            if ((left_start < right_end) && (right_start < left_end) &&
+                ((left_start != right_start) || (left_end != right_end)))
+              return true;
+          }
+      return false;
     }
 
     private boolean isLeftUnchanged()
@@ -1019,7 +1166,12 @@ public class Merge extends Chain implements Serializable
 
     private void fillGap()
     {
-      if ((_left_current == _left_next) && (_right_current == _right_next));
+      if (isDeleteConflict())
+        addConflictBlock(_start, _end,
+                         _left_current, _left_next,
+                         _right_current, _right_next);
+      else if ((_left_current == _left_next) &&
+               (_right_current == _right_next));
       else if (isLeftDelete())
         addRightInsertBlock(_start, _end, _right_current, _right_next);
       else if (isRightDelete())

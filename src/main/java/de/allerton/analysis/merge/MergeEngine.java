@@ -146,6 +146,9 @@ public class MergeEngine
         File alias = entry.getAlias();
         Merge result = merge(language, alias, base_set,
                              variant_1_set, variant_2_set);
+        result.setLabels(variant_1_set.getEntry(alias).getAlias().getPath(),
+                         alias.getPath(),
+                         variant_2_set.getEntry(alias).getAlias().getPath());
         result.print(System.out);
       }
   }

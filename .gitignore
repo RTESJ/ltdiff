@@ -1,6 +1,10 @@
 # Maven build output
 /target/
 
+# The Eclipse plug-in: its build output and its copy of the ltdiff jar
+/eltdiff/bin/
+/eltdiff/lib/
+
 # Emacs
 TAGS
 *~
