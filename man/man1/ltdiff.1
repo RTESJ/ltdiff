@@ -423,12 +423,31 @@ on the
 The colors; see
 .BR CONFIGURATION .
 .TP
+.I lib/ltdiff.jar
+The jar of the distribution, beside
+.IR bin ,
+which
+.I \%bin/ltdiff
+runs.
+.TP
 .I target/ltdiff\-*.jar
 The jar that
 .B mvn package
 builds in the project, and that
 .I \%bin/ltdiff
-runs.
+runs when there is no
+.IR lib/ltdiff.jar .
+.TP
+.I target/ltdiff\-*.tar.gz
+The distribution that
+.B mvn package
+builds: the directory
+.I ltdiff
+with
+.IR bin ,
+.IR lib ,
+and
+.IR man .
 .SH BUGS
 Only whole files are compared; a change that moved code between two
 files shows as a deletion from one and an addition to the other.

@@ -7,7 +7,16 @@ syntax, C by its tokens, and other files by words.
 
     mvn package
 
-builds `target/ltdiff-0.0.1-SNAPSHOT.jar`, which `bin/ltdiff` starts.
+builds `target/ltdiff-0.0.1-SNAPSHOT.jar`, which `bin/ltdiff` starts,
+and the distribution `target/ltdiff-0.0.1-SNAPSHOT.tar.gz`.  It unpacks
+into `ltdiff`, with the scripts in `bin`, the jar as `lib/ltdiff.jar`,
+and the manual page in `man`:
+
+    tar xzf target/ltdiff-0.0.1-SNAPSHOT.tar.gz -C /opt
+    /opt/ltdiff/bin/ltdiff
+    man -M /opt/ltdiff/man ltdiff
+
+The scripts take the jar from `lib` beside them, or else from `target`.
 
 ## Running
 

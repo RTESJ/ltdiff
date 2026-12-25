@@ -196,6 +196,34 @@
           </execution>
         </executions>
       </plugin>
+
+      <!-- The distribution, after the shaded jar, which it packs:
+           target/ltdiff-*.tar.gz with ltdiff/bin, ltdiff/lib, and
+           ltdiff/man; see src/assembly/dist.xml. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>3.8.0</version>
+        <executions>
+          <execution>
+            <id>dist</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+            <configuration>
+              <descriptors>
+                <descriptor>src/assembly/dist.xml</descriptor>
+              </descriptors>
+              <!-- Named ltdiff-*.tar.gz, and not attached, which would
+                   make it the main artifact instead of the jar. -->
+              <appendAssemblyId>false</appendAssemblyId>
+              <attach>false</attach>
+              <tarLongFileMode>posix</tarLongFileMode>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>

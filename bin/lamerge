@@ -1,6 +1,7 @@
 #!/bin/sh
 # Merges two variants of a base with the three-way merge of ltdiff, from
-# the jar that "mvn package" builds in this project.
+# the jar that "mvn package" builds in this project, or from the one in
+# lib of the distribution.
 #
 #   lamerge [--language=name] [--path=name] [--marker-size=n]
 #           [-L local-label [-L base-label [-L remote-label]]]
@@ -18,10 +19,12 @@
 #   git mergetool --tool=lamerge
 
 home=$(dirname "$(dirname "$(readlink -f "$0")")")
-jar=$(ls "$home"/target/ltdiff-*.jar 2>/dev/null | grep -v '/original-' | head -n 1)
+# lib/ltdiff.jar in the distribution, target/ltdiff-*.jar in the project.
+jar=$(ls "$home"/lib/ltdiff.jar "$home"/target/ltdiff-*.jar 2>/dev/null |
+      grep -v '/original-' | head -n 1)
 if [ -z "$jar" ]
 then
-  echo "lamerge: no jar in $home/target; run mvn package there" >&2
+  echo "lamerge: no jar in $home/lib or $home/target; run mvn package" >&2
   exit 2
 fi
 # Drools, which finds the renamings, logs every rule base it builds, and

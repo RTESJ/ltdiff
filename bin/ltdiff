@@ -1,5 +1,6 @@
 #!/bin/sh
-# Starts ltdiff from the jar that "mvn package" builds in this project.
+# Starts ltdiff from the jar that "mvn package" builds in this project, or
+# from the one in lib of the distribution.
 #
 #   ltdiff [--language=name] [--title=name] [base variant]
 #
@@ -14,10 +15,12 @@
 #   git difftool -d --tool=ltdiff     a tab for each file at once
 
 home=$(dirname "$(dirname "$(readlink -f "$0")")")
-jar=$(ls "$home"/target/ltdiff-*.jar 2>/dev/null | grep -v '/original-' | head -n 1)
+# lib/ltdiff.jar in the distribution, target/ltdiff-*.jar in the project.
+jar=$(ls "$home"/lib/ltdiff.jar "$home"/target/ltdiff-*.jar 2>/dev/null |
+      grep -v '/original-' | head -n 1)
 if [ -z "$jar" ]
 then
-  echo "ltdiff: no jar in $home/target; run mvn package there" >&2
+  echo "ltdiff: no jar in $home/lib or $home/target; run mvn package" >&2
   exit 1
 fi
 exec "${LTDIFF_JAVA:-java}" -jar "$jar" "$@"

@@ -126,7 +126,9 @@ difference computation.
 22. **Messages.** Messages are available in English, German, Portuguese,
     and Italian.
 23. **Build and run.** `mvn package` builds one executable jar; it runs on
-    Java 17 or later.
+    Java 17 or later.  It also packs the jar, the scripts, and the manual
+    page into a distribution, `target/ltdiff-*.tar.gz`, by
+    `src/assembly/dist.xml`.
 
 ## Overview
 
@@ -186,6 +188,7 @@ other sources written by hand:
 | `de.allerton.lamerge` | `LanguageAwareMerge`, the three-way merge on the command line (`bin/lamerge`), shaped for git mergetool and, through `bin/lamerge-driver`, for a git merge driver |
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
+| `src/assembly` | `dist.xml`, which lays out the distribution: `bin`, `lib/ltdiff.jar`, and `man` under `ltdiff` |
 | `eltdiff/src` | `de.allerton.eltdiff`, the Eclipse plug-in: `LtdiffViewer`, a content merge viewer of the compare editor that embeds a `Differencer` through SWT_AWT, and its `LtdiffViewerCreator`; Maven does not build it, as it needs Eclipse's bundles |
 
 The generated packages are written by ANTLR, from the grammars in

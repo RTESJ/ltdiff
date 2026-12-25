@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The distribution that mvn package builds as target/ltdiff-*.tar.gz:
+
+    ltdiff/bin   the scripts: ltdiff, lamerge, and lamerge-driver
+    ltdiff/lib   ltdiff.jar, the executable jar with all dependencies
+    ltdiff/man   the manual pages
+
+  The scripts find the jar in ../lib, as in the project they find it in
+  ../target.
+-->
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+  <id>dist</id>
+  <formats>
+    <format>tar.gz</format>
+  </formats>
+  <includeBaseDirectory>true</includeBaseDirectory>
+  <baseDirectory>ltdiff</baseDirectory>
+  <fileSets>
+    <fileSet>
+      <directory>bin</directory>
+      <outputDirectory>bin</outputDirectory>
+      <fileMode>0755</fileMode>
+      <directoryMode>0755</directoryMode>
+    </fileSet>
+    <fileSet>
+      <directory>man</directory>
+      <outputDirectory>man</outputDirectory>
+      <fileMode>0644</fileMode>
+      <directoryMode>0755</directoryMode>
+    </fileSet>
+  </fileSets>
+  <files>
+    <file>
+      <source>${project.build.directory}/${project.build.finalName}.jar</source>
+      <outputDirectory>lib</outputDirectory>
+      <destName>ltdiff.jar</destName>
+      <fileMode>0644</fileMode>
+    </file>
+  </files>
+</assembly>
