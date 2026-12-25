@@ -371,7 +371,12 @@ candidate matches as tiles in the plane of base and variant positions.
 
 The longest chain of matches that are in the same order in both files is
 marked as the *up sequence*: that is the text that stayed where it was.
-The result is a `Difference`, a chain of blocks:
+Its length counts each token two and each match one less
+(`Tile.getMaxLength`), so of two chains with as many tokens the one of
+fewer, longer matches wins.  Otherwise single dots, commas, and words
+scattered through a rewritten comment outweigh a statement that stayed,
+which then shows as moved.  The result is a `Difference`, a chain of
+blocks:
 
 * `MatchBlock`: variant tokens copied from the base, either in order
   (`isUpBlock`) or moved or copied from elsewhere (`isCopyBlock`); a
@@ -385,6 +390,16 @@ The result is a `Difference`, a chain of blocks:
 Base tokens that no block covers were deleted.  `TokenMapper` maps each
 base token to the variant tokens that match it; the renaming uses it to
 find a base token's counterpart.
+
+The covering is greedy: each match is as long as the base allows, and
+the next one starts where it ends, so a shorter match that lies in place
+inside a longer one from elsewhere is no tile of the plane.
+`realignCopyBlocks` therefore diffs each run of copies again against the
+base between the up blocks around it.  When the copies end on text that
+the base holds right after the match of the short up block that follows
+them, that block joins the run (`isTransposed`).  This happens when a
+reformatting adds a brace before a block: the added brace matches the
+old one, and the block between them would show as deleted and inserted.
 
 ### The bracket rule
 

@@ -1146,7 +1146,7 @@ public class SymbolTable
     if (cl != null && ref.getNextScope() != null)
       {
         Reference next = ref.getNextScope();
-        if ((cl = loadClass(cl.getQualifiedName() + "$ "+
+        if ((cl = loadClass(cl.getQualifiedName() + "$" +
                             next.getText())) != null)
           {
             //System.err.println("  resolved: "+cl.toString());

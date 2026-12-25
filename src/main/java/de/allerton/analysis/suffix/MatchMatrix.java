@@ -1219,6 +1219,20 @@ public class MatchMatrix implements Walker
                 tail = block;
                 block = (Difference.Block)block.getNext();
               }
+            // The plane matches greedily, so the copies can end on text
+            // whose in-place counterpart lies behind a short match that
+            // follows them, as when a reformatting adds a brace: the
+            // added brace matches the old one, and the text between the
+            // old brace and the next match is left unmatched.  Then that
+            // short match is diffed again together with the copies.
+            while (recurs && (block != null) &&
+                   isTransposed(chunks, head.getStartIndex(),
+                                (Difference.MatchBlock)block))
+              {
+                Difference.Block after = (Difference.Block)block.getNext();
+                tail = ((Difference.MatchBlock)block).demote();
+                block = after;
+              }
             if (recurs)
               {
                 int new_end = (block == null) ? _base_end :
@@ -1235,6 +1249,36 @@ public class MatchMatrix implements Walker
                 recurseGetDifference(chunks, head, tail, new_start, new_end);
               }
           }
+  }
+
+  /**
+   * Whether the match anchor is followed, without an insertion, by a
+   * match that leaves base text unmatched after it, and more of the
+   * variant text between from and anchor than anchor holds is that base
+   * text.
+   */
+  private boolean isTransposed(ChunkList.Chunk[] chunks, int from,
+                               Difference.MatchBlock anchor)
+  {
+    Difference.Block after = (Difference.Block)anchor.getNext();
+    if ((after == null) || !after.isUpBlock() ||
+        (after.getStartIndex() != anchor.getEndIndex()))
+      return false;
+    ChunkList.Chunk[] base = _tree.getSequence();
+    int start = anchor.getStartIndex();
+    int gap = anchor.getMatchEndIndex();
+    int limit = Math.min(((Difference.MatchBlock)after).getMatchStartIndex() -
+                         gap, start - from);
+    for (int length = limit; length > anchor.getLength(); length--)
+      if (base[gap].equals(chunks[start - length]))
+        {
+          int i = 1;
+          while ((i < length) &&
+                 base[gap + i].equals(chunks[start - length + i]))
+            i++;
+          if (i == length) return true;
+        }
+    return false;
   }
 
   private void removeCopies(Difference diff)
@@ -1582,17 +1626,17 @@ public class MatchMatrix implements Walker
       _trim = 0;
       _up_link = value;
       if (value == null)
-        _max_length = isEmpty() ? 0 : _length;
+        _max_length = isEmpty() ? 0 : score(_length);
       else if (isEmpty())
         _max_length = value.getMaxLength();
       else if (endX() <= value.getX())
-        _max_length = value.getMaxLength() + _length;
+        _max_length = value.getMaxLength() + score(_length);
       else if (endX() >= value.endX())
         setUpLink(value.getUpLink());
       else
         {
           _overlap = overlap(value);
-          _max_length = value.getMaxLength() + _length - _overlap;
+          _max_length = value.getMaxLength() + score(_length - _overlap);
         }
     }
     protected final void setMatchUpLink(Tile value)
@@ -1605,7 +1649,8 @@ public class MatchMatrix implements Walker
           while ((next != null) && next.isEmpty()) next = next.getEast();
           if (next == null)
             setUpLink(value);
-          else if ((value._max_length - overlap(value)) < next._max_length)
+          else if ((value._max_length - 2 * overlap(value)) <
+                   next._max_length)
             setUpLink(next);
           else
             setUpLink(value);
@@ -1627,7 +1672,15 @@ public class MatchMatrix implements Walker
     public final Tile getWest() { return _west; }
     protected final void setWest(Tile value) { _west = value; }
 
+    /**
+     * The score of the best path from this tile on: each matched token
+     * counts two, and each match one less, so that of two paths with as
+     * many tokens the one of fewer, longer matches wins, and a few long
+     * matches win over many single tokens scattered through a comment.
+     */
     public final int getMaxLength() { return _max_length; }
+
+    private int score(int length) { return 2 * length - 1; }
 
     public final boolean isEmpty() { return _length < 1; }
 
@@ -1753,7 +1806,8 @@ public class MatchMatrix implements Walker
       else
         result = this;
       result._y_offset = result._height - length;
-      result._max_length = result._length = result._width;
+      result._length = result._width;
+      result._max_length = score(result._length);
 
       if (_panel != null) _panel.revalidate();
       setCoverage(result, BASE_COVERED);
