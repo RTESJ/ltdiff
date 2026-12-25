@@ -1,24 +1,24 @@
-/************************************************************************
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of the RCE widget package,                         *
- * but is properly part of James J. Hunt's Doctoral thesis work.        *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- *      Copyright © 1999--2009                                          *
- *      James J. Hunt                                                   *
- *      Neue Straße 33                                                  *
- *      D-76297 Stutensee, Germany                                      *
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
  *                                                                      *
- * Any use without the authors permission is prohibited.                *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
  *                                                                      *
- ************************************************************************/
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/widgets/Differencer.java.rca $
- * $Revision: 1.35 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:05:34 2009 $
- * $State: Released $
- */
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
 
 package de.allerton.ltdiff;
 
@@ -105,8 +105,8 @@ import de.allerton.ltdiff.util.Constrain;
 import de.allerton.ltdiff.util.ForkUpdate;
 
 /**
- * NOTE: Differencer should implement Externalizable for explicit 
- * serialization of the bean when versioning and serialization functionality 
+ * NOTE: Differencer should implement Externalizable for explicit
+ * serialization of the bean when versioning and serialization functionality
  * is needed.
  *
  * @author James J. Hunt
@@ -539,7 +539,7 @@ public class Differencer extends DifferencePanel
   }
 
   /**
-   * Set the up sequence color of the component. This is a bound and 
+   * Set the up sequence color of the component. This is a bound and
    * constrained property.
    */
   public void setUpSequenceColor(Color color)
@@ -577,7 +577,7 @@ public class Differencer extends DifferencePanel
       }
     catch (PropertyVetoException e)
       {
-        /* 
+        /*
          * A listener rejected the property change so don't change the value
          * of the property.
          */
@@ -610,7 +610,7 @@ public class Differencer extends DifferencePanel
     catch (IOException io_e) {}
     catch (PropertyVetoException e)
       {
-        /* 
+        /*
          * A listener rejected the property change so don't change the value
          * of the property.
          */
@@ -643,7 +643,7 @@ public class Differencer extends DifferencePanel
     catch (IOException io_e) {}
     catch (PropertyVetoException e)
       {
-        /* 
+        /*
          * A listener rejected the property change so don't change the value
          * of the property.
          */
@@ -1049,7 +1049,7 @@ public class Differencer extends DifferencePanel
       catch (java.io.IOException error) {}
       _revision_name.setText(" ");
     }
-    
+
     /**
      * Highlights the changes in pattern, and records them: text without a
      * counterpart, also with renamed names in it, as own_kind; moved and
@@ -1071,7 +1071,7 @@ public class Differencer extends DifferencePanel
         {
           i = pattern.getSequenceEnd(i);
 
-          try 
+          try
             {
               int end, fat_end = pattern.getPointAt(i);
               DifferenceMapper.Translator next, current =
@@ -1119,7 +1119,7 @@ public class Differencer extends DifferencePanel
                 default:
                 }
             }
-          catch (javax.swing.text.BadLocationException e) {}      
+          catch (javax.swing.text.BadLocationException e) {}
 
           start = pattern.getPointAt(i);
         }

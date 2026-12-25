@@ -1,21 +1,25 @@
-/************************************************************************
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of the de.allerton.analysis package.               *
- *                                                                      *
- * Any use without the author's permission is prohibited.               *
- *                                                                      *
- * Copyright James J. Hunt 1999--2009                                   *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
  * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- ************************************************************************/
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/renaming/Renaming.java.rca $
- * $Revision: 1.23 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:27 2009 $
- * $State: Released $
- */
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
+
 package de.allerton.analysis.renaming;
 
 import java.io.File;
@@ -84,7 +88,7 @@ public abstract class Renaming
 
     mapper = new TokenMapper(diff);
     baseTable = base_parse.getTable();
-    variantTable = variant_parse.getTable(); 
+    variantTable = variant_parse.getTable();
     mapping = new Mapping(baseTable, variantTable);
     //baseTree = base_parse.getTree();
     //variantTree = variant_parse.getTree();
@@ -312,7 +316,7 @@ public abstract class Renaming
 //      result[pos++] = (Atom)collection.get(i);
 //      return result;
 //    }
-    
+
   /** Called from the rules (via the compare methods) while they fire. */
   protected void assertComparison(String type, Definition name,
                                   Definition similarTo, int similarity,
@@ -335,7 +339,7 @@ public abstract class Renaming
       {
         //System.err.println("### " + def);
         Atom[] variantAtom = findInVariant(def.getAtom());
-        if (variantAtom == null) return; 
+        if (variantAtom == null) return;
         for (int i = 0; i < variantAtom.length; i++)
           {
           if (variantAtom[i] != null)
@@ -356,7 +360,7 @@ public abstract class Renaming
     ArrayList<Reference> references = def.getReferences();
     // System.err.println("### " + def.getSignature());
     // System.err.println("  # " + references);
-    HashMap<Definition, ArrayList<Object>> definitions = new HashMap<>(); 
+    HashMap<Definition, ArrayList<Object>> definitions = new HashMap<>();
     // key: similarTo  element: the pairs of references, and the signatures
     // of the external references
     if (references != null && references.size() > 0)
@@ -367,7 +371,7 @@ public abstract class Renaming
             Reference fromRef = references.get(i);
             Atom[] atom = findInVariant(fromRef.getAtom());
             if (atom == null) continue;
-        
+
             defs = (atom.length > defs.length ?
                     new Definition[atom.length] : defs);
           inner:
@@ -396,7 +400,7 @@ public abstract class Renaming
                     if (tmp == null)
                       definitions.put(defs[j], tmp = new ArrayList<>());
                     tmp.add(pair = new Pair(fromRef, ref));
-            
+
                     HashMap<Definition, ArrayList<Pair>> fromTable =
                       referenceMapping.get(def);
                     if (fromTable == null)
@@ -430,13 +434,13 @@ public abstract class Renaming
             tmp.add(signatures[i]);
         }
     }
-        
+
     for (Map.Entry<Definition, ArrayList<Object>> entry :
            definitions.entrySet())
       {
         Definition similarTo = entry.getKey();
         ArrayList<Object> foundReferences = entry.getValue();
-        if (foundReferences != null) 
+        if (foundReferences != null)
           {
             int size = ((references == null ? 0 : references.size()) +
                         (ref == null ? 0 : ref.sumOfReferences()));
@@ -451,22 +455,22 @@ public abstract class Renaming
     ArrayList<Definition> externalDefs = baseTable.getExternalDefinitions();
     ExternalReferences references =
       new ExternalReferences(/*baseTable.getFile()*/);
-    
+
     for (int i = 0, l = externalDefs.size(); i < l; i++)
       {
         Definition definition = externalDefs.get(i);
-      
+
         ArrayList<Reference> refs = definition.getReferences();
         //System.err.println("### "+definition+"  ### "+refs);
         if (refs != null && refs.size() > 0)
           {
             for (int j = 0, size = refs.size(); j < size; j++)
               {
-                Atom[] atom = 
+                Atom[] atom =
                   findInVariant(refs.get(j).getAtom());
                 if (atom == null) continue;
                 HashSet<Definition> defs = new HashSet<>();
-          
+
               inner:
                 for (int k=0; k<atom.length; k++)
                   {
@@ -500,7 +504,7 @@ public abstract class Renaming
       }
     return references;
   }
-    
+
   public void compareBlock(Definition def)
   {
     try
@@ -511,14 +515,14 @@ public abstract class Renaming
         if (baseBlock == null) return;
         type = baseBlock.getType();
         //System.err.println("### "+baseBlock);
-      
+
         int[] blockIndex = new int[variantBlocks[type].size()];
         boolean[] blockSeen = new boolean[variantBlocks[type].size()];
         int[] refs = new int[10];
         for (int i = baseBlock.getBegin(), end = baseBlock.getEnd();
              i <= end; i++)
           {
-            ChunkList.Chunk[] chunks = mapper.mapToVariants(i); 
+            ChunkList.Chunk[] chunks = mapper.mapToVariants(i);
             refs = (chunks.length > refs.length ?
                     new int[chunks.length] : refs);
             //System.err.print("{");
@@ -539,7 +543,7 @@ public abstract class Renaming
                     blockSeen[k] = true;
                     //System.err.print(k+" ");
                     blockIndex[k]++;
-            
+
                     Block block = variantBlocks[type].getBlockAt(k);
                   inner:
                     while (block.getParent() != null)
@@ -565,12 +569,12 @@ public abstract class Renaming
                           }
                       }
                     //System.err.print(")");
-                  } 
+                  }
                 // else System.err.print("- ");
               }
-            //System.err.print("} ");       
+            //System.err.print("} ");
           }
-      
+
         //System.err.println();
         Block b;
         for (int j=0, l=blockIndex.length; j < l; j++)

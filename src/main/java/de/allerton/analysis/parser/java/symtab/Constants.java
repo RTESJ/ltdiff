@@ -1,23 +1,38 @@
-package de.allerton.analysis.parser.java.symtab; 
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/Constants.java.rca $
- * $Revision: 1.16 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:24 2009 $
- * $State: Released $
- */
+/*----------------------------------------------------------------------*
+ *                                                                      *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
+
+package de.allerton.analysis.parser.java.symtab;
 
 /** This interface defines some constants for the Modifiers class and some
  ** others that are used as ID for special nodes in the parse-tree.  */
-public interface Constants {
+public interface Constants
+{
   final static int MOD_DEFAULT=0;
   final static int MOD_PRIVATE=1;
   final static int MOD_PUBLIC=2;
   final static int MOD_PROTECTED=4;
   final static int MOD_STATIC=8;
   final static int MOD_FINAL=16;
-  
+
   //      final static int LOWEST_ANTLR_ID              = -1;
   //      final static int INODE_EXPRESSION           = LOWEST_ANTLR_ID - 19;
   //      final static int INODE_ASSIGNMENT_EXPR      = LOWEST_ANTLR_ID - 20;

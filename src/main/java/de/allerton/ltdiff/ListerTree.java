@@ -1,21 +1,24 @@
-/************************************************************************
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of the de.allerton.ltdiff package.         *
- *                                                                      *
- * Any use without the author's permission is prohibited.               *
- *                                                                      *
- * Copyright James J. Hunt 1997--2009                                   *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
  * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- ************************************************************************/
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/widgets/ListerTree.java.rca $
- * $Revision: 1.16 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:05:40 2009 $
- * $State: Released $
- */
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
 
 package de.allerton.ltdiff;
 
@@ -49,7 +52,6 @@ import de.allerton.ltdiff.util.Lister;
  * Please refer to the license agreement for further details.
  * <P>
  * @author James J. Hunt
- * @version $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $ $Revision: 1.16 $
  */
 public class ListerTree extends JTree implements Serializable, ActionListener
 {
@@ -87,7 +89,7 @@ public class ListerTree extends JTree implements Serializable, ActionListener
   public void setPick(Node pick) { _pick = pick; repaint(); }
 
   public Lister getLister() { return _lister; }
-  
+
   public void setLister(Lister lister)
   {
     Model model = (Model)getModel();
@@ -190,7 +192,7 @@ public class ListerTree extends JTree implements Serializable, ActionListener
       _parent = parent;
       _lister = lister;
     }
-    
+
     /*
      * Returns the underlying Lister object.
      */
@@ -240,7 +242,7 @@ public class ListerTree extends JTree implements Serializable, ActionListener
     public boolean getAllowsChildren() { return !isLeaf(); }
 
     /**
-     * Returns the child <code>TreeNode</code> at index 
+     * Returns the child <code>TreeNode</code> at index
      * <code>childIndex</code>.
      */
     public TreeNode getChildAt(int index)
@@ -313,7 +315,7 @@ public class ListerTree extends JTree implements Serializable, ActionListener
         {
           Lister other_lister = ((Node)value)._lister;
           TreeNode other_parent = ((Node)value)._parent;
-          
+
           return (((_lister == null) ?
                    (other_lister == null) :
                    _lister.equals(other_lister)) &&

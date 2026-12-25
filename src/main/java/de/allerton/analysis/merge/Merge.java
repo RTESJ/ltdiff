@@ -1,22 +1,24 @@
-/*======================================================================*
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of James J. Hunt's Doctoral Thesis.                *
- *                                                                      *
- * Any use without the author's explicit permission is prohibitted.     *
- *                                                                      *
- * Copyright 1997-2009, James J. Hunt                                   *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
  * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- *======================================================================*/
-
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/suffix/Merge.java.rca $
- * $Revision: 1.34 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:28 2009 $
- * $State: Released $
- */
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
 
 package de.allerton.analysis.merge;
 
@@ -692,7 +694,7 @@ public class Merge extends Chain implements Serializable
     private boolean _which;
     private int _start_index;
     private int _end_index;
-    
+
     public BlockList(boolean which, int base_start, int base_end,
                      Difference.Block current,
                      Difference.Block next)
@@ -700,7 +702,7 @@ public class Merge extends Chain implements Serializable
       super();
       _which = which;
       _start_index = current.getStartIndex();
-      
+
       if (current != next)
         {
           for (;current != next; current = (Difference.Block)current.getNext())
@@ -736,7 +738,7 @@ public class Merge extends Chain implements Serializable
                   String text =
                     ((Difference.RenameInsertBlock)current).getText();
                   add(new RenameInsertBlock(which, start, end, text));
-                }                 
+                }
               else if (current.isRenameBlock())
                 {
                   int common_start =
@@ -781,7 +783,7 @@ public class Merge extends Chain implements Serializable
     public int getEndIndex() { return _end_index; }
 
     public int getLength() { return _end_index - _start_index; }
-    
+
     public ChunkList.Chunk getStart()
     {
       return first(this).getStart();
@@ -879,7 +881,7 @@ public class Merge extends Chain implements Serializable
     }
 
     public int getRightEndIndex()
-    { 
+    {
       return _right_blocks.getEndIndex();
     }
 
@@ -1028,7 +1030,7 @@ public class Merge extends Chain implements Serializable
     }
 
     public int getRightEndIndex()
-    { 
+    {
       return (_which == RIGHT) ? _blocks.getEndIndex() : getEndIndex();
     }
 
@@ -1340,7 +1342,7 @@ public class Merge extends Chain implements Serializable
     private boolean aligned(Difference.Block left, Difference.Block right)
     {
       if ((left == null) && (right == null)) return true;
-      else if ((left == null) || 
+      else if ((left == null) ||
                (!left.isUpBlock() && !left.isRenameBlock()))
         return false;
       else if ((right == null) ||
@@ -1383,7 +1385,7 @@ public class Merge extends Chain implements Serializable
           else if (((Difference.MatchBlock)right).getMatchStartIndex() >=
                    ((Difference.MatchBlock)left).getMatchEndIndex())
             left = (Difference.Block)left.getNext();
-          else 
+          else
             throw new MergeException("Processing Error!");
         }
       _left_next = left;
@@ -1640,7 +1642,7 @@ public class Merge extends Chain implements Serializable
               else
                 addCommonBlock(_end, end);
             }
-          catch (IllegalArgumentException arg) 
+          catch (IllegalArgumentException arg)
             {
               System.err.println(arg);
               System.err.println("   " + left.getMatchStartIndex() +
@@ -1877,7 +1879,7 @@ public class Merge extends Chain implements Serializable
           _start = null;
           return false;
         }
-      else 
+      else
         {
           Atom start =
             (Atom)((TokenAST)_end.getParent()).getFirstChildOrComment();

@@ -1,21 +1,24 @@
-/************************************************************************
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of James J. Hunt's Doctoral Thesis.                *
- *                                                                      *
- * Any use without the author's explicit permission is prohibitted.     *
- *                                                                      *
- * Copyright 1997--2009 by James J. Hunt                                *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
  * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- ************************************************************************/
-/**
- * $Source: /home/rce/archive/src/java/de/allerton/widgets/compare/Differencer.java.rca $
- * $Revision: 1.35 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:05:56 2009 $
- * $State: Released $
- */
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
 
 package de.allerton.ltdiff.compare;
 
@@ -74,9 +77,9 @@ import de.allerton.analysis.suffix.Tree;
 import de.allerton.ltdiff.util.Constrain;
 import de.allerton.ltdiff.util.ForkUpdate;
 
-/* 
- * NOTE: Differencer should implement Externalizable for explicit 
- * serialization of the bean when versioning and serialization functionality 
+/*
+ * NOTE: Differencer should implement Externalizable for explicit
+ * serialization of the bean when versioning and serialization functionality
  * is needed.
  */
 public class Differencer extends DifferencePanel implements Externalizable
@@ -134,7 +137,7 @@ public class Differencer extends DifferencePanel implements Externalizable
   /** This is the painter for coloring renamed identifiers. */
   private Painter _rename_painter = new Painter();
 
-  /* 
+  /*
    * Used for versioning in explicit serialization of the bean.
    * Get the _serial_version_UID by executing the JDK tool serialver on the
    * bean class file.
@@ -315,7 +318,7 @@ public class Differencer extends DifferencePanel implements Externalizable
   }
 
   /**
-   * Set the up sequence color of the component. This is a bound and 
+   * Set the up sequence color of the component. This is a bound and
    * constrained property.
    */
   public void setUpSequenceColor(Color color)
@@ -338,7 +341,7 @@ public class Differencer extends DifferencePanel implements Externalizable
   }
 
   /**
-   * Set the up sequence color of the component. This is a bound and 
+   * Set the up sequence color of the component. This is a bound and
    * constrained property.
    */
   public void setRenameColor(Color color)
@@ -364,7 +367,7 @@ public class Differencer extends DifferencePanel implements Externalizable
   public void setLanguage(Language newLang)
   {
     Language oldLang = getLanguage();
-    
+
     try
       {
         // Report vetoable property update to registered listeners.
@@ -375,7 +378,7 @@ public class Differencer extends DifferencePanel implements Externalizable
       }
     catch (PropertyVetoException e)
       {
-        /* 
+        /*
          * A listener rejected the property change so don't change the value
          * of the property.
          */
@@ -408,7 +411,7 @@ public class Differencer extends DifferencePanel implements Externalizable
     catch (IOException io_e) {}
     catch (PropertyVetoException e)
       {
-        /* 
+        /*
          * A listener rejected the property change so don't change the value
          * of the property.
          */
@@ -441,7 +444,7 @@ public class Differencer extends DifferencePanel implements Externalizable
     catch (IOException io_e) {}
     catch (PropertyVetoException e)
       {
-        /* 
+        /*
          * A listener rejected the property change so don't change the value
          * of the property.
          */
@@ -476,7 +479,7 @@ public class Differencer extends DifferencePanel implements Externalizable
 
   /*
    * This method is only called if this class implements Externalizable.
-   * It provides explicit control of the serialization of the data fields 
+   * It provides explicit control of the serialization of the data fields
    * in the bean.
    */
   public void writeExternal(ObjectOutput out) throws IOException
@@ -502,10 +505,10 @@ public class Differencer extends DifferencePanel implements Externalizable
 
   /*
    * This method is only called if this class implements Externalizable.
-   * If provides explicit control of the deserialization of the data fields 
+   * If provides explicit control of the deserialization of the data fields
    * in the bean.
    */
-  public void readExternal(ObjectInput in) throws IOException, 
+  public void readExternal(ObjectInput in) throws IOException,
     ClassNotFoundException
   {
     long serial = in.readLong();
@@ -695,7 +698,7 @@ public class Differencer extends DifferencePanel implements Externalizable
       catch (java.io.IOException error) {}
       _revision_name.setText(" ");
     }
-    
+
     protected void
     initialize_highlighter(DifferenceMapper.MapperRanges pattern,
                            Painter default_painter)
@@ -708,7 +711,7 @@ public class Differencer extends DifferencePanel implements Externalizable
         {
           i = pattern.getSequenceEnd(i);
 
-          try 
+          try
             {
               int end, fat_end = pattern.getPointAt(i);
               DifferenceMapper.Translator next, current =
@@ -747,7 +750,7 @@ public class Differencer extends DifferencePanel implements Externalizable
                 default:
                 }
             }
-          catch (javax.swing.text.BadLocationException e) {}      
+          catch (javax.swing.text.BadLocationException e) {}
 
           start = pattern.getPointAt(i);
         }

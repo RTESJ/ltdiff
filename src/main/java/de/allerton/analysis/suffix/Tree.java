@@ -1,30 +1,31 @@
-/* * Last edited: Aug 27 16:34 1997 (jjh) */
-/************************************************************************
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of James J. Hunt's Doctoral Thesis.                *
- *                                                                      *
- * Any use without the author's explicit permission is prohibitted.     *
- *                                                                      *
- * Copyright 1997-2009, James J. Hunt                                   *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
  * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- ************************************************************************/
-
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/suffix/Tree.java.rca $
- * $Revision: 1.25 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:29 2009 $
- * $State: Released $
- */
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
 
 package de.allerton.analysis.suffix;
 
 /***********************************************************************
  *
  * Definitions for the program that determines the minimal set of
- * block moves of string S with respect to string T, 
+ * block moves of string S with respect to string T,
  * using McCreight's suffix tree construction algorithm with hashing.
  *
  * $Id: Tree.java.rca 1.25 Sun Oct  4 00:04:29 2009 jjh Released $
@@ -63,7 +64,7 @@ public class Tree extends Hash
     new_node = _insert_Node(old_node, label, length, start);
 
     // Must add new location to new_node node list.
-    
+
 
     // Adjust old node
     old_node.setFather(new_node);
@@ -91,7 +92,7 @@ public class Tree extends Hash
   /**
    * This routine allocates and initializes an internal node, including
    * hashing.
-   */ 
+   */
   private Node _insert_Node(Element old, int label, int length, int start)
   {
     Node node = new Node(_new_id(), old.getFather(), label, length,
@@ -201,7 +202,7 @@ public class Tree extends Hash
   {
     int tail_length = (_chunks.length - position -
                        place.alpha_length - place.beta_length);
-    // insert tail      
+    // insert tail
     if (0 < tail_length)
       _insert_Leaf(place.prev_head,
                    position + place.alpha_length + place.beta_length,
@@ -263,7 +264,7 @@ public class Tree extends Hash
         // insert tail
         if (tail_length > 0) _insert_Leaf(new_root, place.rest, position);
 
-        place.prev_head = new_root; 
+        place.prev_head = new_root;
       }
     return tail_length;
   }
@@ -318,7 +319,7 @@ public class Tree extends Hash
 
   public Tree(ChunkList chunk_list) { this(chunk_list.getChunks()); }
 
-  public void clearEntries() 
+  public void clearEntries()
   {
     _root = null;
     _next_id = 0;
@@ -394,7 +395,7 @@ public class Tree extends Hash
 
   /*
    * recursively prints the suffix tree st starting at node root in
-   * prefix form. 
+   * prefix form.
    */
 
   public String toString()

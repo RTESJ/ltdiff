@@ -1,15 +1,30 @@
-package de.allerton.analysis.parser.java.symtab; 
+/*----------------------------------------------------------------------*
+ *                                                                      *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
+
+package de.allerton.analysis.parser.java.symtab;
+
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/MultiDef.java.rca $
- * $Revision: 1.19 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:25 2009 $
- * $State: Released $
- */
 import java.util.ArrayList;
 
 import de.allerton.analysis.suffix.Atom;
@@ -17,83 +32,81 @@ import de.allerton.analysis.suffix.Atom;
 /** This class is used to represent multible objects with the same name in one
  ** scope. This is necessary since they are stored in a hashtable using their
  ** name as key. */
-class MultiDef extends Definition {
+class MultiDef extends Definition
+{
   /** these are the multible definitions... */
   private ArrayList<Definition> defs;
 
-  MultiDef(Definition def, SymbolTable table) {
+  MultiDef(Definition def, SymbolTable table)
+  {
     this(def.getName(), def.getParentScope(), null, table);
   }
 
   private MultiDef(String name, ScopeDef parentScope, Atom atom,
-                   SymbolTable table) {
+                   SymbolTable table)
+  {
     super(name, parentScope, atom, table);
     defs = new ArrayList<>();
   }
-
-  //      /** just says ´no´... */
-  //      public boolean isLike(Definition def) {
-  //    return false;
-  //    /*if (!(def instanceof MultiDef)) return false;
-  //      MultiDef mdef = (MultiDef)def;
-  //      if (defs.size() != mdef.defs.size()) return false;
-  //      boolean res = true;
-  //      for (int i=0; i<defs.size(); i++)
-  //      if (!((Definition)defs.get(i)).
-  //      isLike((Definition)mdef.defs.get(i)))
-  //      res = false;
-  //      return res;*/
-  //      }
 
   /** Nothing to resolve, since the SymbolTable traverses the contents of
    ** a MultiDef */
   void resolveTypes(SymbolTable sym) {}
 
-  public String getSignature() {
-    return null;
-  }
+  public String getSignature() { return null; }
 
   /** Add a definition to this MultiDef */
   void addDef(Definition def) { defs.add(def); }
+
   /** Returns all definitions of this MultiDef */
   ArrayList<Definition> getDefs() { return defs; }
 
-  public String toString() {
-    return "(MultiDef: "+getQualifiedName()+")";
+  public String toString()
+  {
+    return "(MultiDef: " + getQualifiedName() + ")";
   }
 
   //////////////////////////////////////////////////////////////////////////
   // All About Saving... ///////////////////////////////////////////////////
   //////////////////////////////////////////////////////////////////////////
 
-  public boolean save_me() {
-    for (int i=0; i<defs.size(); i++)
-      if (defs.get(i).save_me()) return true;
+  public boolean save_me()
+  {
+    for (int i = 0; i < defs.size(); i++)
+      {
+        if (defs.get(i).save_me()) { return true; }
+      }
     return false;
   }
 
   /** serialize... */
-  private void writeObject(ObjectOutputStream out) throws IOException {
-    int n=0;
-        
-    for (int i=0; i<defs.size(); i++)
-      if (defs.get(i).save_me()) n++;
+  private void writeObject(ObjectOutputStream out) throws IOException
+  {
+    int n = 0;
+
+    for (int i = 0; i < defs.size(); i++)
+      {
+        if (defs.get(i).save_me()) { n++; }
+      }
     out.writeInt(n);
-    for (int i=0; i<defs.size(); i++) {
-      Definition def = defs.get(i);
-      if (def.save_me()) out.writeObject(def);
-      /*else System.err.println("NICHT: "+
-        ((Definition)child).getQualifiedName());*/
-    }
+    for (int i = 0; i < defs.size(); i++)
+      {
+        Definition def = defs.get(i);
+        if (def.save_me()) { out.writeObject(def); }
+        /*else System.err.println("NICHT: "+
+          ((Definition)child).getQualifiedName());*/
+      }
   }
   /** deserialize... */
   private void readObject(ObjectInputStream in)
-    throws IOException, ClassNotFoundException {
+    throws IOException, ClassNotFoundException
+  {
     int anz = in.readInt();
     defs = new ArrayList<>();
-    for (int i=0; i<anz; i++) {
-      Definition def = (Definition)in.readObject();
-      defs.add(def);
-    }
+    for (int i = 0; i < anz; i++)
+      {
+        Definition def = (Definition)in.readObject();
+        defs.add(def);
+      }
   }
 }

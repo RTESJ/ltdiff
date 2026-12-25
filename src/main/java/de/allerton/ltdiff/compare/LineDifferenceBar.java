@@ -1,21 +1,24 @@
-/************************************************************************
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of James J. Hunt's Doctoral Thesis.                *
- *                                                                      *
- * Any use without the author's explicit permission is prohibitted.     *
- *                                                                      *
- * Copyright 1997--2009 by James J. Hunt                                *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
  * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- ************************************************************************/
-/**
- * $Source: /home/rce/archive/src/java/de/allerton/widgets/compare/LineDifferenceBar.java.rca $
- * $Revision: 1.12 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:06:00 2009 $
- * $State: Released $
- */
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
 
 package de.allerton.ltdiff.compare;
 
@@ -31,9 +34,9 @@ import javax.swing.JTextArea;
 
 import de.allerton.ltdiff.util.Constrain;
 
-/* 
- * NOTE: LineDifferenceBar should implement Externalizable for explicit 
- * serialization of the bean when versioning and serialization functionality 
+/*
+ * NOTE: LineDifferenceBar should implement Externalizable for explicit
+ * serialization of the bean when versioning and serialization functionality
  * is needed.
  */
 public class LineDifferenceBar extends DifferencePanel
@@ -82,7 +85,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setForeground(Color color)
   {
     super.setForeground(color);
-    if ((_left != null) && (color != null) && color.equals(getForeground())) 
+    if ((_left != null) && (color != null) && color.equals(getForeground()))
       {
         _left.setForeground(color);
         _middle.setForeground(color);
@@ -97,7 +100,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setBackground(Color color)
   {
     super.setBackground(color);
-    if ((_left != null) && (color != null) && color.equals(getBackground())) 
+    if ((_left != null) && (color != null) && color.equals(getBackground()))
       {
         _left.setBackground(color);
         _middle.setBackground(color);
@@ -112,7 +115,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setDeleteColor(Color color)
   {
     super.setDeleteColor(color);
-    if ((color != null) && color.equals(getDeleteColor())) 
+    if ((color != null) && color.equals(getDeleteColor()))
       {
         _left.setDeleteColor(color);
         _middle.setDeleteColor(color);
@@ -127,7 +130,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setInsertColor(Color color)
   {
     super.setInsertColor(color);
-    if ((color != null) && color.equals(getInsertColor())) 
+    if ((color != null) && color.equals(getInsertColor()))
       {
         _left.setInsertColor(color);
         _middle.setInsertColor(color);
@@ -142,7 +145,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setCopyColor(Color color)
   {
     super.setCopyColor(color);
-    if ((color != null) && color.equals(getCopyColor())) 
+    if ((color != null) && color.equals(getCopyColor()))
       {
         _left.setCopyColor(color);
         _middle.setCopyColor(color);
@@ -157,7 +160,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setMultipleCopyColor(Color color)
   {
     super.setMultipleCopyColor(color);
-    if ((color != null) && color.equals(getMultipleCopyColor())) 
+    if ((color != null) && color.equals(getMultipleCopyColor()))
       {
         _left.setMultipleCopyColor(color);
         _middle.setMultipleCopyColor(color);
@@ -172,7 +175,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setUpSequenceColor(Color color)
   {
     super.setUpSequenceColor(color);
-    if ((color != null) && color.equals(getUpSequenceColor())) 
+    if ((color != null) && color.equals(getUpSequenceColor()))
       {
         _left.setUpSequenceColor(color);
         _middle.setUpSequenceColor(color);
@@ -187,7 +190,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setRenameColor(Color color)
   {
     super.setRenameColor(color);
-    if ((color != null) && color.equals(getRenameColor())) 
+    if ((color != null) && color.equals(getRenameColor()))
       {
         _left.setRenameColor(color);
         _middle.setRenameColor(color);
@@ -202,7 +205,7 @@ public class LineDifferenceBar extends DifferencePanel
   public void setRenameInsertColor(Color color)
   {
     super.setRenameInsertColor(color);
-    if ((color != null) && color.equals(getRenameInsertColor())) 
+    if ((color != null) && color.equals(getRenameInsertColor()))
       {
         _left.setRenameInsertColor(color);
         _middle.setRenameInsertColor(color);
@@ -211,12 +214,12 @@ public class LineDifferenceBar extends DifferencePanel
       }
   }
 
-  /** 
+  /**
    * Fetch the editor contained in this panel
    */
   public LineRangeBar getLeft() { return _left; }
 
-  /** 
+  /**
    * Fetch the editor contained in this panel
    */
   public LineRangeBar getRight() { return _right; }

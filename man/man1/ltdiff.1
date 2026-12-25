@@ -388,6 +388,12 @@ Where
 .B lamerge
 cannot merge, the driver merges by lines with
 .BR git\-merge\-file (1).
+Eclipse merges with JGit, which runs no merge drivers; there,
+.B lamerge
+serves as an external merge tool of EGit, and
+.B ltdiff
+as an external diff tool, or, through a plug-in, as a viewer of the
+compare editor.
 .PP
 For Java, a conflict is resolved by keeping both sides when they cannot
 interfere: comments, classes and methods that do not add the same
@@ -463,7 +469,9 @@ another of its places than expected.
 .BR git\-difftool (1),
 .BR kdiff3 (1)
 .PP
+.I README.md
+in the project describes how to set up git and Eclipse, and
 .I design.md
-in the project describes how
+how
 .B ltdiff
 works.

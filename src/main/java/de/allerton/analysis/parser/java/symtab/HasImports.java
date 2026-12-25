@@ -1,12 +1,27 @@
-package de.allerton.analysis.parser.java.symtab; 
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/parser/java/symtab/HasImports.java.rca $
- * $Revision: 1.20 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:25 2009 $
- * $State: Released $
- */
+/*----------------------------------------------------------------------*
+ *                                                                      *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
+ * Neue Straße 33, D-76297 Stutensee, Germany                           *
+ *                                                                      *
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
+
+package de.allerton.analysis.parser.java.symtab;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -19,8 +34,8 @@ import de.allerton.analysis.suffix.Atom;
 
 /** This is the abstract base class for ClassDef, InterfaceDef and ArrayDef.
  ** In general a definition of this type is something like a "type". */
-public abstract class HasImports extends ScopeDef implements Type {
-
+public abstract class HasImports extends ScopeDef implements Type
+{
   /** This hashtable contains classes that have been explicitly imported. */
   HashMap<String, Object> importedClasses;
 
@@ -28,14 +43,15 @@ public abstract class HasImports extends ScopeDef implements Type {
    ** "imports package.*;"  statement */
   HashMap<String, PackageDef> importedPackages;
 
-  static PackageDef javaLang;    
-  static {
+  static PackageDef javaLang;
+  static
+  {
     PackageDef tmp = new PackageDef("java",null,null,null);
     tmp.add(javaLang = new PackageDef("lang",tmp,null,null));
   }
 
-  HasImports(String name, ScopeDef parentScope, Atom atom,
-             SymbolTable table) {
+  HasImports(String name, ScopeDef parentScope, Atom atom, SymbolTable table)
+  {
     super(name, parentScope, atom, table);
     //importedClasses = new HashMap<>();
     //importedPackages = new HashMap<>();
@@ -49,8 +65,10 @@ public abstract class HasImports extends ScopeDef implements Type {
 
   /** Returns the type parameters, in their order; none for a type that is
    ** not generic. */
-  List<TypeParameterDef> getTypeParameters() {
-    return (typeParameters != null ? typeParameters :
+  List<TypeParameterDef> getTypeParameters()
+  {
+    return (typeParameters != null ?
+            typeParameters :
             Collections.<TypeParameterDef>emptyList());
   }
 
@@ -61,12 +79,17 @@ public abstract class HasImports extends ScopeDef implements Type {
 
   /** Returns the super class and interfaces with their type arguments,
    ** those that are known. */
-  List<HasImports> getGenericSupertypes() {
+  List<HasImports> getGenericSupertypes()
+  {
     ArrayList<HasImports> result = new ArrayList<>();
     Object[] supertypes = getSuperInterfaces();
     for (int i = 0; supertypes != null && i < supertypes.length; i++)
-      if (supertypes[i] instanceof HasImports)
-        result.add((HasImports)supertypes[i]);
+      {
+        if (supertypes[i] instanceof HasImports)
+          {
+            result.add((HasImports)supertypes[i]);
+          }
+      }
     return result;
   }
 
@@ -78,54 +101,70 @@ public abstract class HasImports extends ScopeDef implements Type {
   //ArrayList getImports() { return imports; }
 
   /** Returns an unique signature of the Definition as String. */
-  public String getSignature() {
+  public String getSignature()
+  {
     String tmp;
     //System.err.println("TEST1: "+getName());
-    if (getParentScope()!=null && !getParentScope().getDorBScope()) {
-      if ((tmp = getParentScope().getSignature()) != null)
-        return tmp + (getParentScope() instanceof HasImports ? "$":".")
-          + getName();
-      else
-        return null;
-    } else return getName();
+    if (getParentScope()!=null && !getParentScope().getDorBScope())
+      {
+        if ((tmp = getParentScope().getSignature()) != null)
+          {
+            return tmp +
+              (getParentScope() instanceof HasImports ? "$":".") +
+              getName();
+          }
+        else
+          {
+            return null;
+          }
+      }
+    else { return getName(); }
   }
 
-  /** Returns the qualified name of the definition as String. This is done 
+  /** Returns the qualified name of the definition as String. This is done
    ** by traversing all parent scopes up to the base scope. */
-  public String getQualifiedName() {
-    if (getParentScope()!=null && !getParentScope().getDorBScope()) {
-      return getParentScope().getQualifiedName()+
-        ( getParentScope() instanceof HasImports ? "$" : "." ) +
-        getName();
-    } else return getName();
+  public String getQualifiedName()
+  {
+    if (getParentScope()!=null && !getParentScope().getDorBScope())
+      {
+        return getParentScope().getQualifiedName() +
+          ( getParentScope() instanceof HasImports ? "$" : "." ) +
+          getName();
+      }
+    else { return getName(); }
   }
 
   public abstract Modifiers getModifiers();
 
-  void resolveTypes(SymbolTable sym) {
+  void resolveTypes(SymbolTable sym)
+  {
     for (Iterator<Map.Entry<String, Object>> entries =
            importedClasses.entrySet().iterator();
-         entries.hasNext();) {
-      Map.Entry<String, Object> entry = entries.next();
-            
-      if (entry.getValue() instanceof String) {
-        String className = (String)entry.getValue();
-        HasImports cl = sym.loadClass(className);
-        if (cl!=null) {
-          //System.err.println("  put in: "+className);
-          entry.setValue(cl);
-        } else {
-          //System.err.println("  put out: "+className);
-          entries.remove();
-        }
+         entries.hasNext();)
+      {
+        Map.Entry<String, Object> entry = entries.next();
+
+        if (entry.getValue() instanceof String)
+          {
+            String className = (String)entry.getValue();
+            HasImports cl = sym.loadClass(className);
+            if (cl != null)
+              {
+                //System.err.println("  put in: "+className);
+                entry.setValue(cl);
+              }
+            else
+              {
+                //System.err.println("  put out: "+className);
+                entries.remove();
+              }
+          }
       }
-    }
   }
 
-  public String getTypeName() {
-    return getSignature();
-  }
-  public de.allerton.analysis.parser.Definition getTypeDefinition() {
+  public String getTypeName() { return getSignature(); }
+  public de.allerton.analysis.parser.Definition getTypeDefinition()
+  {
     return this;
   }
   //////////////////////////////////////////////////////////////////////////

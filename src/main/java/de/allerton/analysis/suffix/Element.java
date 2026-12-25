@@ -1,22 +1,24 @@
-/*======================================================================*
+/*----------------------------------------------------------------------*
  *                                                                      *
- * This file is part of James J. Hunt's Doctoral Thesis.                *
- *                                                                      *
- * Any use without the author's explicit permission is prohibitted.     *
- *                                                                      *
- * Copyright 1997-2009, James J. Hunt                                   *
+ * Copyright Dr. James J. Hunt 1997--2027                               *
  * Neue Straße 33, D-76297 Stutensee, Germany                           *
  *                                                                      *
- *======================================================================*\
-
-/*
- * $Source: /home/rce/archive/src/java/de/allerton/analysis/suffix/Element.java.rca $
- * $Revision: 1.14 $
- * $Aliases: Release_6.0.2,Release_6.0.3,Release_6.0.4,Release_6.0.5,Release_6.0.6,Release_6.1.RC1,version 6.1.RC2,Release_6.1,Release_6.1.1,Release_6.1.2 $
- * $Author: jjh $
- * $Date: Sun Oct  4 00:04:28 2009 $
- * $State: Released $
- */
+ * This file is part of the de.allerton.ltdiff package, derived from    *
+ * the author's Doctoral Thesis.                                        *
+ *                                                                      *
+ * LTDiff is free software. You may redistribute it, modify it under    *
+ * the terms of the GNU General Public License as published by the      *
+ * Free Software Foundation, either version 3 of the License.           *
+ *                                                                      *
+ * LTDiff is distributed in the hope that it will be useful, but        *
+ * WITHOUT ANY WARRANTY; without even the implied warranty of           *
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU     *
+ * General Public License for more details.                             *
+ *                                                                      *
+ * You should have received a copy of the GNU General Public License    *
+ * along with Foobar. If not, see <https://www.gnu.org/licenses/>.      *
+ *                                                                      *
+ *----------------------------------------------------------------------*/
 
 package de.allerton.analysis.suffix;
 import de.allerton.util.Walker;
@@ -74,7 +76,7 @@ abstract public class Element
        ensures _model_bucket_link == null;
      public exceptional_behavoir
        requires (size < 1) && (father != null);
-       signals (NegativeArraySizeException); 
+       signals (NegativeArraySizeException);
      </jml></pre>
   */
   private Element(int id, Node father, int index, int size, SegmentCons starts,
@@ -230,7 +232,7 @@ abstract public class Element
            node = node.getFather())
         node.addStart(current);
   }
-  
+
   /**
      <pre><jml>
      public normal_behavior
@@ -328,7 +330,7 @@ abstract public class Element
          requires count >= 0 && count + tail <= _chunks.length;
        </jml></pre>
     */
-    protected Match(int count, int tail) 
+    protected Match(int count, int tail)
     {
       length = count;
       rest = tail;
