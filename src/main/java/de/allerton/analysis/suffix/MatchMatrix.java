@@ -1090,11 +1090,20 @@ public class MatchMatrix implements Walker
       return (balance == null) || block.baseContains(balance);
     }
 
+    /**
+     * Moves chunk, the variant token before block, from the block before
+     * into block, which then matches it to the base token before its
+     * match, if that token is the same as chunk and lies in this plane.
+     */
     private boolean steal(Difference.MatchBlock block,
                           Tile tile, Tile last_tile, ChunkList.Chunk chunk)
     {
       Difference.Block last_block = (Difference.Block)block.getPrev();
+      int base = block.getMatchStartIndex() - 1;
       if (last_block == null) return false;
+      else if ((base < _base_start) ||
+               !_tree.getSequence()[base].equals(chunk))
+        return false;
       else if (_chunks[last_block.getEndIndex() - 1].equals(chunk))
         {
           tile.adjust(last_tile, 1, BASE_MARKED);

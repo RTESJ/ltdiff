@@ -28,3 +28,6 @@ d1cf8b7f80_ServiceStateMBean           0  d1cf8b7f8061fcb270d934af0adb116f5f3453
 4f44899377_ServiceFactory              1  4f4489937726c2c7a8202dfdf3a62f4513bbd4c7  org.osgi.framework/src/org/osgi/framework/ServiceFactory.java
 cc1e040a50_ExecPlugin                  1  cc1e040a502fe92645cb475df0b33f74639a0b8c  info.dmtree/src/info/dmtree/spi/ExecPlugin.java
 ee68dd7467_MountPoint                  1  ee68dd74671e26bfd37327807704b85e29f9ef26  org.osgi.service.dmt/src/org/osgi/service/dmt/spi/MountPoint.java
+# git merges cleanly, and lamerge merged wrong tokens before its fixes; expected: git's merge
+cea4bbc5a3_Activator                   0  cea4bbc5a32028d94bf998eb0d58358d014fadf9  org.osgi.test.cases.permissionadmin/src/org/osgi/test/cases/permissionadmin/tb1/Activator.java
+cea4bbc5a3_FrameworkOperationsTestCase 0  cea4bbc5a32028d94bf998eb0d58358d014fadf9  org.osgi.test.cases.residentialmanagement/src/org/osgi/test/cases/residentialmanagement/FrameworkOperationsTestCase.java

@@ -10,8 +10,9 @@ test data for the three-way merge of ltdiff, which `OsgiMergeTest` runs.
 The project releases its content under the Apache License, Version 2.0;
 see `LICENSE` and `NOTICE`, copied from the project.  Each file keeps the
 header it has in the project.  Most name the Apache License 2.0; those of
-`e236cd050c_PoolEntry` are older and carry the OSGi Alliance's copyright
-and disclaimer instead.  No file of a third party, such as those that
+`e236cd050c_PoolEntry`, `cea4bbc5a3_Activator`, and
+`cea4bbc5a3_FrameworkOperationsTestCase` are older and carry the OSGi
+Alliance's copyright and disclaimer instead.  No file of a third party, such as those that
 the OSGi Alliance distributed to its members under its member agreement,
 is included.
 
@@ -30,7 +31,10 @@ project.  The directory name begins with the abbreviated commit.  There
 are three kinds of case:
 
 * git merges the file cleanly: `expected.java` is git's merge, and
-  lamerge must make the same text.
+  lamerge must make the same text.  The last two cases of this kind in
+  `cases.txt` are merges in which lamerge once put wrong tokens: the
+  differencer matched a token to a different one of the base, and the
+  merge dropped a renamed token as if it were deleted.
 * git's merge conflicts, but lamerge merges the file: `expected.java` is
   the file of the merge commit, as committed.
 * both conflict: `expected.java` is the merge with conflicts that lamerge

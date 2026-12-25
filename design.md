@@ -446,7 +446,10 @@ siblings among the brackets of its list.
 
 The rule is checked on the finished difference rather than in the
 search of the plane, since `Tile.mark` and `TreeTrimmer` still move the
-ends of the blocks after the search.  The result keeps the rule
+ends of the blocks after the search.  `TreeTrimmer` moves the token
+before a block into it only where the base token before the block's
+match is the same, so that a block never matches different tokens.  The
+result keeps the rule
 completely, but is not the best difference that does: finding that is a
 form of the arc-preserving longest common subsequence, which is hard for
 nested arcs.  A bracket left unmatched by the rule shows as deleted and
@@ -657,6 +660,9 @@ from its options, which `bin/lamerge-driver` fills from the `%L`, `%X`,
 other changed, has the same form, with no text on the side that deleted
 it.  Deletions on both sides are taken together where they are equal or
 apart; where they overlap otherwise, what each side kept is a conflict.
+A side only deletes where it has nothing but matches in order: a
+renaming is a change, even where it matches a token of the base
+elsewhere.
 Unlike git's, a conflict begins and ends with its tokens rather
 than with whole lines.
 

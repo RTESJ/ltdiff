@@ -1397,19 +1397,32 @@ public class Merge extends Chain implements Serializable
 
     /**
      * Whether the left variant only deletes between _start and _end: it
-     * adds nothing there, and its matches leave some of the base out.
+     * has only matches in order there, and they leave some of the base
+     * out.  A renaming is a change, even where it matches a token of the
+     * base elsewhere.
      */
     private boolean isLeftDelete()
     {
-      return (isSafeDelete(_left_current, _left_next) &&
+      return (onlyInOrder(_left_current, _left_next) &&
               leavesOut(_left_current, _left_next));
     }
 
     /** Whether the right variant only deletes between _start and _end. */
     private boolean isRightDelete()
     {
-      return (isSafeDelete(_right_current, _right_next) &&
+      return (onlyInOrder(_right_current, _right_next) &&
               leavesOut(_right_current, _right_next));
+    }
+
+    /** Whether the blocks from current up to next all match in order. */
+    private boolean onlyInOrder(Difference.Block current,
+                                Difference.Block next)
+    {
+      for (Difference.Block block = current;
+           block != next;
+           block = (Difference.Block)block.getNext())
+        if (!block.isUpBlock()) return false;
+      return true;
     }
 
     /**
