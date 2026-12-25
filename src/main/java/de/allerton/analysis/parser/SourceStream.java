@@ -23,14 +23,29 @@ public class SourceStream extends ANTLRStringStream
   /** The characters of text, with case unless ignoreCase. */
   public SourceStream(String text, boolean ignoreCase)
   {
-    super(text.replace("\r\n", "\n").replace('\r', '\n'));
+    super(normalize(text));
     _ignoreCase = ignoreCase;
   }
 
   /** The characters of the UTF-8 encoded in, with case unless ignoreCase. */
   public SourceStream(InputStream in, boolean ignoreCase) throws IOException
   {
-    this(new String(in.readAllBytes(), StandardCharsets.UTF_8), ignoreCase);
+    this(read(in), ignoreCase);
+  }
+
+  /** text with every line ending in a single '\n', as a stream has it. */
+  public static String normalize(String text)
+  {
+    return text.replace("\r\n", "\n").replace('\r', '\n');
+  }
+
+  /**
+   * The UTF-8 encoded text of in, as a stream made from in has it, so
+   * that the positions of its tokens index it.
+   */
+  public static String read(InputStream in) throws IOException
+  {
+    return normalize(new String(in.readAllBytes(), StandardCharsets.UTF_8));
   }
 
   /**

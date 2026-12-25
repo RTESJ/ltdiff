@@ -21,11 +21,14 @@
 package de.allerton.analysis.merge;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 
 import de.allerton.analysis.language.Language;
 import de.allerton.analysis.parser.ParserResult;
+import de.allerton.analysis.parser.SourceStream;
 import de.allerton.analysis.parser.SymbolTable;
 import de.allerton.analysis.parser.VersionEntry;
 import de.allerton.analysis.parser.VersionSet;
@@ -49,6 +52,15 @@ public class MergeEngine
     SymbolTable table = parse.getTable();
     if (table != null) table.resolve();
     return parse;
+  }
+
+  /** The text of file as the lexers read it. */
+  private static String source(File file) throws IOException
+  {
+    try (InputStream in = new FileInputStream(file))
+      {
+        return SourceStream.read(in);
+      }
   }
   /**
    *
@@ -105,6 +117,11 @@ public class MergeEngine
                                   variant_1_parse.getTable(),
                                   variant_2_parse.getTable(),
                                   difference_1, difference_2);
+    // So that the merge keeps the text between the tokens, where their
+    // positions index their sources, as they do but for bytes.
+    merge.setSources(source(base.getEntry(alias).getAlias()),
+                     source(variant_1.getEntry(alias).getAlias()),
+                     source(variant_2.getEntry(alias).getAlias()));
     long t9 = System.currentTimeMillis();
 
     Atom[] base_atoms = base_chunks.getAtoms();

@@ -23,6 +23,7 @@ package de.allerton.analysis.merge;
 import java.io.PrintStream;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -88,11 +89,303 @@ public class Merge extends Chain implements Serializable
    */
   public void print(PrintStream stream)
   {
-    int column = 0;
-    for (Block element = (Block)getFirst();
-         element != null;
-         element = (Block)element.getNext())
-      column = element.print(stream, column);
+    if (_base_source != null)
+      {
+        TextWriter writer = new TextWriter(stream);
+        for (Block element = (Block)getFirst();
+             element != null;
+             element = (Block)element.getNext())
+          element.write(writer);
+        writer.finish();
+      }
+    else
+      {
+        int column = 0;
+        for (Block element = (Block)getFirst();
+             element != null;
+             element = (Block)element.getNext())
+          column = element.print(stream, column);
+      }
+  }
+
+  /**
+   * The texts that the tokens of the base and of the variants were read
+   * from, as SourceStream gives them; null while unknown.
+   */
+  private String _base_source, _left_source, _right_source;
+
+  /**
+   * Gives the texts of the base, the left variant, and the right variant,
+   * as SourceStream.normalize gives them, so that print copies what lies
+   * between the tokens, such as tabs, rather than laying the tokens out
+   * by their lines and columns.  The texts are taken only if each token
+   * is found at its position in them, in order.
+   *
+   * @return whether the texts were taken.
+   */
+  public boolean setSources(String base, String left, String right)
+  {
+    if (matches(_base, base) && matches(_left_variant, left) &&
+        matches(_right_variant, right))
+      {
+        _base_source = base;
+        _left_source = left;
+        _right_source = right;
+        return true;
+      }
+    else return false;
+  }
+
+  /** Whether each of chunks is found at its position in source, in order. */
+  private static boolean matches(ChunkList.Chunk[] chunks, String source)
+  {
+    int end = 0;
+    for (ChunkList.Chunk chunk : chunks)
+      {
+        String text = chunk.getText();
+        int position = chunk.getPosition();
+        if ((position < end) || (text.length() != chunk.getLength()) ||
+            !source.startsWith(text, position))
+          return false;
+        end = position + text.length();
+      }
+    return true;
+  }
+
+  /**
+   * Writes the tokens of a merge with the text between them taken from
+   * their sources, so that spaces, tabs, and line ends stay as they were.
+   * Between two tokens that follow each other in a source, it writes what
+   * lies between them there.  Where a token of a variant follows one of
+   * another source, it writes what lies before it in its variant, and
+   * where a token follows one of a variant, what lies after that one in
+   * its variant; between two tokens of the base that do not follow each
+   * other, what lies before the second.  The first token after a conflict
+   * marker is indented as on its line in its source.
+   */
+  private class TextWriter
+  {
+    private final PrintStream _stream;
+    /** The chunks of the last token written, or null for none. */
+    private ChunkList.Chunk[] _last_chunks;
+    /** The index of the last token written in _last_chunks. */
+    private int _last;
+    /** Whether the output is at the start of a line. */
+    private boolean _line_start = true;
+    /** Whether a marker was written after the last token. */
+    private boolean _after_marker = false;
+
+    TextWriter(PrintStream stream)
+    {
+      _stream = stream;
+    }
+
+    private String sourceOf(ChunkList.Chunk[] chunks)
+    {
+      if (chunks == _base) return _base_source;
+      else if (chunks == _left_variant) return _left_source;
+      else if (chunks == _right_variant) return _right_source;
+      else throw new IllegalArgumentException("unknown chunks");
+    }
+
+    /** What lies before the token at index in its source. */
+    private String before(ChunkList.Chunk[] chunks, int index)
+    {
+      int start = (index == 0) ? 0 : chunks[index - 1].getEndPosition();
+      return sourceOf(chunks).substring(start, chunks[index].getPosition());
+    }
+
+    /** What lies after the token at index in its source. */
+    private String after(ChunkList.Chunk[] chunks, int index)
+    {
+      String source = sourceOf(chunks);
+      int end = (index + 1 == chunks.length) ?
+        source.length() : chunks[index + 1].getPosition();
+      return source.substring(chunks[index].getEndPosition(), end);
+    }
+
+    /**
+     * The indentation of the token at index: what lies before it on its
+     * line in its source, with each character but a tab as a space.
+     */
+    private String indentation(ChunkList.Chunk[] chunks, int index)
+    {
+      String source = sourceOf(chunks);
+      int position = chunks[index].getPosition();
+      int start = source.lastIndexOf('\n', position - 1) + 1;
+      StringBuilder result = new StringBuilder();
+      for (int i = start; i < position; i++)
+        result.append((source.charAt(i) == '\t') ? '\t' : ' ');
+      return result.toString();
+    }
+
+    private String gap(ChunkList.Chunk[] chunks, int index)
+    {
+      if (_after_marker) return indentation(chunks, index);
+      else if ((_last_chunks == null) && (chunks == _base) && (index == 0))
+        return baseStart();
+      else if (_last_chunks == null)
+        return sourceOf(chunks).substring(0, chunks[index].getPosition());
+      else if ((chunks == _base) && (_last_chunks == _base))
+        return baseGap(_last, index);
+      else if ((_last_chunks == chunks) && (_last + 1 == index))
+        return before(chunks, index);
+      else if (chunks != _base) return before(chunks, index);
+      else return after(_last_chunks, _last);
+    }
+
+    /**
+     * What lies between the tokens first and second of the base, which
+     * follow each other in the merge, as the variants have it where they
+     * keep both tokens next to each other.  Where the tokens follow each
+     * other in the base too, the text between them merges in three ways,
+     * so that a variant that changed only that text, as by indenting, keeps
+     * its change; where both changed it, the left one wins.  Where the
+     * merge dropped the tokens between them, the text of a variant that
+     * dropped them too is taken, or else what lies before second.
+     */
+    private String baseGap(int first, int second)
+    {
+      String left = variantGap(_left_map, _left_variant, first, second);
+      String right = variantGap(_right_map, _right_variant, first, second);
+      if (first + 1 == second)
+        return merge3(before(_base, second), left, right);
+      else if (left != null) return left;
+      else if (right != null) return right;
+      else return before(_base, second);
+    }
+
+    /**
+     * The text between tokens merged in three ways: that of a variant that
+     * changed it, the left one where both did, or else that of the base.
+     * A variant without the text, null, has not changed it.
+     */
+    private String merge3(String base, String left, String right)
+    {
+      if ((left == null) || left.equals(base))
+        return (right == null) ? base : right;
+      else return left;
+    }
+
+    /**
+     * What lies before the first token of the base, merged in three ways
+     * with what lies before its token in the variants where that is their
+     * first token too.
+     */
+    private String baseStart()
+    {
+      return merge3(before(_base, 0),
+                    variantStart(_left_map, _left_variant),
+                    variantStart(_right_map, _right_variant));
+    }
+
+    private String variantStart(int[] map, ChunkList.Chunk[] variant)
+    {
+      return ((map != null) && (map[0] == 0)) ? before(variant, 0) : null;
+    }
+
+    /**
+     * What lies after the last token of the base, merged in three ways
+     * with what lies after its token in the variants where that is their
+     * last token too, as where a variant adds the last line end.
+     */
+    private String baseEnd()
+    {
+      int last = _base.length - 1;
+      return merge3(after(_base, last),
+                    variantEnd(_left_map, _left_variant, last),
+                    variantEnd(_right_map, _right_variant, last));
+    }
+
+    private String variantEnd(int[] map, ChunkList.Chunk[] variant,
+                              int last)
+    {
+      if ((map == null) || (map[last] != variant.length - 1)) return null;
+      else return after(variant, map[last]);
+    }
+
+    /**
+     * What lies between the tokens that stand for the tokens first and
+     * second of the base in a variant, or null unless they follow each
+     * other there.
+     */
+    private String variantGap(int[] map, ChunkList.Chunk[] variant,
+                              int first, int second)
+    {
+      if (map == null) return null;
+      int index = map[second];
+      if ((index < 0) || (map[first] + 1 != index)) return null;
+      else return before(variant, index);
+    }
+
+    private void write(String text)
+    {
+      if (!text.isEmpty())
+        {
+          _stream.print(text);
+          _line_start = (text.charAt(text.length() - 1) == '\n');
+        }
+    }
+
+    /** Writes the tokens of chunks from start up to end. */
+    void tokens(ChunkList.Chunk[] chunks, int start, int end)
+    {
+      for (int index = start; index < end; index++)
+        {
+          write(gap(chunks, index));
+          write(chunks[index].getText());
+          _last_chunks = chunks;
+          _last = index;
+          _after_marker = false;
+        }
+    }
+
+    /** Writes text in place of the tokens of chunks from start up to end. */
+    void replace(ChunkList.Chunk[] chunks, int start, int end, String text)
+    {
+      if (start < end)
+        {
+          write(gap(chunks, start));
+          write(text);
+          _last_chunks = chunks;
+          _last = end - 1;
+          _after_marker = false;
+        }
+    }
+
+    /**
+     * Writes a conflict marker on a line of its own, after the line ends
+     * that follow the last token in its source.
+     */
+    void marker(char kind, String label)
+    {
+      if (!_line_start)
+        {
+          String rest = _after_marker ? "" : after(_last_chunks, _last);
+          int newline = rest.lastIndexOf('\n');
+          write((newline < 0) ? "\n" : rest.substring(0, newline + 1));
+        }
+      write(markerLine(kind, label));
+      _after_marker = true;
+    }
+
+    /**
+     * Writes what follows the last token: the end of its source, if it is
+     * the last token there, and else the line ends after it.  The last
+     * line ends as in that source, without a line end if it has none.
+     */
+    void finish()
+    {
+      if ((_last_chunks == null) || _after_marker) return;
+      String rest = ((_last_chunks == _base) && (_last + 1 == _base.length)) ?
+        baseEnd() : after(_last_chunks, _last);
+      if (_last + 1 < _last_chunks.length)
+        {
+          int newline = rest.lastIndexOf('\n');
+          write((newline < 0) ? "\n" : rest.substring(0, newline + 1));
+        }
+      else write(rest);
+    }
   }
 
   /** The length of a conflict marker, git's conflict-marker-size. */
@@ -109,9 +402,16 @@ public class Merge extends Chain implements Serializable
   /** Writes a conflict marker of kind on a line, with label, if any. */
   private void printMarker(PrintStream stream, char kind, String label)
   {
-    for (int i = 0; i < _marker_size; i++) stream.print(kind);
-    if (label != null) stream.print(" " + label);
-    stream.println();
+    stream.print(markerLine(kind, label));
+  }
+
+  /** A conflict marker of kind with label, if any, and a line end. */
+  private String markerLine(char kind, String label)
+  {
+    StringBuilder line = new StringBuilder();
+    for (int i = 0; i < _marker_size; i++) line.append(kind);
+    if (label != null) line.append(' ').append(label);
+    return line.append('\n').toString();
   }
 
   abstract public class Block extends Link
@@ -205,6 +505,12 @@ public class Merge extends Chain implements Serializable
         }
 
       return column;
+    }
+
+    /** Writes the tokens of this block with the text between them. */
+    void write(TextWriter writer)
+    {
+      writer.tokens(_chunks, _start, _start + _length);
     }
 
     public boolean equals(Object other)
@@ -330,6 +636,13 @@ public class Merge extends Chain implements Serializable
       column = chunk.advanceLine(stream, column);
       return column;
     }
+
+    void write(TextWriter writer)
+    {
+      writer.replace((isLeftRenameInsertBlock() ? _left_variant :
+                      _right_variant),
+                     getStartIndex(), getEndIndex(), _text);
+    }
   }
 
   public class RenameBlock extends MoveBlock
@@ -365,6 +678,12 @@ public class Merge extends Chain implements Serializable
       column = _text.length();  stream.print(_text);
       column = chunk.advanceLine(stream, column);
       return column;
+    }
+
+    void write(TextWriter writer)
+    {
+      writer.replace((isLeftRenameBlock() ? _left_variant : _right_variant),
+                     getStartIndex(), getEndIndex(), _text);
     }
   }
 
@@ -488,6 +807,11 @@ public class Merge extends Chain implements Serializable
       for (int size = size(), index = 0; index < size; index++)
         column = ((Block)get(index)).print(stream, column);
       return column;
+    }
+
+    void write(TextWriter writer)
+    {
+      for (Block block : this) block.write(writer);
     }
   }
 
@@ -632,6 +956,17 @@ public class Merge extends Chain implements Serializable
       if (column > 0) stream.println();
       printMarker(stream, '>', _right_label);
       return 0;
+    }
+
+    void write(TextWriter writer)
+    {
+      writer.marker('<', _left_label);
+      _left_blocks.write(writer);
+      writer.marker('|', _base_label);
+      writer.tokens(_base, getStartIndex(), getEndIndex());
+      writer.marker('=', null);
+      _right_blocks.write(writer);
+      writer.marker('>', _right_label);
     }
   }
 
@@ -783,6 +1118,17 @@ public class Merge extends Chain implements Serializable
       printMarker(stream, '>', _right_label);
       return 0;
     }
+
+    void write(TextWriter writer)
+    {
+      writer.marker('<', _left_label);
+      if (_which == LEFT) _blocks.write(writer);
+      writer.marker('|', _base_label);
+      writer.tokens(_base, getBaseStartIndex(), getBaseEndIndex());
+      writer.marker('=', null);
+      if (_which == RIGHT) _blocks.write(writer);
+      writer.marker('>', _right_label);
+    }
   }
 
   private void addCommonBlock(int start, int end)
@@ -888,6 +1234,8 @@ public class Merge extends Chain implements Serializable
         ChunkList.Chunk[] left_variant = left_difference.getVariantChunks();
         ChunkList.Chunk[] right_variant = right_difference.getVariantChunks();
         Merge result = new Merge(base, left_variant, right_variant);
+        result._left_map = baseMap(left_difference, base.length);
+        result._right_map = baseMap(right_difference, base.length);
         // Handle renaming
         result.do_merge(language, left_table, right_table,
                         left_difference, right_difference, result);
@@ -920,6 +1268,33 @@ public class Merge extends Chain implements Serializable
       }
     else
       return block.getEndIndex();
+  }
+
+  /**
+   * For each token of the base, the index of the token that stands for it
+   * in the left and in the right variant, by the blocks that match them
+   * in order, or -1 for none; null while unknown.
+   */
+  private int[] _left_map, _right_map;
+
+  /** For each of length tokens of the base, its token in the variant. */
+  private static int[] baseMap(Difference difference, int length)
+  {
+    int[] map = new int[length];
+    Arrays.fill(map, -1);
+    for (Difference.Block block = (Difference.Block)difference.getFirst();
+         block != null;
+         block = (Difference.Block)block.getNext())
+      if (block.isUpBlock())
+        {
+          Difference.MatchBlock match = (Difference.MatchBlock)block;
+          int base = match.getMatchStartIndex();
+          for (int index = match.getStartIndex();
+               index < match.getEndIndex();
+               index++)
+            map[base++] = index;
+        }
+    return map;
   }
 
   private class MergeHelper implements Runnable

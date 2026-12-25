@@ -189,6 +189,7 @@ other sources written by hand:
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
 | `src/assembly` | `dist.xml`, which lays out the distribution: `bin`, `lib/ltdiff.jar`, and `man` under `ltdiff` |
+| `src/test/java` | the JUnit tests: `LanguageAwareMergeTest`, the three-way merge through lamerge, on the variants in `src/test/resources/de/allerton/lamerge`, and `OsgiMergeTest`, on merges from the history of the OSGi specification project in `src/test/resources/osgi`, under the Apache License 2.0 |
 | `eltdiff/src` | `de.allerton.eltdiff`, the Eclipse plug-in: `LtdiffViewer`, a content merge viewer of the compare editor that embeds a `Differencer` through SWT_AWT, and its `LtdiffViewerCreator`; Maven does not build it, as it needs Eclipse's bundles |
 
 The generated packages are written by ANTLR, from the grammars in
@@ -658,6 +659,21 @@ it.  Deletions on both sides are taken together where they are equal or
 apart; where they overlap otherwise, what each side kept is a conflict.
 Unlike git's, a conflict begins and ends with its tokens rather
 than with whole lines.
+
+Between the tokens, `Merge.print` copies the text of their sources, which
+`MergeEngine` gives through `Merge.setSources`, so tabs, trailing blanks,
+and empty lines stay as they were.  Between two tokens that follow each
+other in a source, it copies what lies between them there; for two
+tokens of the base, it merges that text in three ways with what lies
+between the tokens that stand for them in the variants, so that a
+variant that only indented keeps its change, and the left variant wins
+where both changed it.  Where the merge goes from one source to another,
+it copies what lies before or after the token of the variant.  The first
+token after a marker is indented as on its line.  Without sources, or
+where the positions of the tokens do not index them, as for the bytes of
+a file that is not ASCII,
+`Merge.print` lays the tokens out by their lines and columns instead,
+with spaces for tabs.
 
 ## The user interface
 

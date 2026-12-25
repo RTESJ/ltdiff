@@ -1,0 +1,30 @@
+# case                               status  merge commit                              path
+# git merges cleanly; expected: git's merge
+4f44899377_BundleTracker               0  4f4489937726c2c7a8202dfdf3a62f4513bbd4c7  org.osgi.util.tracker/src/org/osgi/util/tracker/BundleTracker.java
+e236cd050c_PoolEntry                   0  e236cd050ca7129ebe7a2d816c4443e5485830ce  org.osgi.test.support/src/org/osgi/test/support/signature/PoolEntry.java
+dbd214fe56_TestResource                0  dbd214fe56cbe6bdaa2b66ca2abeeaeeef963c73  org.osgi.test.cases.subsystem/src/org/osgi/test/cases/subsystem/resource/TestResource.java
+cea4bbc5a3_OSGiTestCase                0  cea4bbc5a32028d94bf998eb0d58358d014fadf9  org.osgi.test.support/src/org/osgi/test/support/OSGiTestCase.java
+108918aa4a_Coordinator                 0  108918aa4a63be558545db5bb8ede4414edc835b  org.osgi.service.coordinator/src/org/osgi/service/coordinator/Coordinator.java
+3bc6db9fe1_ConfigurationAdmin          0  3bc6db9fe1546e78968c02070e98c01c67507f9c  org.osgi.service.cm/src/org/osgi/service/cm/ConfigurationAdmin.java
+8d8d3ddd2b_BundleWiring                0  8d8d3ddd2bdb98ccd849af27a088b117abd4b4be  org.osgi.framework/src/org/osgi/framework/wiring/BundleWiring.java
+0717cb427b_Feature                     0  0717cb427b4c339da96fcce146ffc41c28caf20f  org.osgi.service.feature/src/org/osgi/service/feature/Feature.java
+7b745c94b8_BundleWiring                0  7b745c94b84e05b8e709e2a401f80df97589a03b  org.osgi.framework/src/org/osgi/framework/wiring/BundleWiring.java
+38dd0df927_Framework                   0  38dd0df927bcd33d57c15d6a844ca9f8b4c0750a  org.osgi.framework/src/org/osgi/framework/launch/Framework.java
+1bd65c91a3_Failure                     0  1bd65c91a3f302fb991388447bc5291830e12758  org.osgi.util.promise/src/org/osgi/util/promise/Failure.java
+cec7b5ad30_ResolutionException         0  cec7b5ad30959121c41f59a624e9e0f5f0b3dd0f  org.osgi.service.resolver/src/org/osgi/service/resolver/ResolutionException.java
+6894c1e6c1_Capability                  0  6894c1e6c1ba1411527f56e9c04968fb708fafe3  org.osgi.framework/src/org/osgi/framework/wiring/Capability.java
+1f076dd445_Version                     0  1f076dd445684be6c8ef3ee0605945c9697ef5b9  org.osgi.framework/src/org/osgi/framework/Version.java
+0fa8705354_Activator                   0  0fa8705354457a867a3662c8f9a0dec9fb562d20  org.osgi.test.cases.remoteserviceadmin.secure/src/org/osgi/test/cases/remoteserviceadmin/secure/tb/importer/Activator.java
+d1cf8b7f80_ServiceStateMBean           0  d1cf8b7f8061fcb270d934af0adb116f5f34539d  org.osgi.jmx/src/org/osgi/jmx/framework/ServiceStateMBean.java
+# git conflicts, lamerge merges; expected: the merge committed
+1bd65c91a3_Success                     0  1bd65c91a3f302fb991388447bc5291830e12758  org.osgi.util.promise/src/org/osgi/util/promise/Success.java
+1f076dd445_PackageAdmin                0  1f076dd445684be6c8ef3ee0605945c9697ef5b9  org.osgi.service.packageadmin/src/org/osgi/service/packageadmin/PackageAdmin.java
+4f44899377_Filter                      0  4f4489937726c2c7a8202dfdf3a62f4513bbd4c7  org.osgi.framework/src/org/osgi/framework/Filter.java
+4f44899377_ServiceReference            0  4f4489937726c2c7a8202dfdf3a62f4513bbd4c7  org.osgi.framework/src/org/osgi/framework/ServiceReference.java
+4f44899377_Version                     0  4f4489937726c2c7a8202dfdf3a62f4513bbd4c7  org.osgi.framework/src/org/osgi/framework/Version.java
+# both conflict; expected: the conflicts of lamerge
+4f44899377_EventHook                   1  4f4489937726c2c7a8202dfdf3a62f4513bbd4c7  org.osgi.framework/src/org/osgi/framework/hooks/service/EventHook.java
+1bd65c91a3_Deferred                    1  1bd65c91a3f302fb991388447bc5291830e12758  org.osgi.util.promise/src/org/osgi/util/promise/Deferred.java
+4f44899377_ServiceFactory              1  4f4489937726c2c7a8202dfdf3a62f4513bbd4c7  org.osgi.framework/src/org/osgi/framework/ServiceFactory.java
+cc1e040a50_ExecPlugin                  1  cc1e040a502fe92645cb475df0b33f74639a0b8c  info.dmtree/src/info/dmtree/spi/ExecPlugin.java
+ee68dd7467_MountPoint                  1  ee68dd74671e26bfd37327807704b85e29f9ef26  org.osgi.service.dmt/src/org/osgi/service/dmt/spi/MountPoint.java

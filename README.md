@@ -17,6 +17,8 @@ and the manual page in `man`:
     man -M /opt/ltdiff/man ltdiff
 
 The scripts take the jar from `lib` beside them, or else from `target`.
+Before packing, `mvn package` runs the tests in `src/test/java`;
+`-DskipTests` leaves them out.
 
 ## Running
 
