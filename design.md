@@ -189,7 +189,7 @@ other sources written by hand:
 | `src/main/antlr` | the ANTLR 3 grammars |
 | `src/build/java` | `UnicodeClasses`, which writes the Unicode character classes into the grammars |
 | `src/assembly` | `dist.xml`, which lays out the distribution: `bin`, `lib/ltdiff.jar`, and `man` under `ltdiff` |
-| `src/test/java` | the JUnit tests: `LanguageAwareMergeTest`, the three-way merge through lamerge, on the variants in `src/test/resources/de/allerton/lamerge`, and `OsgiMergeTest`, on merges from the history of the OSGi specification project in `src/test/resources/osgi`, under the Apache License 2.0 |
+| `src/test/java` | the JUnit tests: `DifferenceTest`, the difference of two versions of a Java file, on the versions in `src/test/resources/de/allerton/analysis/difference`, among them `SymbolTable` before and after its reformatting; `LanguageAwareMergeTest`, the three-way merge through lamerge, on the variants in `src/test/resources/de/allerton/lamerge`; and `OsgiMergeTest`, on merges from the history of the OSGi specification project in `src/test/resources/osgi`, under the Apache License 2.0 |
 | `eltdiff/src` | `de.allerton.eltdiff`, the Eclipse plug-in: `LtdiffViewer`, a content merge viewer of the compare editor that embeds a `Differencer` through SWT_AWT, and its `LtdiffViewerCreator`; Maven does not build it, as it needs Eclipse's bundles |
 
 The generated packages are written by ANTLR, from the grammars in
@@ -371,11 +371,12 @@ candidate matches as tiles in the plane of base and variant positions.
 
 The longest chain of matches that are in the same order in both files is
 marked as the *up sequence*: that is the text that stayed where it was.
-Its length counts each token two and each match one less
-(`Tile.getMaxLength`), so of two chains with as many tokens the one of
-fewer, longer matches wins.  Otherwise single dots, commas, and words
-scattered through a rewritten comment outweigh a statement that stayed,
-which then shows as moved.  The result is a `Difference`, a chain of
+Its length counts each token four and each match three less
+(`Tile.getMaxLength`, with `TOKEN_SCORE` and `MATCH_COST`), so a single
+token counts a quarter of a token in a longer match, and of two chains
+with as many tokens the one of fewer, longer matches wins.  Otherwise
+single dots, commas, and words scattered through a rewritten comment
+outweigh a statement that stayed, which then shows as moved.  The result is a `Difference`, a chain of
 blocks:
 
 * `MatchBlock`: variant tokens copied from the base, either in order

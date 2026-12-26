@@ -791,6 +791,15 @@ public class MatchMatrix implements Walker
   private static final int MIN_COPY = 2;
 
   /**
+   * What a matched token adds to the score of a path through the plane,
+   * and what each match takes off it: a single token counts a quarter of
+   * a token in a longer match, so that it decides only where nothing
+   * longer competes.
+   */
+  private static final int TOKEN_SCORE = 4;
+  private static final int MATCH_COST = 3;
+
+  /**
    * Turns every copy block shorter than MIN_COPY into an insertion: a
    * single token found elsewhere in the base, such as an operator or a
    * keyword, is no copy and no move of anything.
@@ -1263,21 +1272,27 @@ public class MatchMatrix implements Walker
     Difference.Block after = (Difference.Block)anchor.getNext();
     if ((after == null) || !after.isUpBlock() ||
         (after.getStartIndex() != anchor.getEndIndex()))
-      return false;
+      {
+        return false;
+      }
     ChunkList.Chunk[] base = _tree.getSequence();
     int start = anchor.getStartIndex();
     int gap = anchor.getMatchEndIndex();
     int limit = Math.min(((Difference.MatchBlock)after).getMatchStartIndex() -
                          gap, start - from);
     for (int length = limit; length > anchor.getLength(); length--)
-      if (base[gap].equals(chunks[start - length]))
-        {
-          int i = 1;
-          while ((i < length) &&
-                 base[gap + i].equals(chunks[start - length + i]))
-            i++;
-          if (i == length) return true;
-        }
+      {
+        if (base[gap].equals(chunks[start - length]))
+          {
+            int i = 1;
+            while ((i < length) &&
+                   base[gap + i].equals(chunks[start - length + i]))
+              {
+                i++;
+              }
+            if (i == length) { return true; }
+          }
+      }
     return false;
   }
 
@@ -1649,7 +1664,7 @@ public class MatchMatrix implements Walker
           while ((next != null) && next.isEmpty()) next = next.getEast();
           if (next == null)
             setUpLink(value);
-          else if ((value._max_length - 2 * overlap(value)) <
+          else if ((value._max_length - TOKEN_SCORE * overlap(value)) <
                    next._max_length)
             setUpLink(next);
           else
@@ -1674,13 +1689,17 @@ public class MatchMatrix implements Walker
 
     /**
      * The score of the best path from this tile on: each matched token
-     * counts two, and each match one less, so that of two paths with as
-     * many tokens the one of fewer, longer matches wins, and a few long
-     * matches win over many single tokens scattered through a comment.
+     * counts TOKEN_SCORE, and each match MATCH_COST less, so that of two
+     * paths with as many tokens the one of fewer, longer matches wins, and
+     * a few long matches win over many single tokens scattered through a
+     * comment.
      */
     public final int getMaxLength() { return _max_length; }
 
-    private int score(int length) { return 2 * length - 1; }
+    private int score(int length)
+    {
+      return (TOKEN_SCORE * length) - MATCH_COST;
+    }
 
     public final boolean isEmpty() { return _length < 1; }
 
