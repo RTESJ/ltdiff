@@ -160,6 +160,19 @@ class DifferenceTest
   private Diff difference(String base, String variant, String file)
     throws IOException
   {
+    return difference(base, variant, file, false);
+  }
+
+  /**
+   * The difference as difference gives it, but where the versions may
+   * have syntax errors when errors says so.  Each difference must be
+   * consistent: its up blocks follow each other in both versions, so
+   * that no two match the same token.
+   */
+  private Diff difference(String base, String variant, String file,
+                          boolean errors)
+    throws IOException
+  {
     File name = new File(file);
     VersionSet base_set = new VersionSet();
     VersionSet variant_set = new VersionSet();
@@ -168,8 +181,12 @@ class DifferenceTest
     DifferencerEngine engine = new DifferencerEngine(false);
     engine.initialize("java", base_set, variant_set);
     Difference difference = engine.difference(name);
-    assertEquals(List.of(), engine.getBaseErrors());
-    assertEquals(List.of(), engine.getVariantErrors());
+    if (!errors)
+      {
+        assertEquals(List.of(), engine.getBaseErrors());
+        assertEquals(List.of(), engine.getVariantErrors());
+      }
+    assertConsistent(difference);
 
     List<Block> blocks = new ArrayList<Block>();
     for (Difference.Block block = (Difference.Block)difference.getFirst();
@@ -186,6 +203,36 @@ class DifferenceTest
       }
     return new Diff(blocks, difference.getBaseChunks(),
                     difference.getVariantChunks());
+  }
+
+  /**
+   * Checks that the blocks of difference cover the variant in order, and
+   * that each up block begins in the base where the one before it ends,
+   * or after that.
+   */
+  private static void assertConsistent(Difference difference)
+  {
+    int variant_end = 0, base_end = 0;
+    for (Difference.Block block = (Difference.Block)difference.getFirst();
+         block != null;
+         block = (Difference.Block)block.getNext())
+      {
+        assertEquals(variant_end, block.getStartIndex(),
+                     "a gap or an overlap in the variant before " + block);
+        variant_end = block.getEndIndex();
+        if (block.isUpBlock())
+          {
+            Difference.MatchBlock match = (Difference.MatchBlock)block;
+            assertTrue(match.getMatchStartIndex() >= base_end,
+                       "up block " + block + " matches base " +
+                       match.getMatchStartIndex() +
+                       ", which the up block before matched up to " +
+                       base_end);
+            base_end = match.getMatchEndIndex();
+          }
+      }
+    assertEquals(difference.getVariantChunks().length, variant_end,
+                 "the blocks do not reach the end of the variant");
   }
 
   @Test
@@ -298,5 +345,20 @@ class DifferenceTest
       }
     diff.assertDeletedWithin(2, 9);
     assertTrue(diff.keepsLine(23), "the package statement moved");
+  }
+
+  /**
+   * In the local side of an OSGi merge, the up block after an inserted
+   * else-if was extended back past a single-token match into the else
+   * that the long block before it already matched, as only the variant
+   * had a gap there.  The consistency check of difference catches that.
+   */
+  @Test
+  void anExtensionDoesNotMatchABaseTokenTwice() throws IOException
+  {
+    Diff diff = difference("/osgi/bdd9ce24d5_XmlDoclet/base.java",
+                           "/osgi/bdd9ce24d5_XmlDoclet/local.java",
+                           "XmlDoclet.java", true);
+    assertTrue(diff.kind("up").size() > 1, diff.blocks().toString());
   }
 }

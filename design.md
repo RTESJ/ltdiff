@@ -368,6 +368,10 @@ algorithm, in time linear in the length of the base.  `Tree.difference`
 covers the variant's chunks with the fewest blocks taken from the base,
 in time linear in the length of the variant; `MatchMatrix` holds the
 candidate matches as tiles in the plane of base and variant positions.
+Two tokens are equal when their type and text are, and so are the types
+of their parents (`TokenAST.equals`).  After a syntax error the parser's
+recovery can give the following tokens other parents, and they then
+match nothing in the other file.
 
 The longest chain of matches that are in the same order in both files is
 marked as the *up sequence*: that is the text that stayed where it was.
@@ -475,7 +479,17 @@ The rule is checked on the finished difference rather than in the
 search of the plane, since `Tile.mark` and `TreeTrimmer` still move the
 ends of the blocks after the search.  `TreeTrimmer` moves the token
 before a block into it only where the base token before the block's
-match is the same, so that a block never matches different tokens.  The
+match is the same, so that a block never matches different tokens.  It
+takes the last token of the block before only where that block ends
+right before the token: across a gap, an equal token is another one.
+`Tile.mark` extends the next match of the up sequence back over equal
+tokens, but not past the end of the last block in either sequence, so
+that no two up blocks match the same base token, even where a short
+match lies between them.  `TreeTrimmer` can shorten an up block to
+nothing; the empty block keeps its place in the base, which can lie
+after the matches that follow it, and a merge aligning by base
+positions would follow it.  `removeEmptyBlocks` deletes such blocks
+last, as `mapCopyBlocks` walks the blocks in step with the tiles.  The
 result keeps the rule
 completely, but is not the best difference that does: finding that is a
 form of the arc-preserving longest common subsequence, which is hard for

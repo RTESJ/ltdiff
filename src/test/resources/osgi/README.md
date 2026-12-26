@@ -42,7 +42,13 @@ are three kinds of case:
   the labels `local`, `base`, and `remote`, so that a change of the merge
   shows.  The conflict of `1bd65c91a3_Deferred` holds whole methods since
   the ends of a difference no longer match the end of a moved method to
-  another one.
+  another one.  `bdd9ce24d5_XmlDoclet`, at 19 KB larger than the others,
+  was added for a difference that matched a base token twice, which put
+  the layout of the base into a merged `} else`; its `local.java` has a
+  syntax error as committed.  A token matches only under a parent of
+  the same type, so after that error the methods `simplify` and
+  `flatten` of `local.java` match nothing in the base, and the second
+  conflict holds them whole on each side.
 
 The cases were chosen from the 632 files that both parents of a merge
 changed: files under 15 KB, of the project's own licenses, from as many

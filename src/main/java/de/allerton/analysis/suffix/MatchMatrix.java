@@ -247,6 +247,7 @@ public class MatchMatrix implements Walker
     // sliding can move a match of a bracket, so the rule is checked again.
     if (slideGaps(result)) enforceBrackets(result);
     joinCopies(result);
+    removeEmptyBlocks(result);
     // debugFrame(chunks, 0, chunks.length);
     return result;
   }
@@ -929,6 +930,23 @@ public class MatchMatrix implements Walker
   }
 
   /**
+   * Removes the blocks without tokens.  TreeTrimmer can shorten an up
+   * block to nothing, and the empty block keeps its place in the base,
+   * which can lie after the matches that follow it.  It stays until here
+   * because mapCopyBlocks walks the blocks in step with the tiles.
+   */
+  private void removeEmptyBlocks(Difference result)
+  {
+    Difference.Block block = (Difference.Block)result.getFirst();
+    while (block != null)
+      {
+        Difference.Block next = (Difference.Block)block.getNext();
+        if (block.getLength() == 0) { block.delete(); }
+        block = next;
+      }
+  }
+
+  /**
    * Whether the length base tokens from from are the same as those from
    * source, and from lies inside this plane.
    */
@@ -1257,7 +1275,11 @@ public class MatchMatrix implements Walker
       else if ((base < _base_start) ||
                !_tree.getSequence()[base].equals(chunk))
         return false;
-      else if (_chunks[last_block.getEndIndex() - 1].equals(chunk))
+      // chunk must be the last token of the block before: where a gap
+      // lies between them, an equal last token is another one, and
+      // taking it from that block would leave the chunk unmatched.
+      else if ((last_block.getEndIndex() == block.getStartIndex()) &&
+               _chunks[last_block.getEndIndex() - 1].equals(chunk))
         {
           tile.adjust(last_tile, 1, BASE_MARKED);
           last_block.setLength(last_block.getLength() - 1);
@@ -1624,14 +1646,26 @@ public class MatchMatrix implements Walker
 
     private int findMaximumExtend(int x_limit, int y_limit)
     {
+      return findMaximumExtend(x_limit, y_limit, _base_start, 0);
+    }
+
+    /**
+     * How far this tile extends back over equal tokens while it lies
+     * beyond x_limit or y_limit, but not below x_floor and y_floor.
+     */
+    private int findMaximumExtend(int x_limit, int y_limit,
+                                  int x_floor, int y_floor)
+    {
       int extend = 0;
       for (int i = getBase() - 1, j = getVariant() - 1;
            ((i >= x_limit) || (j >= y_limit)) &&
-             (i >= 0) && (j >= 0) &&
+             (i >= Math.max(x_floor, 0)) && (j >= Math.max(y_floor, 0)) &&
              _tree.isEqual(i, _chunks[j]) &&
              (i >= _base_start);
            i--, j--)
-        extend++;
+        {
+          extend++;
+        }
       return extend;
     }
 
@@ -1658,32 +1692,54 @@ public class MatchMatrix implements Walker
      */
     private int extendTo(Tile down)
     {
+      return extendTo(down, _base_start, 0);
+    }
+
+    private int extendTo(Tile down, int x_floor, int y_floor)
+    {
       int length = down.getLength();
       int x_limit = down.getBase() + length;
       int y_limit = down.getVariant() + length;
-      int max_extend = findMaximumExtend(x_limit, y_limit);
+      int max_extend = findMaximumExtend(x_limit, y_limit, x_floor, y_floor);
       return findBestSplit(getBase(), getVariant(), max_extend);
     }
 
-    private int extendInto(Tile down)
+    private int extendInto(Tile down, int x_floor, int y_floor)
     {
       int x_limit = down.getBase();
       int y_limit = down.getVariant();
-      int max_extend = findMaximumExtend(x_limit, y_limit);
+      int max_extend = findMaximumExtend(x_limit, y_limit, x_floor, y_floor);
       if (max_extend > 0)
         return findBestSplit(getBase(), getVariant(), max_extend);
       else
         return 0;
     }
 
+    /**
+     * Appends the up block of this tile to result, after extending the
+     * next tile of the up sequence back over equal tokens.  The extension
+     * stops at the end of the last block of result in both sequences, so
+     * that no two up blocks match the same token: extending while only
+     * the variant has a gap could otherwise reach back past a short tile
+     * below into the base tokens of the block before it.  Where this tile
+     * is not trimmed, it stops at the end of this tile.
+     */
     protected void mark(Difference result)
     {
+      Difference.Block previous = (Difference.Block)result.getLast();
+      int x_floor = _base_start, y_floor = 0;
+      if (previous instanceof Difference.MatchBlock)
+        {
+          x_floor = ((Difference.MatchBlock)previous).getMatchEndIndex();
+          y_floor = previous.getEndIndex();
+        }
       if (_up_link == null);
       else if (_overlap != 0)
         {
           int x_limit = getBase();
           int y_limit = getVariant();
-          int max_extend = _up_link.findMaximumExtend(x_limit, y_limit);
+          int max_extend =
+            _up_link.findMaximumExtend(x_limit, y_limit, x_floor, y_floor);
           int split = findBestSplit(_up_link.getBase() + _overlap,
                                     _up_link.getVariant() + _overlap,
                                     max_extend + _overlap);
@@ -1692,9 +1748,12 @@ public class MatchMatrix implements Walker
         }
       else if (((getBase() + getLength()) == _up_link.getBase()) ||
                ((getVariant() + getLength()) == _up_link.getVariant()))
-        _trim = _up_link._extend = _up_link.extendInto(this);
+        _trim = _up_link._extend =
+          _up_link.extendInto(this, x_floor, y_floor);
       else
-        _up_link._extend = _up_link.extendTo(this);
+        _up_link._extend =
+          _up_link.extendTo(this, getBase() + getLength(),
+                            getVariant() + getLength());
 
       int length = getLength();
       if (length > 0)
