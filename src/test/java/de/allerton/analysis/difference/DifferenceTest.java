@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -225,12 +224,11 @@ class DifferenceTest
   }
 
   /**
-   * Moving area from the first method to the last breaks it into pieces:
-   * anchorEnds matches the common end, height ; } }, directly, although
+   * Moving area from the first method to the last broke it into pieces:
+   * anchorEnds matched the common end, height ; } }, directly, although
    * it ends area in the variant but isSquare in the base, and the bracket
-   * rule then unmatches the braces of both methods.
+   * rule then unmatched the braces of both methods.
    */
-  @Disabled("anchorEnds matches the end of a moved method to another one")
   @Test
   void aMovedMethodIsACopy() throws IOException
   {

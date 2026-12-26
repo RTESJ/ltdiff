@@ -101,11 +101,9 @@ public class Deferred<T> {
 	 *         resolved.
 	 */
 	public void fail(Throwable failure) {
-		promise.resolve(null, requireNonNull(failure))
-<<<<<<< local
-		                                              ;
+		promise.resolve(null, requireNonNull(failure));
 	}
-
+<<<<<<< local
 	/**
 	 * Resolve the Promise associated with this Deferred with the specified
 	 * Promise.
@@ -139,12 +137,10 @@ public class Deferred<T> {
 	 *         already resolved when the specified Promise was resolved.
 	 */
 	public Promise<Void> resolveWith(Promise<? extends T> with) {
-		return promise.resolveWith(with)
+		return promise.resolveWith(with);
+	}
 ||||||| base
 =======
-		                                              ;
-	}
-
 	/**
 	 * Resolve the Promise associated with this Deferred with the specified
 	 * Promise.
@@ -178,8 +174,7 @@ public class Deferred<T> {
 	 *         already resolved when the specified Promise was resolved.
 	 */
 	public Promise<Void> resolveWith(Promise<? extends T> with) {
-		return promise.resolveWith(with)
->>>>>>> remote
-		                              ;
+		return promise.resolveWith(with);
 	}
+>>>>>>> remote
 }

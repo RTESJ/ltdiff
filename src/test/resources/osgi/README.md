@@ -38,8 +38,11 @@ are three kinds of case:
 * git's merge conflicts, but lamerge merges the file: `expected.java` is
   the file of the merge commit, as committed.
 * both conflict: `expected.java` is the merge with conflicts that lamerge
-  made when the case was added, with the labels `local`, `base`, and
-  `remote`, so that a change of the merge shows.
+  made when the case was added, or after a change that improved it, with
+  the labels `local`, `base`, and `remote`, so that a change of the merge
+  shows.  The conflict of `1bd65c91a3_Deferred` holds whole methods since
+  the ends of a difference no longer match the end of a moved method to
+  another one.
 
 The cases were chosen from the 632 files that both parents of a merge
 changed: files under 15 KB, of the project's own licenses, from as many

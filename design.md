@@ -402,6 +402,12 @@ them, that block joins the run (`isTransposed`).  This happens when a
 reformatting adds a brace before a block: the added brace matches the
 old one, and the block between them would show as deleted and inserted.
 
+A common start can also take the first tokens of a moved block, such as
+`public int`, for the same tokens of what follows it, and the move then
+shows as two adjacent copies from different places.  After the bracket
+rule, `joinCopies` joins two adjacent copies into one where the base
+holds the tokens of one right next to the source of the other.
+
 ### The bracket rule
 
 A difference must not pair brackets differently in base and variant:
@@ -429,7 +435,12 @@ siblings among the brackets of its list.
   one, a bracket whose partner lies outside the plane, and an opening
   bracket left open by the start whose partner is neither at the same
   place of the end in both sequences nor in the middle in both (the
-  closing brackets of the end likewise).
+  closing brackets of the end likewise).  The middle is diffed on its
+  own, so a bracket kept for a partner in the middle needs the middle to
+  match that partner to the partner of its counterpart; where it does
+  not, the end stops before the bracket and the middle is diffed again
+  (`keptEnds`).  Otherwise a method moved to the end of a class would
+  have its end matched to the end of the method that was last.
 * **Canonical gaps.**  `slideGaps` moves each insertion and each deletion
   between two up blocks to a canonical place among those that the
   repeating tokens next to it allow.  The preferences, in falling order,

@@ -246,6 +246,7 @@ public class MatchMatrix implements Walker
     // Unmatching brackets makes new gaps, so they are slid in turn, and
     // sliding can move a match of a bracket, so the rule is checked again.
     if (slideGaps(result)) enforceBrackets(result);
+    joinCopies(result);
     // debugFrame(chunks, 0, chunks.length);
     return result;
   }
@@ -299,17 +300,28 @@ public class MatchMatrix implements Walker
     tail = ends[1];
     if ((head + tail) == 0) return null;
 
+    // The middle is diffed on its own, so it need not match the partners
+    // of the brackets that the ends keep for having them in the middle,
+    // as when the tail ends a method that moved there and the method that
+    // was last in the base.  Then those ends stop before such a bracket.
+    Difference middle;
+    for (;;)
+      {
+        middle = diffMiddle(chunks, start, end, head, tail);
+        int[] kept = keptEnds(start, end, head, tail, middle);
+        if ((kept[0] == head) && (kept[1] == tail)) { break; }
+        ends = balanceEnds(start, end, kept[0], kept[1]);
+        head = ends[0];
+        tail = ends[1];
+        if ((head + tail) == 0) { return null; }
+      }
+
     Difference result =
       new Difference(_tree.getSequence(), chunks, start, end);
-    int base_start = _base_start + head, base_end = _base_end - tail;
-    int middle_start = start + head, middle_end = end - tail;
+    int base_end = _base_end - tail, middle_end = end - tail;
     if (head > 0) appendUp(result, head, _base_start, start);
-    if ((middle_end > middle_start) && (base_end > base_start))
+    if (middle != null)
       {
-        MatchMatrix plane =
-          new MatchMatrix(_tree, base_start, base_end, _brackets);
-        Difference middle =
-          plane.getDifference(chunks, middle_start, middle_end);
         for (Difference.Block block = (Difference.Block)middle.getFirst();
              block != null;
              block = (Difference.Block)block.getNext())
@@ -345,6 +357,77 @@ public class MatchMatrix implements Walker
       last.setLength(last.getLength() + length);
     else
       result.appendMatch(length, base, variant).mark();
+  }
+
+  /**
+   * The difference of what lies between the common head and tail of the
+   * variant from start to end and of this plane's base, in a plane of its
+   * own, or null when one of them is empty.
+   */
+  private Difference diffMiddle(ChunkList.Chunk[] chunks, int start, int end,
+                                int head, int tail)
+  {
+    int base_start = _base_start + head, base_end = _base_end - tail;
+    int middle_start = start + head, middle_end = end - tail;
+    if ((middle_end <= middle_start) || (base_end <= base_start))
+      {
+        return null;
+      }
+    MatchMatrix plane = new MatchMatrix(_tree, base_start, base_end, _brackets);
+    return plane.getDifference(chunks, middle_start, middle_end);
+  }
+
+  /**
+   * The lengths of head and tail up to the first bracket in each whose
+   * partners lie in the middle, but which middle does not match to each
+   * other.
+   */
+  private int[] keptEnds(int start, int end, int head, int tail,
+                         Difference middle)
+  {
+    int[] base = _brackets._base, variant = _brackets._variant;
+    int base_from = _base_start + head, base_to = _base_end - tail;
+    int from = start + head, to = end - tail;
+    int kept_head = head, kept_tail = tail;
+    for (int k = 0; k < head; k++)
+      {
+        int pi = base[_base_start + k], pj = variant[start + k];
+        if ((pi >= base_from) && (pi < base_to) && (pj >= from) && (pj < to) &&
+            !matches(middle, pj, pi))
+          {
+            kept_head = k;
+            break;
+          }
+      }
+    for (int k = 0; k < tail; k++)
+      {
+        int pi = base[_base_end - 1 - k], pj = variant[end - 1 - k];
+        if ((pi >= base_from) && (pi < base_to) && (pj >= from) && (pj < to) &&
+            !matches(middle, pj, pi))
+          {
+            kept_tail = k;
+            break;
+          }
+      }
+    return new int[] { kept_head, kept_tail };
+  }
+
+  /** Whether an up block of difference matches variant to base. */
+  private static boolean matches(Difference difference, int variant, int base)
+  {
+    if (difference == null) { return false; }
+    for (Difference.Block block = (Difference.Block)difference.getFirst();
+         block != null;
+         block = (Difference.Block)block.getNext())
+      {
+        if (block.isUpBlock() && (block.getStartIndex() <= variant) &&
+            (variant < block.getEndIndex()))
+          {
+            return (((Difference.MatchBlock)block).getMatchStartIndex() +
+                    variant - block.getStartIndex()) == base;
+          }
+      }
+    return false;
   }
 
   private int commonHead(ChunkList.Chunk[] chunks, int start, int max)
@@ -804,6 +887,66 @@ public class MatchMatrix implements Walker
    * single token found elsewhere in the base, such as an operator or a
    * keyword, is no copy and no move of anything.
    */
+  /**
+   * Joins two adjacent copies into one where the base holds the tokens of
+   * one right next to the source of the other.  A common head or tail can
+   * take the first tokens of a moved block, such as public int, for the
+   * same tokens of what follows it, and the move then shows as two
+   * copies from different places.
+   */
+  private void joinCopies(Difference result)
+  {
+    ChunkList.Chunk[] base = _tree.getSequence();
+    Difference.Block block = (Difference.Block)result.getFirst();
+    while (block != null)
+      {
+        Difference.Block next = (Difference.Block)block.getNext();
+        if (block.isCopyBlock() && (next != null) && next.isCopyBlock() &&
+            (next.getStartIndex() == block.getEndIndex()))
+          {
+            Difference.MatchBlock first = (Difference.MatchBlock)block;
+            Difference.MatchBlock second = (Difference.MatchBlock)next;
+            int before = second.getMatchStartIndex() - first.getLength();
+            int after = first.getMatchEndIndex();
+            if (sameTokens(base, before, first.getMatchStartIndex(),
+                           first.getLength()))
+              {
+                second._start = first._start;
+                second._length += first._length;
+                second._base_start = before;
+                first.delete();
+              }
+            else if (sameTokens(base, after, second.getMatchStartIndex(),
+                                second.getLength()))
+              {
+                first._length += second._length;
+                second.delete();
+                next = first;
+              }
+          }
+        block = next;
+      }
+  }
+
+  /**
+   * Whether the length base tokens from from are the same as those from
+   * source, and from lies inside this plane.
+   */
+  private boolean sameTokens(ChunkList.Chunk[] base, int from, int source,
+                             int length)
+  {
+    if ((from < _base_start) || (from + length > _base_end) ||
+        (from == source))
+      {
+        return false;
+      }
+    for (int i = 0; i < length; i++)
+      {
+        if (!base[from + i].equals(base[source + i])) { return false; }
+      }
+    return true;
+  }
+
   private void demoteShortCopies(Difference result)
   {
     Difference.Block block = (Difference.Block)result.getFirst();
